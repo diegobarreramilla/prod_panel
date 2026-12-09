@@ -104,5 +104,11 @@
     "one": "{n} коммит",
     "few": "{n} коммита",
     "many": "{n} коммитов"
-  }
+  },
+  "widget.reviews": "Ждут вашего ревью",
+  "widget.pulls": "Ваши pull request’ы",
+  "ci.success": "CI пройдена",
+  "ci.failure": "CI с ошибкой",
+  "ci.pending": "CI выполняется",
+  "pulls.draft": "Черновик"
 }

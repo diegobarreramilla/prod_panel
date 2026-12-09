@@ -95,3 +95,33 @@ func TestEveryOptionHasADefault(t *testing.T) {
 		}
 	}
 }
+
+func TestUpgradeWidgets(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.toml")
+	load := func(doc string) []string {
+		t.Helper()
+		os.WriteFile(p, []byte(doc), 0o644)
+		c, err := Load(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c.Panel.Widgets
+	}
+	old := "[panel]\nwidgets = [\"focus\", \"activity\", \"repos\", \"stats\"]\n"
+	if got := load(old); !reflect.DeepEqual(got, Default().Panel.Widgets) {
+		t.Fatal("the old default must gain the new sections:", got)
+	}
+	// Someone who then removes them must not get them back.
+	if err := Set(p, "panel.widgets", []byte(`["focus","activity","repos","stats"]`)); err != nil {
+		t.Fatal(err)
+	}
+	if c, _ := Load(p); len(c.Panel.Widgets) != 4 {
+		t.Fatal("sections came back:", c.Panel.Widgets)
+	}
+	if got := load("[panel]\nwidgets = [\"stats\"]\n"); len(got) != 1 {
+		t.Fatal("a custom list must be kept:", got)
+	}
+	if v := Default(); v.General.Version != len(widgetsByVersion) || !reflect.DeepEqual(v.Panel.Widgets, widgetsByVersion[len(widgetsByVersion)-1]) {
+		t.Fatal("default.toml and widgetsByVersion disagree")
+	}
+}

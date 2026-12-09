@@ -35,15 +35,17 @@ Rectangle {
     readonly property string rowsKey: {
         const ids = (panel.widgets ?? ["focus"]).filter(id => registry.widgets[id]?.ready(snap))
         const rows = []
-        let open = null
+        let open = null, weight = 0
         for (const id of ids) {
             if (!horizontal || registry.widgets[id].strip) {
                 rows.push([id])
                 open = null
-            } else if (open) {
+            } else if (open && weight + registry.widgets[id].weight <= 100) {
                 open.push(id)
+                weight += registry.widgets[id].weight
             } else {
                 rows.push(open = [id])
+                weight = registry.widgets[id].weight
             }
         }
         return JSON.stringify(rows)

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -165,4 +166,34 @@ func migrate(data []byte) ([]byte, bool) {
 		return nil, false
 	}
 	return []byte(strings.Replace(defaultTOML, `language = "auto"`, `language = "es"`, 1)), true
+}
+
+// widgetsByVersion lists the default sections of each file version, from 1.
+var widgetsByVersion = [][]string{
+	{"focus", "activity", "repos", "stats"},
+	{"focus", "activity", "repos", "reviews", "pulls", "stats"},
+}
+
+// upgradeWidgets offers new sections, once, to whoever never changed the list.
+func upgradeWidgets(path, doc string) (bool, error) {
+	t := tables(doc)
+	raw, ok := t["panel"]["widgets"].([]any)
+	if !ok {
+		return false, nil // not in the file: the defaults apply
+	}
+	version := 1
+	if v, ok := t["general"]["version"].(int64); ok {
+		version = int(v)
+	}
+	latest := len(widgetsByVersion)
+	if version < 1 || version >= latest {
+		return false, nil
+	}
+	same := slices.EqualFunc(raw, widgetsByVersion[version-1], func(a any, b string) bool { return a == b })
+	if same {
+		if err := edit(path, map[string]any{"widgets": widgetsByVersion[latest-1]}, "panel"); err != nil {
+			return false, err
+		}
+	}
+	return true, edit(path, map[string]any{"version": latest}, "general")
 }

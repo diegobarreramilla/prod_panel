@@ -98,5 +98,11 @@
   },
   "repos.commits": {
     "other": "{n}コミット"
-  }
+  },
+  "widget.reviews": "あなたのレビュー待ち",
+  "widget.pulls": "自分のプルリクエスト",
+  "ci.success": "CI成功",
+  "ci.failure": "CI失敗",
+  "ci.pending": "CI実行中",
+  "pulls.draft": "下書き"
 }

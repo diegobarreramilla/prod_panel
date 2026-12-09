@@ -28,7 +28,10 @@ func TestFetch(t *testing.T) {
 	 "recent":{"totalCommitContributions":5,"commitContributionsByRepository":[
 	  {"repository":{"nameWithOwner":"a/old","url":"u"},"contributions":{"totalCount":9,"nodes":[{"occurredAt":"2026-01-01T00:00:00Z"}]}},
 	  {"repository":{"nameWithOwner":"a/new","url":"u"},"contributions":{"totalCount":1,"nodes":[{"occurredAt":"2026-01-05T00:00:00Z"}]}}]}},
-	 "merged":{"issueCount":4},"open":{"issueCount":2},"review":{"issueCount":1}},
+	 "merged":{"issueCount":4},"open":{"issueCount":2,"nodes":[
+	   {"title":"T","url":"u","number":7,"isDraft":true,"repository":{"nameWithOwner":"a/b"},"author":{"login":"ana"},"statusCheckRollup":{"state":"ERROR"}},
+	   {"title":"P","url":"u","statusCheckRollup":{"state":"EXPECTED"}}, null, {}]},
+	 "review":{"issueCount":1,"nodes":[{"title":"R","url":"u","author":{"login":"leo","avatarUrl":"x"}}]}},
 	 "errors":[{"message":"SSO"}]}`)
 	d, err := Fetch(context.Background(), u, "tok", time.Now())
 	if err != nil {
@@ -37,6 +40,11 @@ func TestFetch(t *testing.T) {
 	if d.Login != "ana" || d.AvatarURLs["ana"] == "" || d.Merged != 4 || d.Open != 2 || d.Review != 1 || d.YearTotal != 7 ||
 		len(d.Days) != 1 || len(d.Repos) != 2 || d.Repos[0].Name != "a/new" {
 		t.Fatalf("%+v", d)
+	}
+	if len(d.Pulls) != 2 || d.Pulls[0].CI != "failure" || !d.Pulls[0].Draft || d.Pulls[0].Repo != "a/b" ||
+		d.Pulls[1].CI != "pending" || d.Pulls[1].Author != "ghost" ||
+		len(d.Reviews) != 1 || d.Reviews[0].CI != "" || d.AvatarURLs["leo"] != "x" {
+		t.Fatalf("%+v %+v", d.Pulls, d.Reviews)
 	}
 }
 

@@ -101,5 +101,11 @@
   "repos.commits": {
     "one": "{n} commit",
     "other": "{n} commits"
-  }
+  },
+  "widget.reviews": "En attente de votre relecture",
+  "widget.pulls": "Vos pull requests",
+  "ci.success": "CI réussie",
+  "ci.failure": "CI en échec",
+  "ci.pending": "CI en cours",
+  "pulls.draft": "Brouillon"
 }
