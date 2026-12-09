@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -124,7 +125,11 @@ func TestEditors(t *testing.T) {
 	os.MkdirAll(ws, 0o755)
 	db := filepath.Join(ws, "state.vscdb")
 	os.WriteFile(db, nil, 0o644)
-	os.WriteFile(filepath.Join(ws, "workspace.json"), []byte(`{"folder":"file:///nope/mi%20app"}`), 0o644)
+	folder := `{"folder":"file:///nope/mi%20app"}`
+	if runtime.GOOS == "windows" {
+		folder = `{"folder":"file:///c%3A/nope/mi%20app"}`
+	}
+	os.WriteFile(filepath.Join(ws, "workspace.json"), []byte(folder), 0o644)
 	var hits []string
 	seen := map[string]time.Time{}
 	poll := func() { pollEditors(dir, seen, func(p string, _ time.Time) { hits = append(hits, p) }) }
@@ -135,7 +140,11 @@ func TestEditors(t *testing.T) {
 	}
 	os.Chtimes(db, time.Now(), time.Now().Add(time.Minute))
 	poll()
-	if len(hits) != 1 || hits[0] != "/nope/mi app" {
+	want := "/nope/mi app"
+	if runtime.GOOS == "windows" {
+		want = `C:\nope\mi app`
+	}
+	if len(hits) != 1 || hits[0] != want {
 		t.Fatalf("got %v", hits)
 	}
 }

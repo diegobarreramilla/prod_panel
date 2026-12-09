@@ -21,7 +21,7 @@ ApplicationWindow {
         { id: "content", file: "ContentPage.qml", preview: true },
         { id: "tracking", file: "TrackingPage.qml" },
         { id: "language", file: "LanguagePage.qml" }
-    ]
+    ].concat(backend.standalone ? [{ id: "system", file: "SystemPage.qml" }] : [])
 
     visible: true
     width: 940; height: 760
@@ -97,7 +97,7 @@ ApplicationWindow {
                 x: 32; y: 16
                 width: scroll.width - 64
                 spacing: 20
-                enabled: backend.connected
+                enabled: backend.connected || win.pages[win.page].id === "system"
                 opacity: enabled ? 1 : 0.5
                 Loader {
                     id: loader
@@ -118,7 +118,7 @@ ApplicationWindow {
             theme: win.theme
             visible: !backend.connected
             anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 16 }
-            text: win.tr.t("problem.daemon", { cmd: "systemctl --user start prodpanel" })
+            text: backend.standalone ? win.tr.t("problem.starting") : win.tr.t("problem.daemon", { cmd: "systemctl --user start prodpanel" })
         }
     }
 }

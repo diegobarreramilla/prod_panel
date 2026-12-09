@@ -33,9 +33,14 @@ private Q_SLOTS:
         QFETCH(QString, js);
         QFETCH(QByteArray, sent);
         QTemporaryDir dir;
-        qputenv("XDG_RUNTIME_DIR", dir.path().toUtf8());
         QLocalServer daemon;
+#ifdef Q_OS_WIN
+        qputenv("USERNAME", "test");
+        QVERIFY(daemon.listen(u"prodpanel-test"_s));
+#else
+        qputenv("XDG_RUNTIME_DIR", dir.path().toUtf8());
         QVERIFY(daemon.listen(dir.filePath(u"prodpanel.sock"_s)));
+#endif
 
         Backend backend;
         backend.connectToDaemon();

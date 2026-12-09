@@ -104,5 +104,11 @@
   "short.review": "समीक्षा",
   "short.streak": "लगातार",
   "short.year_total": "साल",
-  "set.columns": "कॉलम"
+  "set.columns": "कॉलम",
+  "page.system": "सिस्टम",
+  "set.autostart": "साइन इन करने पर खोलें",
+  "set.connect": "कनेक्ट करें…",
+  "set.quit": "बंद करें",
+  "problem.connect": "GitHub कनेक्ट करने के लिए यहाँ क्लिक करें",
+  "problem.starting": "शुरू हो रहा है…"
 }

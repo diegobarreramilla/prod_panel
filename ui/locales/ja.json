@@ -101,5 +101,11 @@
   "short.review": "レビュー",
   "short.streak": "連続",
   "short.year_total": "年間",
-  "set.columns": "列数"
+  "set.columns": "列数",
+  "page.system": "システム",
+  "set.autostart": "サインイン時に開く",
+  "set.connect": "接続…",
+  "set.quit": "終了",
+  "problem.connect": "ここをクリックして GitHub に接続",
+  "problem.starting": "起動中…"
 }

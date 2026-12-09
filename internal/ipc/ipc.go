@@ -1,4 +1,5 @@
-// Package ipc publishes snapshots on a Unix socket, one JSON document per line.
+// Package ipc publishes snapshots on a Unix socket, or a named pipe on
+// Windows, one JSON document per line.
 package ipc
 
 import (
@@ -7,19 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"os"
-	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 )
-
-func SocketPath() string {
-	if d := os.Getenv("XDG_RUNTIME_DIR"); d != "" {
-		return filepath.Join(d, "prodpanel.sock")
-	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("prodpanel-%d.sock", os.Getuid()))
-}
 
 var ErrRunning = errors.New("prodpanel ya se está ejecutando")
 
@@ -32,17 +24,8 @@ type Server struct {
 }
 
 func Listen(path string, onCmd func(string)) (*Server, error) {
-	if c, err := net.Dial("unix", path); err == nil {
-		c.Close()
-		return nil, ErrRunning
-	}
-	os.Remove(path) // left over from a crash
-	ln, err := net.Listen("unix", path)
+	ln, err := listen(path)
 	if err != nil {
-		return nil, err
-	}
-	if err := os.Chmod(path, 0o600); err != nil {
-		ln.Close()
 		return nil, err
 	}
 	s := &Server{ln: ln, onCmd: onCmd, conns: map[net.Conn]chan []byte{}}
@@ -113,7 +96,7 @@ func (s *Server) Close() error { return s.ln.Close() }
 
 // Snapshot returns the running daemon's current document.
 func Snapshot(path string) ([]byte, error) {
-	c, err := net.DialTimeout("unix", path, time.Second)
+	c, err := dial(path, time.Second)
 	if err != nil {
 		return nil, err
 	}
@@ -124,7 +107,7 @@ func Snapshot(path string) ([]byte, error) {
 
 // Send delivers a command to the running daemon.
 func Send(path, cmd string) error {
-	c, err := net.DialTimeout("unix", path, time.Second)
+	c, err := dial(path, time.Second)
 	if err != nil {
 		return err
 	}

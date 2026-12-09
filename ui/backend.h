@@ -9,10 +9,13 @@ class Backend : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantMap snapshot READ snapshot NOTIFY snapshotChanged)
+    Q_PROPERTY(bool standalone READ standalone CONSTANT) // see standalone.h
+    Q_PROPERTY(bool startsAtLogin READ startsAtLogin WRITE setStartsAtLogin NOTIFY startsAtLoginChanged)
     Q_PROPERTY(bool connected READ connected NOTIFY connectedChanged)
 
 public:
     explicit Backend(QObject *parent = nullptr);
+    ~Backend() override;
 
     void connectToDaemon();
     bool loadFile(const QString &path);
@@ -24,6 +27,12 @@ public:
     Q_INVOKABLE void reset(const QStringList &keys);
     Q_INVOKABLE void openSettings();
 
+    bool standalone() const;
+    bool startsAtLogin() const;
+    void setStartsAtLogin(bool on);
+    Q_INVOKABLE void quitPanel();
+    Q_INVOKABLE void connectGitHub();
+
     // Translations: one JSON file per language, built into the binary.
     Q_INVOKABLE QVariantMap locale(const QString &code) const;
     Q_INVOKABLE QVariantList locales() const; // [{code, name}]
@@ -32,6 +41,7 @@ public:
 Q_SIGNALS:
     void snapshotChanged();
     void connectedChanged();
+    void startsAtLoginChanged();
 
 private:
     void readLines();

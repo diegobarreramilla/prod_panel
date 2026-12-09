@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -50,7 +51,7 @@ func TestSet(t *testing.T) {
 	if !strings.HasPrefix(string(b), "# mine\n") {
 		t.Fatal("comment lost")
 	}
-	if st, _ := os.Stat(p); st.Mode().Perm() != 0o600 {
+	if st, _ := os.Stat(p); st.Mode().Perm() != 0o600 && runtime.GOOS != "windows" {
 		t.Fatal("permissions changed")
 	}
 	for _, c := range [][2]string{{"panel.nope", "1"}, {"panel", "1"}, {"panel.radius", `"x"`}, {"panel.widgets", "null"}, {"panel.theme", ""}} {

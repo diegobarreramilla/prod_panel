@@ -17,7 +17,12 @@ PanelWindow::PanelWindow()
     setColor(Qt::transparent);
     setTitle(u"ProdPanel"_s);
     setResizeMode(QQuickView::SizeViewToRootObject);
+#ifdef Q_OS_WIN
+    setFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
+    pinToDesktop();
+#else
     setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnBottomHint | Qt::WindowDoesNotAcceptFocus);
+#endif
 
 #ifdef HAVE_LAYERSHELL
     // Mutter (GNOME) does not implement layer-shell.
@@ -41,6 +46,14 @@ PanelWindow::PanelWindow()
     connect(this, &QWindow::widthChanged, this, resized);
     connect(this, &QWindow::heightChanged, this, resized);
     connect(this, &QWindow::visibleChanged, this, &PanelWindow::updateBlur);
+    // The taskbar moved, the resolution changed...
+    auto follow = [this, resized](QScreen *s) {
+        disconnect(m_geometry);
+        if (s)
+            m_geometry = connect(s, &QScreen::availableGeometryChanged, this, resized);
+    };
+    connect(this, &QWindow::screenChanged, this, follow);
+    follow(screen());
 }
 
 void PanelWindow::apply(const QVariantMap &panel)

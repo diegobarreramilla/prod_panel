@@ -3,12 +3,16 @@ package ipc
 import (
 	"errors"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
 
 func TestServer(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "s.sock")
+	if runtime.GOOS == "windows" {
+		p = `\\.\pipe\prodpanel-test`
+	}
 	cmds := make(chan string, 1)
 	s, err := Listen(p, func(c string) { cmds <- c })
 	if err != nil {
