@@ -65,6 +65,23 @@ PanelWindow::PanelWindow()
     };
     connect(this, &QWindow::screenChanged, this, follow);
     follow(screen());
+
+    // Screens come and go on suspend, with the monitor off or unplugged. The
+    // compositor closes a layer surface whose output disappears, and Qt keeps
+    // the window "visible" without it, so map it again once they settle.
+    m_outputs = new QTimer(this);
+    m_outputs->setSingleShot(true);
+    m_outputs->setInterval(800);
+    connect(m_outputs, &QTimer::timeout, this, [this] { place(true); });
+    connect(qGuiApp, &QGuiApplication::screenAdded, m_outputs, qOverload<>(&QTimer::start));
+    connect(qGuiApp, &QGuiApplication::screenRemoved, m_outputs, qOverload<>(&QTimer::start));
+    connect(qGuiApp, &QGuiApplication::primaryScreenChanged, m_outputs, qOverload<>(&QTimer::start));
+}
+
+// Qt puts windows on a placeholder while there is no output at all.
+static bool isReal(const QScreen *s)
+{
+    return s && !s->name().isEmpty() && !s->geometry().isEmpty();
 }
 
 void PanelWindow::apply(const QVariantMap &panel)
@@ -72,17 +89,34 @@ void PanelWindow::apply(const QVariantMap &panel)
     m_position = panel.value(u"position"_s, m_position).toString();
     m_margin = panel.value(u"margin"_s, m_margin).toInt();
     m_blur = panel.value(u"blur"_s, m_blur).toBool() && panel.value(u"opacity"_s, 1.0).toReal() < 1;
+    m_panel = panel;
+    place(false);
+}
 
-    const QString name = panel.value(u"screen"_s).toString();
-    QScreen *target = QGuiApplication::primaryScreen();
+void PanelWindow::present()
+{
+    m_wanted = true;
+    if (isReal(screen()))
+        show();
+}
+
+void PanelWindow::place(bool force)
+{
+    const QString name = m_panel.value(u"screen"_s).toString();
+    QScreen *target = isReal(QGuiApplication::primaryScreen()) ? QGuiApplication::primaryScreen() : nullptr;
     const auto screens = QGuiApplication::screens();
     for (QScreen *s : screens) {
-        if (s->name() == name)
+        if (!target && isReal(s))
+            target = s;
+        if (isReal(s) && s->name() == name)
             target = s;
     }
-    if (target && target != screen()) {
+    if (!target) {
+        hide(); // nothing to show it on; screenAdded brings it back
+        return;
+    }
+    if (force || target != screen()) {
         // A layer surface cannot change output once mapped: map it again.
-        const bool wasVisible = isVisible();
         hide();
         setScreen(target);
 #ifdef HAVE_LAYERSHELL
@@ -91,9 +125,9 @@ void PanelWindow::apply(const QVariantMap &panel)
             LayerShellQt::Window::get(this)->setScreen(target);
 #endif
 #endif
-        if (wasVisible)
-            show();
     }
+    if (m_wanted)
+        show();
     reposition();
     updateBlur();
 }
