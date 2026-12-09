@@ -44,10 +44,10 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 ## Etapas
 
 ### 1. MVP
-- [ ] Daemon: GitHub, horas, commits locales, caché sin conexión
-- [ ] Panel: horas, métricas, calendario y repos recientes
-- [ ] Temas y configuración con recarga en caliente
-- [ ] systemd y PKGBUILD
+- [x] Daemon: GitHub, horas, commits locales, caché sin conexión
+- [x] Panel: horas, métricas, calendario y repos recientes
+- [x] Temas y configuración con recarga en caliente
+- [x] systemd y PKGBUILD
 
 ### 2. Uso diario (1–2 semanas usándolo)
 - [ ] Calibrar las horas contra la realidad: inactividad y falsos positivos
