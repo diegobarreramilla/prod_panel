@@ -104,5 +104,9 @@
   "ci.success": "检查通过",
   "ci.failure": "检查失败",
   "ci.pending": "检查进行中",
-  "pulls.draft": "草稿"
+  "pulls.draft": "草稿",
+  "widget.unpushed": "尚未推送",
+  "unpushed.changes": {
+    "other": "{n} 处更改"
+  }
 }

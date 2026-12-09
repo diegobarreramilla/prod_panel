@@ -107,5 +107,10 @@
   "ci.success": "CI réussie",
   "ci.failure": "CI en échec",
   "ci.pending": "CI en cours",
-  "pulls.draft": "Brouillon"
+  "pulls.draft": "Brouillon",
+  "widget.unpushed": "Pas encore envoyé",
+  "unpushed.changes": {
+    "one": "{n} modification",
+    "other": "{n} modifications"
+  }
 }

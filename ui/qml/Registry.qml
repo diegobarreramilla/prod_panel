@@ -12,6 +12,7 @@ QtObject {
         repos:    { file: "widgets/ReposWidget.qml",    weight: 27, ready: s => (s.github?.data?.repos ?? []).length > 0 },
         reviews:  { file: "widgets/ReviewsWidget.qml",  weight: 32, ready: s => (s.github?.data?.reviews ?? []).length > 0 },
         pulls:    { file: "widgets/PullsWidget.qml",    weight: 32, ready: s => (s.github?.data?.pulls ?? []).length > 0 },
+        unpushed: { file: "widgets/UnpushedWidget.qml", weight: 27, ready: s => (s.unpushed ?? []).length > 0 },
         stats:    { file: "widgets/StatsWidget.qml",    strip: true, ready: s => true }
     })
 

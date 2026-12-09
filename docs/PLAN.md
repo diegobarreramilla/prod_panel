@@ -51,7 +51,7 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 
 ### 2. Uso diario — ahora
 - [ ] Calibrar las horas contra la realidad: inactividad y falsos positivos
-- [ ] CI de los PR, reviews pendientes y cambios sin subir
+- [x] Enlaces a GitHub, CI de los PR, reviews pendientes y trabajo sin subir
 - [ ] Respetar `.gitignore`
 - [ ] Detector de foco opcional
 

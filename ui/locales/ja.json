@@ -104,5 +104,9 @@
   "ci.success": "CI成功",
   "ci.failure": "CI失敗",
   "ci.pending": "CI実行中",
-  "pulls.draft": "下書き"
+  "pulls.draft": "下書き",
+  "widget.unpushed": "未プッシュ",
+  "unpushed.changes": {
+    "other": "変更{n}件"
+  }
 }

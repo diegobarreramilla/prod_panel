@@ -110,5 +110,11 @@
   "ci.success": "CI пройдена",
   "ci.failure": "CI с ошибкой",
   "ci.pending": "CI выполняется",
-  "pulls.draft": "Черновик"
+  "pulls.draft": "Черновик",
+  "widget.unpushed": "Ещё не отправлено",
+  "unpushed.changes": {
+    "one": "{n} изменение",
+    "few": "{n} изменения",
+    "many": "{n} изменений"
+  }
 }

@@ -9,7 +9,7 @@
 | Paquete | Responsabilidad |
 |---|---|
 | `internal/tracker` | Convierte actividad en sesiones de trabajo |
-| `internal/gitlocal` | Encuentra repos y cuenta commits leyendo el reflog |
+| `internal/gitlocal` | Encuentra repos, cuenta commits (reflog) y busca trabajo sin subir (`git status`) |
 | `internal/github` | Consulta GraphQL y token |
 | `internal/store` | SQLite: sesiones y caché |
 | `internal/ipc` | Socket |
@@ -48,6 +48,9 @@ se desincroniza. El cliente puede enviar:
   comentarios. Si el resultado no se lee igual que lo pedido, no se guarda.
 - **Errores con código.** El daemon envía `unauthorized` u `offline`; traducir es
   cosa de la interfaz.
+
+- **Git sin estorbar.** Se llama con `--no-optional-locks`, para no bloquear tu
+  propio git, y solo en los repos con actividad; todos, cada 10 minutos.
 
 ## Límites conocidos
 

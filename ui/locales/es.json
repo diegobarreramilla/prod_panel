@@ -107,5 +107,10 @@
   "ci.success": "CI correcta",
   "ci.failure": "CI con fallos",
   "ci.pending": "CI en curso",
-  "pulls.draft": "Borrador"
+  "pulls.draft": "Borrador",
+  "widget.unpushed": "Sin subir",
+  "unpushed.changes": {
+    "one": "{n} cambio",
+    "other": "{n} cambios"
+  }
 }

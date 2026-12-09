@@ -104,5 +104,9 @@
   "ci.success": "CI 통과",
   "ci.failure": "CI 실패",
   "ci.pending": "CI 진행 중",
-  "pulls.draft": "초안"
+  "pulls.draft": "초안",
+  "widget.unpushed": "푸시하지 않음",
+  "unpushed.changes": {
+    "other": "변경 {n}개"
+  }
 }
