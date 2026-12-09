@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ProdPanel
+Comment=Configure the desktop productivity panel
+Comment[es]=Configura el panel de productividad del escritorio
+Exec=@BINDIR@/prodpanel-ui --settings
+Icon=preferences-desktop
+Categories=Settings;Utility;
+Keywords=productivity;github;panel;

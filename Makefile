@@ -2,6 +2,7 @@ PREFIX  ?= $(HOME)/.local
 UNITDIR ?= $(HOME)/.config/systemd/user
 DESTDIR ?=
 BINDIR   = $(PREFIX)/bin
+APPDIR   = $(PREFIX)/share/applications
 
 .PHONY: all build test demo install uninstall clean
 
@@ -27,11 +28,13 @@ install: build
 	install -d $(DESTDIR)$(UNITDIR)
 	for u in prodpanel prodpanel-ui; do \
 	  sed 's|@BINDIR@|$(BINDIR)|' packaging/$$u.service.in > $(DESTDIR)$(UNITDIR)/$$u.service; done
-	@echo "Para activarlo: systemctl --user daemon-reload && systemctl --user enable --now prodpanel prodpanel-ui"
+	install -d $(DESTDIR)$(APPDIR)
+	sed 's|@BINDIR@|$(BINDIR)|' packaging/prodpanel-settings.desktop.in > $(DESTDIR)$(APPDIR)/prodpanel-settings.desktop
+	@echo "Para activarlo o actualizarlo: systemctl --user daemon-reload && systemctl --user enable prodpanel prodpanel-ui && systemctl --user restart prodpanel prodpanel-ui"
 
 uninstall:
 	-systemctl --user disable --now prodpanel-ui prodpanel
-	rm -f $(BINDIR)/prodpanel $(BINDIR)/prodpanel-ui $(UNITDIR)/prodpanel.service $(UNITDIR)/prodpanel-ui.service
+	rm -f $(BINDIR)/prodpanel $(BINDIR)/prodpanel-ui $(UNITDIR)/prodpanel.service $(UNITDIR)/prodpanel-ui.service $(APPDIR)/prodpanel-settings.desktop
 
 clean:
 	rm -rf bin build
