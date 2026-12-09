@@ -30,5 +30,5 @@ QtObject {
     })
 
     readonly property var themes: ["auto", "light", "dark", "nord", "catppuccin", "tokyo-night",
-        "gruvbox", "dracula", "rose-pine", "everforest", "solarized"]
+        "gruvbox", "dracula", "rose-pine", "everforest", "solarized", "omarchy"]
 }

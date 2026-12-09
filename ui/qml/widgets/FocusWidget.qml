@@ -8,6 +8,7 @@ Item {
     readonly property var focus_: ctx.snap.focus ?? ({ today: 0, goal: 1, project: "" })
 
     Ring {
+        square: root.ctx.theme.square
         anchors.centerIn: parent
         width: 124; height: 124
         thickness: 10

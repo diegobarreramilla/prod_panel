@@ -35,7 +35,7 @@ scale = 1.0
 density = "normal"
 
 # auto, light, dark, nord, catppuccin, tokyo-night, gruvbox, dracula,
-# rose-pine, everforest, solarized
+# rose-pine, everforest, solarized, omarchy
 theme = "auto"
 # Colors such as "#ff9f0a" that replace the theme's. Empty = keep the theme's.
 accent = ""
@@ -44,10 +44,10 @@ text = ""
 # Background opacity, 0 to 1.
 opacity = 0.78
 blur = true
-# Corner radius in pixels. 0 = square.
+# Corner radius in pixels. 0 = square. The omarchy theme is always square.
 radius = 12
 border = true
-# The first installed font is used.
+# The first installed font is used. The omarchy theme uses a monospaced one.
 font = "Inter, Adwaita Sans, Noto Sans"
 
 # Tiles and their order: focus, stats, activity, inbox, repos, week

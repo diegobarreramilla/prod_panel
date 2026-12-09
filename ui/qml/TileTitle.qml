@@ -14,7 +14,7 @@ Item {
         id: label
         ctx: root.ctx
         anchors.verticalCenter: parent.verticalCenter
-        text: root.text; url: root.url
+        text: root.ctx.theme.title(root.text); url: root.url
         secondary: true
         font.pixelSize: 12; font.weight: Font.DemiBold
     }

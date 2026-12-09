@@ -16,10 +16,10 @@ Column {
     SColor { ui: page.ui; label: page.tr.t("set.text"); key: "panel.text"; swatches: ["#ffffff", "#1d1d1f"] }
     SSlider { ui: page.ui; label: page.tr.t("set.opacity"); key: "panel.opacity"; step: 0.01; format: v => `${Math.round(v * 100)} %` }
     SSwitch { ui: page.ui; label: page.tr.t("set.blur"); key: "panel.blur"; visible: Qt.platform.os !== "windows" }
-    SSlider { ui: page.ui; label: page.tr.t("set.radius"); key: "panel.radius"; to: 48; format: v => `${v} px` }
+    SSlider { ui: page.ui; label: page.tr.t("set.radius"); key: "panel.radius"; to: 48; format: v => `${v} px`; visible: !page.ui.theme.square }
     SSwitch { ui: page.ui; label: page.tr.t("set.border"); key: "panel.border" }
     SCombo {
-        ui: page.ui; label: page.tr.t("set.font"); key: "panel.font"
+        ui: page.ui; label: page.tr.t("set.font"); key: "panel.font"; visible: !page.ui.theme.mono
         options: Qt.fontFamilies().map(f => ({ value: f, text: f }))
     }
 }

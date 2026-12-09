@@ -7,7 +7,7 @@ Rectangle {
     required property string ci // success, failure, pending or ""
     readonly property color tint: ({ success: "#2da44e", failure: "#e5484d", pending: "#d29922" })[ci] ?? theme.alpha(theme.ink, 0.35)
     readonly property bool solid: ci === "success" || ci === "failure"
-    width: 20; height: 20; radius: 10
+    width: 20; height: 20; radius: theme.corner(10)
     antialiasing: true
     color: solid ? tint : "transparent"
     border { width: solid ? 0 : 2; color: tint }

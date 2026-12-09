@@ -68,7 +68,7 @@ Item {
                 x: Math.round(Math.floor(index / 7) * root.step)
                 y: (index % 7) * root.pitch
                 width: root.pitch - root.gap; height: width
-                radius: 3; antialiasing: true
+                radius: root.ctx.theme.corner(3); antialiasing: true
                 readonly property int level: modelData.count === 0 ? 0 : 1 + root.cuts.filter(c => modelData.count > c).length
                 color: level === 0 ? root.ctx.theme.track : root.ctx.theme.alpha(root.ctx.theme.accent, [0, 0.3, 0.52, 0.76, 1][level])
             }

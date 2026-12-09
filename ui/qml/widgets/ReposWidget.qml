@@ -44,7 +44,7 @@ Item {
                 // By index: QML copies modelData, so comparing it never matches.
                 onHoveredChanged: { if (hovered) root.hoveredRow = index; else if (root.hoveredRow === index) root.hoveredRow = -1 }
                 icon: Rectangle {
-                    width: 20; height: 20; radius: 5
+                    width: 20; height: 20; radius: root.ctx.theme.corner(5)
                     antialiasing: true
                     color: root.ctx.theme.track
                     PText { theme: root.ctx.theme; secondary: true; anchors.centerIn: parent; text: root.hidden ? "·" : row.parts[1].charAt(0).toUpperCase(); font.pixelSize: 11; font.weight: Font.DemiBold }
