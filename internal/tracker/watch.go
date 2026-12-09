@@ -84,6 +84,8 @@ func (w *Watcher) reset() (err error) {
 func (w *Watcher) scan(roots []string) {
 	for _, repo := range gitlocal.Discover(roots) {
 		w.addTree(repo, repo)
+		// logs/ does not exist until the first commit, so watch its parent too.
+		w.add(filepath.Join(repo, ".git"), repo)
 		w.add(filepath.Join(repo, ".git", "logs"), repo)
 	}
 }
@@ -135,7 +137,15 @@ func (w *Watcher) handle(ev fsnotify.Event) {
 	if !ok {
 		return
 	}
-	if dir == filepath.Join(project, ".git", "logs") {
+	gitDir := filepath.Join(project, ".git")
+	if dir == gitDir {
+		if name == "logs" && ev.Has(fsnotify.Create) {
+			w.add(ev.Name, project)
+			w.beat(project, time.Now(), true)
+		}
+		return
+	}
+	if dir == filepath.Join(gitDir, "logs") {
 		if name == "HEAD" {
 			w.beat(project, time.Now(), true)
 		}

@@ -74,7 +74,7 @@ func TestOverlapSplitsMidnight(t *testing.T) {
 func TestWatcher(t *testing.T) {
 	root := t.TempDir()
 	repo := filepath.Join(root, "repo")
-	for _, d := range []string{".git/logs", "src", "node_modules/x"} {
+	for _, d := range []string{".git", "src", "node_modules/x"} {
 		os.MkdirAll(filepath.Join(repo, d), 0o755)
 	}
 	type hit struct {
@@ -108,6 +108,10 @@ func TestWatcher(t *testing.T) {
 	expect("src/main.go", true, false)
 	expect("node_modules/x/a.js", false, false)
 	expect("src/app.log", false, false)
+	expect(".git/index", false, true)
+	os.Mkdir(filepath.Join(repo, ".git/logs"), 0o755) // first commit in a new repository
+	time.Sleep(150 * time.Millisecond)
+	expect(".git/logs/HEAD", true, true)
 	expect(".git/logs/HEAD", true, true)
 	os.Mkdir(filepath.Join(repo, "new"), 0o755)
 	time.Sleep(150 * time.Millisecond)
