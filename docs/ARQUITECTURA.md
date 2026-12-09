@@ -36,6 +36,8 @@ se desincroniza. El cliente puede enviar:
 - **Capa `bottom`, no `background`.** En la segunda dibuja Plasma el fondo.
 - **Renderizado por software.** El panel es casi estático; evitar el driver de GPU
   bajó la memoria (PSS) de 68 a 27 MB. Para probar con GPU: `QT_QUICK_BACKEND= prodpanel-ui`.
+  A cambio, sin píxeles nuevos no hay *commit* de Wayland: tras mover la ventana
+  hay que pedir `update()`, o la posición no se aplica.
 - **La interfaz no lee la configuración.** Le llega en el estado, ya validada.
 - **Fallos de GitHub.** Se muestran los últimos datos y se espacian los reintentos
   hasta 15 minutos.

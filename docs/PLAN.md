@@ -43,38 +43,30 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 
 ## Etapas
 
-### 1. MVP
+### 1. MVP — hecho
 - [x] Daemon: GitHub, horas, commits locales, caché sin conexión
-- [x] Panel: horas, métricas, calendario y repos recientes
-- [x] Temas y configuración con recarga en caliente
-- [x] systemd y PKGBUILD
+- [x] Panel horizontal o vertical, con temas
+- [x] Ventana de ajustes y diez idiomas
+- [x] systemd y PKGBUILD (compilado y comprobado)
 
-### 2. Uso diario (1–2 semanas usándolo)
+### 2. Uso diario — ahora
 - [ ] Calibrar las horas contra la realidad: inactividad y falsos positivos
-- [ ] Detector de foco opcional (script de KWin, IPC de Hyprland)
+- [ ] CI de los PR, reviews pendientes y cambios sin subir
 - [ ] Respetar `.gitignore`
-- [x] Ventana de ajustes gráfica
+- [ ] Detector de foco opcional
 
-### 3. Publicación
-- [ ] Inicio de sesión con el navegador (OAuth Device Flow; requiere registrar una OAuth App)
-- [x] Diez idiomas en el panel y los ajustes
-- [ ] Idiomas que se escriben de derecha a izquierda (árabe)
-- [ ] CI y paquete en AUR
+### 3. Publicación en Linux
+- [ ] Inicio de sesión con el navegador (OAuth Device Flow)
+- [ ] Código en `main`, CI y `v0.1.0`
+- [ ] Inglés en README y línea de órdenes; revisión nativa de las traducciones
+- [ ] AUR, después AppImage
 - [ ] Pruebas en Hyprland, Sway y varios monitores
 
 ### 4. Otras plataformas
-- [ ] GNOME, macOS, Windows
+- [ ] macOS
+- [ ] Windows
+- [ ] GNOME (extensión) e idiomas de derecha a izquierda
 
-## Ideas que encajan con el panel
-
-Por relación valor/esfuerzo:
-
-1. **CI de tus PR**: un punto verde o rojo. Es lo que más se mira en GitHub.
-2. **Cola de revisión**: cuántas personas esperan tu review (contador ya en el MVP).
-3. **Modo privado**: ocultar nombres de repos al compartir pantalla (hecho).
-4. **Resumen semanal**: una notificación el viernes.
-5. **Ritmo sano**: aviso discreto tras 90 minutos seguidos. Sin gamificación.
-6. **Módulo Waybar/Polybar**: ya posible con `prodpanel status --json`.
-7. **GitLab / Forgejo** como proveedores adicionales.
+Detalle: [distribución](DISTRIBUCION.md) e [integraciones](INTEGRACIONES.md).
 
 Fuera de alcance: tareas, chat, calendario, rankings y cuentas en la nube.

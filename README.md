@@ -26,6 +26,8 @@ systemctl --user enable --now prodpanel prodpanel-ui
 ~/.local/bin/prodpanel login      # conecta GitHub
 ```
 
+Para actualizar: `make install && systemctl --user restart prodpanel prodpanel-ui`.
+
 Para verlo antes con datos inventados: `make demo`. Para quitarlo: `make uninstall`.
 
 ### Conectar GitHub
@@ -47,6 +49,7 @@ Pulsa el icono de la esquina del panel, haz clic derecho sobre él o busca
 | KDE Plasma 6 (Wayland) | Probado |
 | Hyprland, Sway, Niri, X11 | Debería funcionar; sin probar |
 | GNOME (Wayland) | Ventana normal: no admite anclarla al fondo |
+| macOS, Windows | Planificado: [qué falta](docs/DISTRIBUCION.md#windows-y-macos) |
 
 ## Cómo se miden las horas
 
@@ -58,4 +61,4 @@ tus repos pueden sumar.
 
 ## Más
 
-[Configuración](docs/CONFIGURACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Añadir idiomas y secciones](docs/EXTENDER.md) · [Plan y etapas](docs/PLAN.md) · Licencia MIT
+[Configuración](docs/CONFIGURACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Añadir idiomas y secciones](docs/EXTENDER.md) · [Plan y etapas](docs/PLAN.md) · [Distribución](docs/DISTRIBUCION.md) · [Integraciones](docs/INTEGRACIONES.md) · Licencia MIT
