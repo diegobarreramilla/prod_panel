@@ -1,20 +1,19 @@
 #pragma once
 #include <QByteArray>
+#include <QString>
 
-// What systemd does on Linux and the panel must do by itself on Windows: run
-// the daemon, start at login and stay a single instance.
+// What systemd does when it is set up, and the panel must do by itself
+// otherwise (Windows, AppImage, packages): run the daemon, start at login and
+// stay a single instance.
 namespace Standalone
 {
-#ifdef Q_OS_WIN
-inline constexpr bool enabled = true;
-#else
-inline constexpr bool enabled = false;
-#endif
+// False when systemd starts ProdPanel, and the System settings do not apply.
+bool enabled();
 
-// Runs the daemon for as long as this process lives.
-void runDaemon();
-// Obeys the messages below.
-void listen();
+// Obeys tell() and keeps the daemon running, unless another one already is.
+void start();
+// Starts the daemon if it is not running; cheap to call often.
+void ensureDaemon();
 // Asks the running panel to "quit" or to open the "settings". False if there is none.
 bool tell(const QByteArray &message);
 // Closes the running panel and waits for it, so that its files can be replaced.
@@ -22,6 +21,18 @@ bool quit();
 
 bool startsAtLogin();
 void setStartsAtLogin(bool on);
-// Opens a console that asks for the GitHub token.
+// Opens a terminal that asks for the GitHub token.
+void connectGitHub();
+}
+
+// Per system: standalone_unix.cpp, standalone_windows.cpp.
+class QProcess;
+namespace Platform
+{
+QString daemonPath();
+QString logPath();
+bool systemdManaged();
+bool startsAtLogin();
+void setStartsAtLogin(bool on);
 void connectGitHub();
 }

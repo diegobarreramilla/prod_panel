@@ -1,7 +1,7 @@
 # ProdPanel
 
 Tu actividad como desarrollador, en el fondo de pantalla. Un panel discreto para
-Linux con tus horas de trabajo, commits, pull requests y repositorios recientes.
+Linux y Windows con tus horas de trabajo, commits, pull requests y repositorios recientes.
 
 <p>
   <img src="docs/img/dark.png" width="760" alt="Panel de mosaicos con tema oscuro y datos de ejemplo">
@@ -16,7 +16,22 @@ Linux con tus horas de trabajo, commits, pull requests y repositorios recientes.
 - **Tuyo:** forma, temas, colores, tamaño y secciones, con vista previa al instante.
 - **En tu idioma:** español, inglés, portugués, chino, hindi, francés, alemán, ruso, japonés y coreano.
 
-## Instalación (Arch, CachyOS, EndeavourOS…)
+## Instalación
+
+| Sistema | Paquete |
+|---|---|
+| Debian 13, Ubuntu 26.04 y derivadas | `.deb` |
+| Fedora | `.rpm` |
+| Cualquier otro Linux | AppImage: dale permiso de ejecución y ábrelo |
+| Windows 10 y 11 | `ProdPanel-Setup.exe` |
+| Arch y derivadas | Desde el código, abajo |
+
+Hasta publicar versiones, los paquetes se descargan de la pestaña Actions de
+GitHub, en «Artifacts», o se generan con `make deb`, `make rpm` o `make appimage`
+(requieren Docker). Con los paquetes, el panel se abre solo al iniciar sesión; se
+desactiva en Ajustes → Sistema.
+
+### Desde el código (Arch, CachyOS, EndeavourOS…)
 
 ```sh
 sudo pacman -S --needed go cmake gcc qt6-declarative qt6-wayland layer-shell-qt kwindowsystem

@@ -2,6 +2,7 @@
 #include <QGuiApplication>
 #include <QPainterPath>
 #include <QScreen>
+#include <QTimer>
 
 #ifdef HAVE_LAYERSHELL
 #include <LayerShellQt/Window>
@@ -34,7 +35,9 @@ PanelWindow::PanelWindow()
         ls->setLayer(LayerShellQt::Window::LayerBottom);
         ls->setScope(u"prodpanel"_s);
         ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+#ifdef HAVE_LAYERSHELL_ACTIVATE
         ls->setActivateOnShow(false);
+#endif
         ls->setCloseOnDismissed(false);
     }
 #endif
@@ -46,6 +49,14 @@ PanelWindow::PanelWindow()
     connect(this, &QWindow::widthChanged, this, resized);
     connect(this, &QWindow::heightChanged, this, resized);
     connect(this, &QWindow::visibleChanged, this, &PanelWindow::updateBlur);
+#ifdef HAVE_X11
+    if (QGuiApplication::platformName() == "xcb"_L1)
+        connect(this, &QWindow::visibleChanged, this, [this](bool on) {
+            // Once the window manager has it: before, it drops these requests.
+            if (on)
+                QTimer::singleShot(300, this, &PanelWindow::pinOnX11);
+        });
+#endif
     // The taskbar moved, the resolution changed...
     auto follow = [this, resized](QScreen *s) {
         disconnect(m_geometry);
@@ -75,8 +86,10 @@ void PanelWindow::apply(const QVariantMap &panel)
         hide();
         setScreen(target);
 #ifdef HAVE_LAYERSHELL
-        if (m_layerShell)
+#ifdef HAVE_LAYERSHELL_SCREEN
+        if (m_layerShell) // older versions take the window's own screen, set above
             LayerShellQt::Window::get(this)->setScreen(target);
+#endif
 #endif
         if (wasVisible)
             show();

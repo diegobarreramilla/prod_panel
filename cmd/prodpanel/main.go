@@ -90,6 +90,10 @@ func main() {
 		fmt.Fprint(os.Stderr, usage)
 		os.Exit(2)
 	}
+	if errors.Is(err, ipc.ErrRunning) {
+		log.Printf("prodpanel: %v", err)
+		os.Exit(3) // the panel then leaves the running one alone
+	}
 	if err != nil {
 		log.Fatalf("prodpanel: %v", err)
 	}

@@ -1,0 +1,35 @@
+name: Linux packages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: debian-13, image: "debian:13", script: deb.sh }
+          - { name: ubuntu-26.04, image: "ubuntu:26.04", script: deb.sh }
+          - { name: fedora-43, image: "fedora:43", script: rpm.sh }
+          # Its own Qt, on the oldest supported system.
+          - { name: appimage, image: "ubuntu:24.04", script: appimage.sh }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker run --rm -v "$PWD:/src" -w /src ${{ matrix.image }} packaging/linux/${{ matrix.script }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prodpanel-${{ matrix.name }}
+          path: |
+            build/*.deb
+            build/x86_64/*.rpm
+            build/*.AppImage
+          if-no-files-found: error
