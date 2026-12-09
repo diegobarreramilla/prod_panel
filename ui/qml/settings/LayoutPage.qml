@@ -5,19 +5,18 @@ Column {
     id: page
     required property var ui
     // Restored by the "Restore defaults" button.
-    readonly property var keys: ["panel.layout", "panel.width", "panel.scale", "panel.density", "panel.position", "panel.margin", "panel.screen"]
+    readonly property var keys: ["panel.layout", "panel.columns", "panel.scale", "panel.density", "panel.position", "panel.margin", "panel.screen"]
     readonly property var tr: ui.tr
     readonly property bool horizontal: ui.get("panel.layout") !== "vertical"
     SSegments {
         ui: page.ui; label: page.tr.t("set.layout"); key: "panel.layout"
         options: ["horizontal", "vertical"].map(v => ({ value: v, text: page.tr.t("layout." + v) }))
-        onPicked: page.ui.set("panel.width", 0) // each shape has its own natural width
+        onPicked: page.ui.set("panel.columns", 0) // each shape has its own natural number
     }
     SSlider {
-        ui: page.ui; label: page.tr.t("set.width"); key: "panel.width"
-        from: page.horizontal ? 720 : 300; to: page.horizontal ? 1900 : 700; step: 10
-        current: page.ui.get("panel.width") || (page.horizontal ? 1040 : 380)
-        format: v => `${v} px`
+        ui: page.ui; label: page.tr.t("set.columns"); key: "panel.columns"
+        from: 2; to: 8
+        current: page.ui.get("panel.columns") || (page.horizontal ? 4 : 2)
     }
     SSlider { ui: page.ui; label: page.tr.t("set.scale"); key: "panel.scale"; from: 0.6; to: 2; step: 0.05; format: v => `${Math.round(v * 100)} %` }
     SSegments {

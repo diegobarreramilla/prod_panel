@@ -47,7 +47,6 @@ void PanelWindow::apply(const QVariantMap &panel)
 {
     m_position = panel.value(u"position"_s, m_position).toString();
     m_margin = panel.value(u"margin"_s, m_margin).toInt();
-    m_radius = panel.value(u"radius"_s, 6).toReal() * panel.value(u"scale"_s, 1.0).toReal();
     m_blur = panel.value(u"blur"_s, m_blur).toBool() && panel.value(u"opacity"_s, 1.0).toReal() < 1;
 
     const QString name = panel.value(u"screen"_s).toString();
@@ -71,6 +70,16 @@ void PanelWindow::apply(const QVariantMap &panel)
     }
     reposition();
     updateBlur();
+}
+
+void PanelWindow::setTiles(const QVariantList &rects, qreal radius)
+{
+    m_tiles.clear();
+    for (const QVariant &r : rects)
+        m_tiles << r.toRectF();
+    m_radius = radius;
+    updateBlur();
+    update(); // the blur, like the position, waits for a commit
 }
 
 void PanelWindow::reposition()
@@ -111,8 +120,12 @@ void PanelWindow::updateBlur()
 #ifdef HAVE_KWINDOWSYSTEM
     if (!isVisible())
         return;
-    QPainterPath path;
-    path.addRoundedRect(QRectF(0, 0, width(), height()), m_radius, m_radius);
-    KWindowEffects::enableBlurBehind(this, m_blur, QRegion(path.toFillPolygon().toPolygon()));
+    QRegion region;
+    for (const QRectF &r : std::as_const(m_tiles)) {
+        QPainterPath path;
+        path.addRoundedRect(r, m_radius, m_radius);
+        region += QRegion(path.toFillPolygon().toPolygon());
+    }
+    KWindowEffects::enableBlurBehind(this, m_blur && !region.isEmpty(), region);
 #endif
 }

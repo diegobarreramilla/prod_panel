@@ -5,7 +5,7 @@ Column {
     id: page
     required property var ui
     // Restored by the "Restore defaults" button.
-    readonly property var keys: ["panel.theme", "panel.accent", "panel.background", "panel.text", "panel.opacity", "panel.blur", "panel.radius", "panel.border", "panel.separators", "panel.font"]
+    readonly property var keys: ["panel.theme", "panel.accent", "panel.background", "panel.text", "panel.opacity", "panel.blur", "panel.radius", "panel.border", "panel.font"]
     readonly property var tr: ui.tr
     SCombo {
         ui: page.ui; label: page.tr.t("set.theme"); key: "panel.theme"
@@ -18,7 +18,6 @@ Column {
     SSwitch { ui: page.ui; label: page.tr.t("set.blur"); key: "panel.blur" }
     SSlider { ui: page.ui; label: page.tr.t("set.radius"); key: "panel.radius"; to: 48; format: v => `${v} px` }
     SSwitch { ui: page.ui; label: page.tr.t("set.border"); key: "panel.border" }
-    SSwitch { ui: page.ui; label: page.tr.t("set.separators"); key: "panel.separators" }
     SCombo {
         ui: page.ui; label: page.tr.t("set.font"); key: "panel.font"
         options: Qt.fontFamilies().map(f => ({ value: f, text: f }))

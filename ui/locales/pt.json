@@ -4,7 +4,6 @@
     "locale": "pt_BR",
     "plural": "zero_one"
   },
-  "date.header": "dddd, d 'de' MMMM",
   "date.weekday": "dddd d",
   "date.day": "d 'de' MMMM",
   "unit.hour": "h",
@@ -15,11 +14,6 @@
   "time.days": "há {n} d",
   "time.today": "hoje",
   "time.yesterday": "ontem",
-  "header.refresh": "Atualizar",
-  "header.connecting": "Conectando…",
-  "focus.title": "Tempo de hoje",
-  "focus.now": "Agora em {project}",
-  "focus.goal": "Meta: {time}",
   "focus.week": "Últimos 7 dias: {time}",
   "stats.commits_today": "Commits hoje",
   "stats.commits_30d": "Commits, 30 dias",
@@ -56,13 +50,11 @@
   "set.blur": "Desfocar o fundo",
   "set.radius": "Cantos arredondados",
   "set.border": "Borda",
-  "set.separators": "Separadores",
   "set.font": "Fonte",
   "set.scale": "Tamanho",
   "set.layout": "Formato",
   "layout.horizontal": "Horizontal",
   "layout.vertical": "Vertical",
-  "set.width": "Largura",
   "set.position": "Posição na tela",
   "set.margin": "Distância da borda",
   "set.screen": "Monitor",
@@ -71,12 +63,7 @@
   "density.compact": "Compacto",
   "density.normal": "Normal",
   "density.roomy": "Amplo",
-  "set.header": "Data e botões",
   "set.widgets": "Seções",
-  "set.ring": "Anel da meta",
-  "set.chart": "Gráfico de 7 dias",
-  "set.weeks": "Semanas no calendário",
-  "set.repos_count": "Repositórios visíveis",
   "set.private": "Ocultar nomes de projetos",
   "set.goal": "Meta diária",
   "set.idle": "Pausa que encerra a sessão",
@@ -90,10 +77,6 @@
   "common.reset": "Restaurar padrões",
   "common.move_up": "Subir",
   "common.move_down": "Descer",
-  "activity.total": {
-    "one": "{n} contribuição no último ano",
-    "other": "{n} contribuições no último ano"
-  },
   "activity.day": {
     "one": "{date}: {n} contribuição",
     "other": "{date}: {n} contribuições"
@@ -102,15 +85,24 @@
     "one": "{n} commit",
     "other": "{n} commits"
   },
-  "widget.reviews": "Aguardam sua revisão",
-  "widget.pulls": "Seus pull requests",
   "ci.success": "CI aprovada",
   "ci.failure": "CI com falhas",
   "ci.pending": "CI em andamento",
   "pulls.draft": "Rascunho",
-  "widget.unpushed": "Ainda não enviado",
   "unpushed.changes": {
     "one": "{n} alteração",
     "other": "{n} alterações"
-  }
+  },
+  "widget.inbox": "Pendências",
+  "widget.week": "Semana",
+  "inbox.empty": "Tudo em dia",
+  "inbox.unpushed": "Enviar {project}",
+  "short.commits_today": "Commits",
+  "short.commits_30d": "Mês",
+  "short.merged": "Aceitos",
+  "short.open": "Abertos",
+  "short.review": "Revisar",
+  "short.streak": "Sequência",
+  "short.year_total": "Ano",
+  "set.columns": "Colunas"
 }

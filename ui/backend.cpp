@@ -52,11 +52,6 @@ bool Backend::loadFile(const QString &path)
     return true;
 }
 
-void Backend::refresh()
-{
-    send("refresh");
-}
-
 void Backend::set(const QString &key, const QVariant &value)
 {
     // JSON documents cannot be bare values: wrap it in an array and unwrap.

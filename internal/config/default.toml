@@ -3,7 +3,7 @@
 
 [general]
 # Format of this file; ProdPanel updates it.
-version = 3
+version = 4
 # auto, or a file name from ui/locales: en, es, pt, zh, hi, fr, de, ru, ja, ko
 language = "auto"
 
@@ -23,15 +23,15 @@ editors = true
 [panel]
 # horizontal or vertical
 layout = "horizontal"
-# Width in pixels. 0 = the natural width of the layout.
-width = 0
+# Tiles per row, up to 8. 0 = the natural number for the layout.
+columns = 0
 # top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right
 position = "top-right"
 margin = 32
 # Monitor name, e.g. "DP-1". Empty = the primary one.
 screen = ""
 scale = 1.0
-# compact, normal, roomy
+# Space between tiles: compact, normal, roomy
 density = "normal"
 
 # auto, light, dark, nord, catppuccin, tokyo-night, gruvbox, dracula,
@@ -45,25 +45,15 @@ text = ""
 opacity = 0.78
 blur = true
 # Corner radius in pixels. 0 = square.
-radius = 6
+radius = 12
 border = true
-separators = true
 # The first installed font is used.
 font = "Inter, Adwaita Sans, Noto Sans"
 
-# The bar with the date and the settings button. Right-clicking the panel also
-# opens the settings.
-header = true
-# Sections and their order: focus, activity, repos, reviews, pulls,
-# unpushed, stats
-widgets = ["focus", "activity", "repos", "reviews", "pulls", "unpushed", "stats"]
-# Figures: commits_today, commits_30d, merged, open, review, streak, year_total
-stats = ["commits_today", "commits_30d", "merged", "open", "review", "streak"]
-# Daily goal ring and seven-day chart.
-ring = true
-chart = true
-# Weeks in the contribution calendar, 8 to 52.
-weeks = 16
-repos_count = 6
+# Tiles and their order: focus, stats, activity, inbox, repos, week
+widgets = ["focus", "stats", "activity", "inbox", "repos"]
+# Up to four figures: commits_today, commits_30d, merged, open, review, streak,
+# year_total
+stats = ["commits_today", "streak", "merged", "open"]
 # Hide project names, e.g. while sharing the screen.
 private = false

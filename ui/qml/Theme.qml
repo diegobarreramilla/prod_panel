@@ -38,7 +38,5 @@ QtObject {
 
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
-    // Small marks follow the panel's corners, so square panels look square.
-    function corner(most) { return Math.min(most, (panel.radius ?? 6) * 0.4) }
     function hex(value, fallback) { return /^#[0-9a-fA-F]{6}$/.test(value ?? "") ? value : fallback }
 }

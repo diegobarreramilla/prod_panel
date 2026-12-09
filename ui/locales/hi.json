@@ -4,7 +4,6 @@
     "locale": "hi_IN",
     "plural": "zero_one"
   },
-  "date.header": "dddd, d MMMM",
   "date.weekday": "dddd d",
   "date.day": "d MMMM",
   "unit.hour": "घं",
@@ -15,11 +14,6 @@
   "time.days": "{n} दिन पहले",
   "time.today": "आज",
   "time.yesterday": "कल",
-  "header.refresh": "रीफ़्रेश",
-  "header.connecting": "कनेक्ट हो रहा है…",
-  "focus.title": "आज का समय",
-  "focus.now": "अभी: {project}",
-  "focus.goal": "लक्ष्य: {time}",
   "focus.week": "पिछले 7 दिन: {time}",
   "stats.commits_today": "आज के कमिट",
   "stats.commits_30d": "कमिट, 30 दिन",
@@ -56,13 +50,11 @@
   "set.blur": "वॉलपेपर धुंधला करें",
   "set.radius": "गोल कोने",
   "set.border": "बॉर्डर",
-  "set.separators": "विभाजक",
   "set.font": "फ़ॉन्ट",
   "set.scale": "आकार",
   "set.layout": "आकृति",
   "layout.horizontal": "क्षैतिज",
   "layout.vertical": "लंबवत",
-  "set.width": "चौड़ाई",
   "set.position": "स्क्रीन पर स्थान",
   "set.margin": "किनारे से दूरी",
   "set.screen": "मॉनिटर",
@@ -71,12 +63,7 @@
   "density.compact": "सघन",
   "density.normal": "सामान्य",
   "density.roomy": "खुला",
-  "set.header": "तारीख और बटन",
   "set.widgets": "अनुभाग",
-  "set.ring": "लक्ष्य रिंग",
-  "set.chart": "7 दिन का चार्ट",
-  "set.weeks": "कैलेंडर के सप्ताह",
-  "set.repos_count": "दिखने वाली रिपॉज़िटरी",
   "set.private": "प्रोजेक्ट नाम छिपाएँ",
   "set.goal": "दैनिक लक्ष्य",
   "set.idle": "सत्र समाप्त करने वाला विराम",
@@ -90,10 +77,6 @@
   "common.reset": "डिफ़ॉल्ट बहाल करें",
   "common.move_up": "ऊपर ले जाएँ",
   "common.move_down": "नीचे ले जाएँ",
-  "activity.total": {
-    "one": "पिछले साल {n} योगदान",
-    "other": "पिछले साल {n} योगदान"
-  },
   "activity.day": {
     "one": "{date}: {n} योगदान",
     "other": "{date}: {n} योगदान"
@@ -102,15 +85,24 @@
     "one": "{n} कमिट",
     "other": "{n} कमिट"
   },
-  "widget.reviews": "आपकी समीक्षा की प्रतीक्षा में",
-  "widget.pulls": "आपके पुल रिक्वेस्ट",
   "ci.success": "जाँच सफल",
   "ci.failure": "जाँच विफल",
   "ci.pending": "जाँच जारी",
   "pulls.draft": "ड्राफ़्ट",
-  "widget.unpushed": "अभी पुश नहीं हुआ",
   "unpushed.changes": {
     "one": "{n} बदलाव",
     "other": "{n} बदलाव"
-  }
+  },
+  "widget.inbox": "लंबित",
+  "widget.week": "सप्ताह",
+  "inbox.empty": "सब पूरा",
+  "inbox.unpushed": "{project} पुश करें",
+  "short.commits_today": "कमिट",
+  "short.commits_30d": "महीना",
+  "short.merged": "मर्ज",
+  "short.open": "खुले",
+  "short.review": "समीक्षा",
+  "short.streak": "लगातार",
+  "short.year_total": "साल",
+  "set.columns": "कॉलम"
 }

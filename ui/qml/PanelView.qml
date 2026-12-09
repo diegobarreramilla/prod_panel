@@ -1,14 +1,13 @@
 import QtQuick
 
 // The panel itself, without a window: the desktop and the settings preview
-// both show it.
-Rectangle {
+// both show it. A grid of equal tiles, each with one idea.
+Item {
     id: view
     required property var snap
     required property bool connected
     property real maxWidth: 100000
     property date now: new Date()
-    signal refreshRequested()
     signal settingsRequested()
 
     function open(url) {
@@ -17,11 +16,17 @@ Rectangle {
 
     readonly property var panel: snap.config?.panel ?? ({})
     readonly property var gh: snap.github ?? ({})
-    readonly property bool horizontal: panel.layout !== "vertical"
-    readonly property int pad: ({ compact: 16, roomy: 32 })[panel.density] ?? 24
     readonly property Theme theme: Theme { panel: view.panel }
     readonly property I18n tr: I18n { setting: view.snap.config?.general?.language ?? "auto" }
     readonly property Registry registry: Registry {}
+
+    readonly property int side: 168
+    readonly property int gap: ({ compact: 8, roomy: 20 })[panel.density] ?? 12
+    readonly property real radius: panel.radius ?? 12
+    readonly property int columns: {
+        const wanted = panel.columns > 0 ? panel.columns : panel.layout === "vertical" ? 2 : 4
+        return Math.max(2, Math.min(wanted, Math.floor((maxWidth + gap) / (side + gap))))
+    }
 
     readonly property string problem: {
         if (!connected) return tr.t("problem.daemon", { cmd: "systemctl --user start prodpanel" })
@@ -31,147 +36,86 @@ Rectangle {
         return ""
     }
 
-    // Rows of sections. As text, so that unrelated updates do not rebuild them.
-    readonly property string rowsKey: {
+    // Each tile goes to the first gap where it fits: [{ id, col, row, span }].
+    // As text, so that unrelated updates do not rebuild the tiles.
+    readonly property string gridKey: {
         const ids = (panel.widgets ?? ["focus"]).filter(id => registry.widgets[id]?.ready(snap))
-        const rows = []
-        let open = null, weight = 0
+        const used = [], out = []
         for (const id of ids) {
-            if (!horizontal || registry.widgets[id].strip) {
-                rows.push([id])
-                open = null
-            } else if (open && weight + registry.widgets[id].weight <= 100) {
-                open.push(id)
-                weight += registry.widgets[id].weight
-            } else {
-                rows.push(open = [id])
-                weight = registry.widgets[id].weight
+            const span = registry.widgets[id].span
+            for (let row = 0, placed = false; !placed; row++) {
+                if (!used[row]) used[row] = Array(columns).fill(false)
+                for (let col = 0; col + span <= columns && !placed; col++) {
+                    if (used[row].slice(col, col + span).some(x => x))
+                        continue
+                    used[row].fill(true, col, col + span)
+                    out.push({ id, col, row, span })
+                    placed = true
+                }
             }
         }
-        return JSON.stringify(rows)
+        return JSON.stringify(out)
     }
+    readonly property var grid: JSON.parse(gridKey)
+    readonly property real gridWidth: at(Math.max(2, ...grid.map(t => t.col + t.span))) - gap
+    readonly property real gridHeight: Math.max(0, at(Math.max(0, ...grid.map(t => t.row + 1))) - gap)
+    function at(n) { return n * (side + gap) }
 
-    width: Math.round(Math.min(maxWidth, panel.width > 0 ? panel.width : horizontal ? 1040 : 380))
-    height: content.height + 2 * pad
-    radius: panel.radius ?? 6
-    antialiasing: radius > 0
-    color: theme.background
-    border { width: (panel.border ?? true) ? 1 : 0; color: theme.line }
+    // For the blur: [x, y, width, height] of everything with a background.
+    readonly property var tiles: grid.map(t => Qt.rect(at(t.col), at(t.row), at(t.span) - gap, side))
+        .concat(notice.visible ? [Qt.rect(0, notice.y, notice.width, notice.height)] : [])
+
+    width: gridWidth
+    height: gridHeight + (notice.visible ? gap + notice.height : 0)
 
     TapHandler { acceptedButtons: Qt.RightButton; onTapped: view.settingsRequested() }
+    HoverHandler { id: over }
 
-    Column {
-        id: content
-        x: view.pad; y: view.pad
-        width: view.width - 2 * view.pad
-        spacing: view.pad
-
-        Item {
-            visible: view.panel.header ?? true
-            width: parent.width
-            height: title.height
-            PText {
-                id: title
-                theme: view.theme
-                anchors { left: parent.left; right: sync.left; rightMargin: 12 }
-                readonly property string day: view.tr.locale.toString(view.now, view.tr.t("date.header"))
-                text: day.charAt(0).toUpperCase() + day.slice(1)
-                font.pixelSize: 15; font.weight: Font.DemiBold
-            }
-            PText {
-                id: sync
-                theme: view.theme; secondary: true; font.pixelSize: 12
-                anchors { right: profile.visible ? profile.left : gear.left; rightMargin: 16; baseline: title.baseline }
-                text: hover.hovered ? view.tr.t("header.refresh") + " ↻"
-                    : view.gh.data ? view.tr.ago(new Date(view.gh.data.synced_at), view.now)
-                    : view.gh.status === "loading" ? view.tr.t("header.connecting") : ""
-                HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: view.refreshRequested() }
-            }
-            Row {
-                id: profile
-                visible: !!view.gh.data?.login
-                spacing: 7
-                anchors { right: gear.left; rightMargin: 16; verticalCenter: title.verticalCenter }
-                Avatar { ctx: view; login: view.gh.data?.login ?? ""; size: 20 }
-                Link {
-                    ctx: view
-                    visible: view.width >= 480 // the avatar is enough
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: view.gh.data?.login ?? ""
-                    url: "https://github.com/" + text
-                    font.pixelSize: 12; font.weight: Font.Medium
-                }
-            }
-            Item { // settings button: two sliders
-                id: gear
-                width: 16; height: 16
-                anchors { right: parent.right; verticalCenter: title.verticalCenter }
-                readonly property color ink: gearHover.hovered ? view.theme.accent : view.theme.ink2
-                Repeater {
-                    model: [{ y: 4, knob: 9 }, { y: 11, knob: 2 }]
-                    Item {
-                        required property var modelData
-                        Rectangle { y: modelData.y; width: 16; height: 1.5; color: gear.ink }
-                        Rectangle { x: modelData.knob; y: modelData.y - 2; width: 5; height: 5; radius: 2.5; antialiasing: true; color: gear.ink }
-                    }
-                }
-                HoverHandler { id: gearHover; margin: 8; cursorShape: Qt.PointingHandCursor }
-                TapHandler { margin: 8; onTapped: view.settingsRequested() }
+    Repeater {
+        model: view.grid
+        Tile {
+            id: tile
+            required property var modelData
+            ctx: view
+            x: view.at(modelData.col); y: view.at(modelData.row)
+            width: view.at(modelData.span) - view.gap; height: view.side
+            Loader {
+                anchors { fill: parent; margins: 18 }
+                Component.onCompleted: setSource(Qt.resolvedUrl(view.registry.widgets[tile.modelData.id].file), { ctx: view })
             }
         }
+    }
 
-        Repeater {
-            model: JSON.parse(view.rowsKey)
-            Column {
-                id: row
-                required property var modelData
-                required property int index
-                readonly property real total: modelData.reduce((a, id) => a + (view.registry.widgets[id].weight ?? 1), 0)
-                readonly property real gutter: view.pad * 2
-                width: content.width
-                spacing: view.pad
-
-                Rectangle {
-                    visible: (view.panel.separators ?? true) && (row.index > 0 || (view.panel.header ?? true))
-                    width: parent.width; height: 1
-                    color: view.theme.line
-                }
-                Row {
-                    id: cells
-                    spacing: row.gutter
-                    Repeater {
-                        model: row.modelData
-                        Item {
-                            id: cell
-                            required property string modelData
-                            required property int index
-                            width: Math.floor((row.width - row.gutter * (row.modelData.length - 1))
-                                * (view.registry.widgets[modelData].weight ?? 1) / row.total)
-                            height: loader.height
-                            Rectangle {
-                                visible: cell.index > 0 && (view.panel.separators ?? true)
-                                x: -row.gutter / 2; width: 1; height: cells.height
-                                color: view.theme.line
-                            }
-                            Loader {
-                                id: loader
-                                width: cell.width
-                                Component.onCompleted: setSource(Qt.resolvedUrl(view.registry.widgets[cell.modelData].file), { ctx: view })
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
+    Tile {
+        id: notice
+        ctx: view
+        visible: view.problem !== ""
+        y: view.gridHeight > 0 ? view.gridHeight + view.gap : 0
+        width: view.width; height: text.height + 28
         PText {
-            theme: view.theme
-            visible: view.problem !== ""
-            width: parent.width
+            id: text
+            theme: view.theme; secondary: true; font.pixelSize: 12
+            x: 18; y: 14; width: parent.width - 36
             text: view.problem
-            secondary: true; font.pixelSize: 12
             wrapMode: Text.Wrap; elide: Text.ElideNone
         }
+    }
+
+    Item { // settings, only while pointing at the panel: two sliders
+        id: gear
+        visible: over.hovered && view.grid.length > 0
+        x: view.side - 28; y: 14
+        width: 14; height: 14
+        readonly property color ink: gearHover.hovered ? view.theme.accent : view.theme.ink2
+        Repeater {
+            model: [{ y: 3, knob: 8 }, { y: 10, knob: 2 }]
+            Item {
+                required property var modelData
+                Rectangle { y: modelData.y; width: 14; height: 1.5; color: gear.ink }
+                Rectangle { x: modelData.knob; y: modelData.y - 1.75; width: 5; height: 5; radius: 2.5; antialiasing: true; color: gear.ink }
+            }
+        }
+        HoverHandler { id: gearHover; margin: 10; cursorShape: Qt.PointingHandCursor }
+        TapHandler { margin: 10; onTapped: view.settingsRequested() }
     }
 }

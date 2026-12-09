@@ -19,7 +19,6 @@ public:
 
     QVariantMap snapshot() const { return m_snapshot; }
     bool connected() const { return m_connected; }
-    Q_INVOKABLE void refresh();
     // Changes an option such as "panel.theme"; the daemon validates and saves it.
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
     Q_INVOKABLE void reset(const QStringList &keys);
