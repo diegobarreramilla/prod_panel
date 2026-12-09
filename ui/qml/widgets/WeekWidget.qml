@@ -7,7 +7,8 @@ Item {
     required property var ctx // the PanelView
     readonly property var week: ctx.snap.focus?.week ?? []
     readonly property real peak: Math.max(3600, ...week.map(d => d.seconds))
-    property var hovered: null
+    property int hoveredDay: -1
+    readonly property var hovered: week[hoveredDay] ?? null
     readonly property int seconds: hovered ? hovered.seconds : week.reduce((a, d) => a + d.seconds, 0)
 
     PText {
@@ -39,7 +40,7 @@ Item {
                     color: day.modelData.seconds === 0 ? root.ctx.theme.track
                          : day.index === 6 || hover.hovered ? root.ctx.theme.accent : root.ctx.theme.alpha(root.ctx.theme.accent, 0.4)
                 }
-                HoverHandler { id: hover; onHoveredChanged: root.hovered = hovered ? day.modelData : null }
+                HoverHandler { id: hover; onHoveredChanged: { if (hovered) root.hoveredDay = day.index; else if (root.hoveredDay === day.index) root.hoveredDay = -1 } }
             }
         }
     }

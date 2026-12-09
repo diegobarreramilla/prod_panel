@@ -10,6 +10,7 @@ Column {
     property string label
     property string prefix // of the texts
     property var all: []
+    property int max: all.length // how many may be on
     readonly property var active: (ui.get(key) ?? []).filter(id => all.includes(id))
     readonly property string rows: JSON.stringify(active.concat(all.filter(id => !active.includes(id))))
     width: parent?.width ?? 0
@@ -21,7 +22,7 @@ Column {
         ui.set(key, a)
     }
 
-    PText { theme: list.ui.theme; text: list.label; font.weight: Font.DemiBold; topPadding: 18; bottomPadding: 6 }
+    PText { theme: list.ui.theme; text: list.max < list.all.length ? `${list.label}  ${list.active.length}/${list.max}` : list.label; font.weight: Font.DemiBold; topPadding: 18; bottomPadding: 6 }
     Repeater {
         model: JSON.parse(list.rows)
         SRow {
@@ -44,9 +45,9 @@ Column {
             }
             SButton {
                 ui: list.ui; width: 32; leftPadding: 0; rightPadding: 0
-                checkable: true
                 Accessible.name: row.label
                 selected: row.at >= 0
+                enabled: selected || list.active.length < list.max
                 text: selected ? "✓" : ""
                 onClicked: list.ui.set(list.key, selected ? list.active.filter(x => x !== row.modelData) : list.active.concat(row.modelData))
             }
