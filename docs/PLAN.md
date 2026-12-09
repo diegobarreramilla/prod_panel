@@ -67,6 +67,6 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 - [ ] Windows
 - [ ] GNOME (extensión) e idiomas de derecha a izquierda
 
-Detalle: [distribución](DISTRIBUCION.md) e [integraciones](INTEGRACIONES.md).
+Detalle: [instalación](PLAN_INSTALACION.md), [distribución](DISTRIBUCION.md) e [integraciones](INTEGRACIONES.md).
 
 Fuera de alcance: tareas, chat, calendario, rankings y cuentas en la nube.
