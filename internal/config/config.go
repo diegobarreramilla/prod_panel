@@ -4,6 +4,7 @@ package config
 import (
 	_ "embed"
 	"errors"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -23,6 +24,7 @@ type Config struct {
 }
 
 type General struct {
+	Version  int    `toml:"version" json:"version"`
 	Language string `toml:"language" json:"language"`
 }
 
@@ -109,6 +111,11 @@ func Load(path string) (Config, error) {
 	}
 	if _, err := toml.Decode(string(data), &c); err != nil {
 		return Default(), err
+	}
+	if changed, err := upgradeWidgets(path, string(data)); err != nil {
+		log.Printf("config: %v", err) // e.g. a read-only file: carry on without it
+	} else if changed {
+		return Load(path)
 	}
 	c.sanitize()
 	return c, nil

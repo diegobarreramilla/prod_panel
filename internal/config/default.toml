@@ -2,6 +2,8 @@
 # window (prodpanel-ui --settings) edits it in place, keeping your comments.
 
 [general]
+# Format of this file; ProdPanel updates it.
+version = 2
 # auto, or a file name from ui/locales: en, es, pt, zh, hi, fr, de, ru, ja, ko
 language = "auto"
 
@@ -52,8 +54,8 @@ font = "Inter, Adwaita Sans, Noto Sans"
 # The bar with the date and the settings button. Right-clicking the panel also
 # opens the settings.
 header = true
-# Sections and their order: focus, activity, repos, stats
-widgets = ["focus", "activity", "repos", "stats"]
+# Sections and their order: focus, activity, repos, reviews, pulls, stats
+widgets = ["focus", "activity", "repos", "reviews", "pulls", "stats"]
 # Figures: commits_today, commits_30d, merged, open, review, streak, year_total
 stats = ["commits_today", "commits_30d", "merged", "open", "review", "streak"]
 # Daily goal ring and seven-day chart.

@@ -26,6 +26,10 @@ Otra regla se añade en `ui/qml/I18n.qml` y en `ui/locales/locales_test.go`.
 2. Añade una línea en `ui/qml/Registry.qml`.
 3. Añade el texto `widget.<id>` a cada idioma.
 
+Para que salga de serie, añádela a `widgets` en `default.toml`, sube `version` y
+repite la lista al final de `widgetsByVersion` (`internal/config/edit.go`): así la
+recibe quien no haya cambiado la suya.
+
 Los ajustes ya la ofrecen para activarla y ordenarla. Una **cifra** nueva es aún
 más corta: una línea en `stats`, del mismo archivo, y el texto `stats.<id>`.
 

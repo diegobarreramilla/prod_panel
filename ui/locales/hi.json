@@ -101,5 +101,11 @@
   "repos.commits": {
     "one": "{n} कमिट",
     "other": "{n} कमिट"
-  }
+  },
+  "widget.reviews": "आपकी समीक्षा की प्रतीक्षा में",
+  "widget.pulls": "आपके पुल रिक्वेस्ट",
+  "ci.success": "जाँच सफल",
+  "ci.failure": "जाँच विफल",
+  "ci.pending": "जाँच जारी",
+  "pulls.draft": "ड्राफ़्ट"
 }

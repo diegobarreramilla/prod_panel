@@ -4,12 +4,14 @@ import QtQuick
 // a line here and a "widget.<id>" text to each locale. The settings pick it up.
 QtObject {
     readonly property var widgets: ({
-        // weight: share of a row in the horizontal layout
+        // weight: share of a row, up to 100, in the horizontal layout
         // strip:  takes a whole row there
         // ready:  whether there is something to show
         focus:    { file: "widgets/FocusWidget.qml",    weight: 27, ready: s => true },
         activity: { file: "widgets/ActivityWidget.qml", weight: 38, ready: s => !!s.github?.data },
         repos:    { file: "widgets/ReposWidget.qml",    weight: 27, ready: s => (s.github?.data?.repos ?? []).length > 0 },
+        reviews:  { file: "widgets/ReviewsWidget.qml",  weight: 32, ready: s => (s.github?.data?.reviews ?? []).length > 0 },
+        pulls:    { file: "widgets/PullsWidget.qml",    weight: 32, ready: s => (s.github?.data?.pulls ?? []).length > 0 },
         stats:    { file: "widgets/StatsWidget.qml",    strip: true, ready: s => true }
     })
 

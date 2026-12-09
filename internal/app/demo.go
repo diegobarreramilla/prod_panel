@@ -31,6 +31,14 @@ func Demo(now time.Time) Snapshot {
 		Config: config.Default(), Focus: f, CommitsToday: 6,
 		GitHub: GitHub{Status: statusOK, Streak: github.Streak(days), Data: &github.Data{
 			Login: "demo", SyncedAt: now.Add(-40 * time.Second), Merged: 14, Open: 3, Review: 2,
+			Pulls: []github.Pull{
+				{Title: "Panel horizontal y ventana de ajustes", URL: "https://github.com/demo/prod_panel/pull/12", Repo: "demo/prod_panel", Number: 12, Author: "demo", Created: now.Add(-5 * time.Hour), CI: "success"},
+				{Title: "Reintentar cobros rechazados por el banco", URL: "https://github.com/acme/api-pagos/pull/341", Repo: "acme/api-pagos", Number: 341, Author: "demo", Created: now.Add(-30 * time.Hour), CI: "failure"},
+				{Title: "Migrar tokens de color", URL: "https://github.com/acme/design-system/pull/88", Repo: "acme/design-system", Number: 88, Author: "demo", Created: now.Add(-50 * time.Hour), CI: "pending", Draft: true},
+			}, Reviews: []github.Pull{
+				{Title: "Añadir caché a las consultas de saldo", URL: "https://github.com/acme/api-pagos/pull/338", Repo: "acme/api-pagos", Number: 338, Author: "lucia", Created: now.Add(-74 * time.Hour), CI: "success"},
+				{Title: "Actualizar Terraform", URL: "https://github.com/acme/infra/pull/57", Repo: "acme/infra", Number: 57, Author: "marc", Created: now.Add(-20 * time.Hour), CI: "success"},
+			},
 			Commits: 87, YearTotal: total, Days: days, Repos: []github.Repo{
 				{Name: "demo/prod_panel", URL: "https://github.com", Commits: 32, Last: now.Add(-2 * time.Hour)},
 				{Name: "acme/api-pagos", URL: "https://github.com", Commits: 21, Last: now.Add(-26 * time.Hour)},

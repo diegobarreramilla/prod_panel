@@ -43,6 +43,18 @@ type Repo struct {
 	Last    time.Time `json:"last"`
 }
 
+// Pull is an open pull request.
+type Pull struct {
+	Title   string    `json:"title"`
+	URL     string    `json:"url"`
+	Repo    string    `json:"repo"`
+	Number  int       `json:"number"`
+	Author  string    `json:"author"`
+	Created time.Time `json:"created"`
+	Draft   bool      `json:"draft"`
+	CI      string    `json:"ci"` // success, failure, pending, or "" without checks
+}
+
 type Data struct {
 	Login     string    `json:"login"`
 	SyncedAt  time.Time `json:"synced_at"`
@@ -53,6 +65,8 @@ type Data struct {
 	YearTotal int       `json:"year_total"`
 	Days      []Day     `json:"days"`
 	Repos     []Repo    `json:"repos"`
+	Pulls     []Pull    `json:"pulls"`   // the user's, newest activity first
+	Reviews   []Pull    `json:"reviews"` // waiting for the user, oldest first
 	// By login. Avatars holds images as data URIs.
 	AvatarURLs map[string]string `json:"avatar_urls"`
 	Avatars    map[string]string `json:"avatars"`
@@ -74,9 +88,60 @@ const query = `query($from: DateTime!, $merged: String!) {
     }
   }
   merged: search(type: ISSUE, query: $merged) { issueCount }
-  open: search(type: ISSUE, query: "is:pr is:open archived:false author:@me") { issueCount }
-  review: search(type: ISSUE, query: "is:pr is:open archived:false review-requested:@me") { issueCount }
+  open: search(type: ISSUE, query: "is:pr is:open archived:false author:@me sort:updated-desc", first: 10) { issueCount nodes { ...pull } }
+  review: search(type: ISSUE, query: "is:pr is:open archived:false review-requested:@me sort:created-asc", first: 10) { issueCount nodes { ...pull } }
+}
+fragment pull on PullRequest {
+  title url number isDraft createdAt
+  repository { nameWithOwner }
+  author { login avatarUrl(size: 48) }
+  statusCheckRollup { state }
 }`
+
+type pullNode struct {
+	Title, URL        string
+	Number            int
+	IsDraft           bool
+	CreatedAt         time.Time
+	Repository        struct{ NameWithOwner string }
+	Author            *struct{ Login, AvatarURL string } // null if the account was deleted
+	StatusCheckRollup *struct{ State string }
+}
+
+type pullSearch struct {
+	IssueCount int
+	Nodes      []pullNode
+}
+
+// pulls also collects the authors' avatars.
+func (s pullSearch) pulls(avatars map[string]string) []Pull {
+	out := []Pull{}
+	for _, n := range s.Nodes {
+		if n.URL == "" { // a node this token may not read
+			continue
+		}
+		p := Pull{Title: n.Title, URL: n.URL, Repo: n.Repository.NameWithOwner, Number: n.Number,
+			Author: "ghost", Created: n.CreatedAt, Draft: n.IsDraft}
+		if n.Author != nil {
+			p.Author = n.Author.Login
+			if n.Author.AvatarURL != "" {
+				avatars[p.Author] = n.Author.AvatarURL
+			}
+		}
+		if n.StatusCheckRollup != nil {
+			switch n.StatusCheckRollup.State {
+			case "SUCCESS":
+				p.CI = "success"
+			case "FAILURE", "ERROR":
+				p.CI = "failure"
+			default:
+				p.CI = "pending"
+			}
+		}
+		out = append(out, p)
+	}
+	return out
+}
 
 type response struct {
 	Data struct {
@@ -104,7 +169,7 @@ type response struct {
 				}
 			}
 		}
-		Merged, Open, Review struct{ IssueCount int }
+		Merged, Open, Review pullSearch
 	}
 	Errors []struct{ Message string }
 }
@@ -154,6 +219,8 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 		Commits: v.Recent.TotalCommitContributions, Days: []Day{}, Repos: []Repo{},
 		AvatarURLs: map[string]string{v.Login: v.AvatarURL},
 	}
+	d.Pulls = r.Data.Open.pulls(d.AvatarURLs)
+	d.Reviews = r.Data.Review.pulls(d.AvatarURLs)
 	for _, w := range cal.Weeks {
 		for _, day := range w.ContributionDays {
 			d.Days = append(d.Days, Day{day.Date, day.ContributionCount})

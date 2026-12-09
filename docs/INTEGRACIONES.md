@@ -7,14 +7,14 @@ programa. Esfuerzo: **S** = una tarde, **M** = unos días, **L** = más de una s
 
 | | Integración | Qué muestra | Cómo | Esfuerzo |
 |---|---|---|---|---|
-| 1 | **CI de tus PR** | Un punto por PR: pasa, falla o en curso | Ampliar la consulta GraphQL actual (`statusCheckRollup`) | S |
-| 2 | **PR que te esperan** | Lista de reviews pendientes, la más antigua primero | Misma consulta; hoy solo se ve el número | S |
+| ✓ | **CI de tus PR** | Un punto por PR: pasa, falla o en curso | Hecho | S |
+| ✓ | **PR que te esperan** | Lista de reviews pendientes, la más antigua primero | Hecho | S |
 | 3 | **Estado local de git** | «3 repos con cambios sin subir» al acabar el día | Leer los repos ya vigilados | S |
 | 4 | **Waybar y Polybar** | Horas y CI en la barra | Ya posible con `prodpanel status --json`; falta publicar el módulo | S |
 | 5 | **Detector de foco** | Horas más fieles, también al leer código | Script de KWin, IPC de Hyprland y Sway | M |
 | 6 | **GitLab y Forgejo/Codeberg** | Lo mismo que GitHub | Separar una interfaz «proveedor» en el daemon | M |
 
-Empezaría por 1, 2 y 3: no piden permisos nuevos ni otra cuenta.
+Las marcadas con ✓ ya están en el panel.
 
 ## Más adelante
 

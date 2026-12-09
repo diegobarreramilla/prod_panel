@@ -98,5 +98,11 @@
   },
   "repos.commits": {
     "other": "{n} 次提交"
-  }
+  },
+  "widget.reviews": "等待你审查",
+  "widget.pulls": "你的拉取请求",
+  "ci.success": "检查通过",
+  "ci.failure": "检查失败",
+  "ci.pending": "检查进行中",
+  "pulls.draft": "草稿"
 }
