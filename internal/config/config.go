@@ -41,7 +41,7 @@ type Tracking struct {
 
 type Panel struct {
 	Layout     string   `toml:"layout" json:"layout"`
-	Width      int      `toml:"width" json:"width"`
+	Columns    int      `toml:"columns" json:"columns"`
 	Position   string   `toml:"position" json:"position"`
 	Margin     int      `toml:"margin" json:"margin"`
 	Screen     string   `toml:"screen" json:"screen"`
@@ -55,15 +55,9 @@ type Panel struct {
 	Blur       bool     `toml:"blur" json:"blur"`
 	Radius     int      `toml:"radius" json:"radius"`
 	Border     bool     `toml:"border" json:"border"`
-	Separators bool     `toml:"separators" json:"separators"`
 	Font       string   `toml:"font" json:"font"`
-	Header     bool     `toml:"header" json:"header"`
 	Widgets    []string `toml:"widgets" json:"widgets"`
 	Stats      []string `toml:"stats" json:"stats"`
-	Ring       bool     `toml:"ring" json:"ring"`
-	Chart      bool     `toml:"chart" json:"chart"`
-	Weeks      int      `toml:"weeks" json:"weeks"`
-	ReposCount int      `toml:"repos_count" json:"repos_count"`
 	Private    bool     `toml:"private" json:"private"`
 }
 
@@ -112,7 +106,7 @@ func Load(path string) (Config, error) {
 	if _, err := toml.Decode(string(data), &c); err != nil {
 		return Default(), err
 	}
-	if changed, err := upgradeWidgets(path, string(data)); err != nil {
+	if changed, err := upgrade(path, string(data)); err != nil {
 		log.Printf("config: %v", err) // e.g. a read-only file: carry on without it
 	} else if changed {
 		return Load(path)
@@ -129,11 +123,7 @@ func (c *Config) sanitize() {
 	c.Panel.Opacity = min(max(c.Panel.Opacity, 0), 1)
 	c.Panel.Radius = min(max(c.Panel.Radius, 0), 48)
 	c.Panel.Margin = min(max(c.Panel.Margin, 0), 1000)
-	c.Panel.Weeks = min(max(c.Panel.Weeks, 8), 52)
-	c.Panel.ReposCount = min(max(c.Panel.ReposCount, 1), 15)
-	if c.Panel.Width != 0 {
-		c.Panel.Width = min(max(c.Panel.Width, 300), 4000)
-	}
+	c.Panel.Columns = min(max(c.Panel.Columns, 0), 8)
 }
 
 // ProjectRoots expands the configured roots, or finds the usual ones.

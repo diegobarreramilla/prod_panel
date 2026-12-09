@@ -4,7 +4,6 @@
     "locale": "ja_JP",
     "plural": "none"
   },
-  "date.header": "M月d日 dddd",
   "date.weekday": "d日 dddd",
   "date.day": "M月d日",
   "unit.hour": "時間",
@@ -15,11 +14,6 @@
   "time.days": "{n}日前",
   "time.today": "今日",
   "time.yesterday": "昨日",
-  "header.refresh": "更新",
-  "header.connecting": "接続中…",
-  "focus.title": "今日の作業時間",
-  "focus.now": "作業中: {project}",
-  "focus.goal": "目標: {time}",
   "focus.week": "過去7日間: {time}",
   "stats.commits_today": "今日のコミット",
   "stats.commits_30d": "コミット (30日)",
@@ -56,13 +50,11 @@
   "set.blur": "壁紙をぼかす",
   "set.radius": "角の丸み",
   "set.border": "枠線",
-  "set.separators": "区切り線",
   "set.font": "フォント",
   "set.scale": "サイズ",
   "set.layout": "形",
   "layout.horizontal": "横長",
   "layout.vertical": "縦長",
-  "set.width": "幅",
   "set.position": "画面上の位置",
   "set.margin": "端からの距離",
   "set.screen": "モニター",
@@ -71,12 +63,7 @@
   "density.compact": "狭い",
   "density.normal": "標準",
   "density.roomy": "広い",
-  "set.header": "日付とボタン",
   "set.widgets": "セクション",
-  "set.ring": "目標リング",
-  "set.chart": "7日間のグラフ",
-  "set.weeks": "カレンダーの週数",
-  "set.repos_count": "表示するリポジトリ数",
   "set.private": "プロジェクト名を隠す",
   "set.goal": "1日の目標",
   "set.idle": "作業終了とみなす休止",
@@ -90,23 +77,29 @@
   "common.reset": "初期設定に戻す",
   "common.move_up": "上へ",
   "common.move_down": "下へ",
-  "activity.total": {
-    "other": "過去1年で{n}件のコントリビューション"
-  },
   "activity.day": {
     "other": "{date}: {n}件"
   },
   "repos.commits": {
     "other": "{n}コミット"
   },
-  "widget.reviews": "あなたのレビュー待ち",
-  "widget.pulls": "自分のプルリクエスト",
   "ci.success": "CI成功",
   "ci.failure": "CI失敗",
   "ci.pending": "CI実行中",
   "pulls.draft": "下書き",
-  "widget.unpushed": "未プッシュ",
   "unpushed.changes": {
     "other": "変更{n}件"
-  }
+  },
+  "widget.inbox": "要対応",
+  "widget.week": "週間",
+  "inbox.empty": "すべて完了",
+  "inbox.unpushed": "{project} をプッシュ",
+  "short.commits_today": "コミット",
+  "short.commits_30d": "30日間",
+  "short.merged": "マージ",
+  "short.open": "オープン",
+  "short.review": "レビュー",
+  "short.streak": "連続",
+  "short.year_total": "年間",
+  "set.columns": "列数"
 }

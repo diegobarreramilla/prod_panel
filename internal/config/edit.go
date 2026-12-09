@@ -168,33 +168,66 @@ func migrate(data []byte) ([]byte, bool) {
 	return []byte(strings.Replace(defaultTOML, `language = "auto"`, `language = "es"`, 1)), true
 }
 
-// widgetsByVersion lists the default sections of each file version, from 1.
-var widgetsByVersion = [][]string{
-	{"focus", "activity", "repos", "stats"},
-	{"focus", "activity", "repos", "reviews", "pulls", "stats"},
-	{"focus", "activity", "repos", "reviews", "pulls", "unpushed", "stats"},
+// oldDefaults lists the default sections and figures of file versions 1 to 3.
+var oldDefaults = struct{ widgets, stats [][]string }{
+	widgets: [][]string{
+		{"focus", "activity", "repos", "stats"},
+		{"focus", "activity", "repos", "reviews", "pulls", "stats"},
+		{"focus", "activity", "repos", "reviews", "pulls", "unpushed", "stats"},
+	},
+	stats: [][]string{{"commits_today", "commits_30d", "merged", "open", "review", "streak"}},
 }
 
-// upgradeWidgets offers new sections, once, to whoever never changed the list.
-func upgradeWidgets(path, doc string) (bool, error) {
+// upgrade adapts, once, a file written for an earlier version. Whoever never
+// changed a list gets the new one; likewise the corner radius. In customized lists, "inbox" takes the place of the
+// sections it merged.
+func upgrade(path, doc string) (bool, error) {
 	t := tables(doc)
-	raw, ok := t["panel"]["widgets"].([]any)
-	if !ok {
-		return false, nil // not in the file: the defaults apply
+	if t["panel"] == nil {
+		return false, nil // nothing to adapt: the defaults apply
 	}
-	version := 1
-	if v, ok := t["general"]["version"].(int64); ok {
-		version = int(v)
-	}
-	latest := len(widgetsByVersion)
-	if version < 1 || version >= latest {
+	latest := Default()
+	if v, ok := t["general"]["version"].(int64); ok && int(v) >= latest.General.Version {
 		return false, nil
 	}
-	same := slices.EqualFunc(raw, widgetsByVersion[version-1], func(a any, b string) bool { return a == b })
-	if same {
-		if err := edit(path, map[string]any{"widgets": widgetsByVersion[latest-1]}, "panel"); err != nil {
-			return false, err
+	values := map[string]any{}
+	if l, ok := list(t["panel"]["widgets"]); ok {
+		if isAny(l, oldDefaults.widgets) {
+			l = latest.Panel.Widgets
 		}
+		out := []string{}
+		for _, id := range l {
+			if id == "reviews" || id == "pulls" || id == "unpushed" {
+				id = "inbox"
+			}
+			if !slices.Contains(out, id) {
+				out = append(out, id)
+			}
+		}
+		values["widgets"] = out
 	}
-	return true, edit(path, map[string]any{"version": latest}, "general")
+	if l, ok := list(t["panel"]["stats"]); ok && isAny(l, oldDefaults.stats) {
+		values["stats"] = latest.Panel.Stats
+	}
+	if r, ok := t["panel"]["radius"].(int64); ok && r == 6 {
+		values["radius"] = latest.Panel.Radius
+	}
+	if err := edit(path, values, "panel"); err != nil {
+		return false, err
+	}
+	return true, edit(path, map[string]any{"version": latest.General.Version}, "general")
+}
+
+func list(v any) ([]string, bool) {
+	raw, ok := v.([]any)
+	out := []string{}
+	for _, x := range raw {
+		s, _ := x.(string)
+		out = append(out, s)
+	}
+	return out, ok
+}
+
+func isAny(l []string, options [][]string) bool {
+	return slices.ContainsFunc(options, func(o []string) bool { return slices.Equal(l, o) })
 }

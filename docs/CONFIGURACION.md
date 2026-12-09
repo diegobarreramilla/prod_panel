@@ -1,6 +1,6 @@
 # Configuración
 
-Lo más cómodo es la ventana de ajustes: icono del panel, clic derecho sobre él o
+Lo más cómodo es la ventana de ajustes: clic derecho sobre el panel o
 «ProdPanel» en el menú de aplicaciones.
 
 Todo se guarda en `~/.config/prodpanel/config.toml`, que también puedes editar a
@@ -36,6 +36,21 @@ accent = "#ff9f0a"
 opacity = 1.0
 scale = 1.2
 ```
+
+Una sola fila, a lo ancho:
+
+```toml
+[panel]
+position = "bottom"
+columns = 7
+widgets = ["focus", "week", "activity", "stats", "inbox"]
+```
+
+## Si los enlaces no abren el navegador
+
+Con un navegador Flatpak, mira `journalctl --user -e` tras hacer clic. Si dice
+`Can't find source path /run/user/…/doc`, el fallo es del portal de documentos:
+`systemctl --user restart xdg-document-portal`.
 
 ## Waybar
 

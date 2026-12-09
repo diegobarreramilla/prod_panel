@@ -68,6 +68,7 @@ int main(int argc, char *argv[])
     PanelWindow window;
     window.apply(backend.snapshot().value(u"config"_s).toMap().value(u"panel"_s).toMap());
     window.rootContext()->setContextProperty(u"backend"_s, &backend);
+    window.rootContext()->setContextProperty(u"panelWindow"_s, &window);
     window.loadFromModule("ProdPanel", "Main");
     if (window.status() != QQuickView::Ready)
         return 1;

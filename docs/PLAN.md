@@ -45,7 +45,7 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 
 ### 1. MVP — hecho
 - [x] Daemon: GitHub, horas, commits locales, caché sin conexión
-- [x] Panel horizontal o vertical, con temas
+- [x] Panel de mosaicos, horizontal o vertical, con temas
 - [x] Ventana de ajustes y diez idiomas
 - [x] systemd y PKGBUILD (compilado y comprobado)
 

@@ -4,7 +4,7 @@ Tu actividad como desarrollador, en el fondo de pantalla. Un panel discreto para
 Linux con tus horas de trabajo, commits, pull requests y repositorios recientes.
 
 <p>
-  <img src="docs/img/dark.png" width="760" alt="Panel horizontal con tema oscuro y datos de ejemplo">
+  <img src="docs/img/dark.png" width="760" alt="Panel de mosaicos con tema oscuro y datos de ejemplo">
 </p>
 <p>
   <img src="docs/img/settings.png" width="760" alt="Ventana de ajustes con vista previa">
@@ -37,15 +37,22 @@ Con `read:user` basta para la actividad pública. Para los repos privados GitHub
 solo ofrece `repo`, que **también permite escribir**; ProdPanel nunca escribe.
 Si usas `gh` y ya iniciaste sesión, no hace falta token.
 
-### Enlaces
+### Cómo se lee
 
-Casi todo se abre en el navegador con un clic: tu perfil, cada repositorio y su
-dueño, un día del calendario o una cifra. Al señalar un repositorio aparecen
-accesos a sus Issues y PRs.
+Cada mosaico cuenta una sola cosa, y los detalles aparecen al señalar:
+
+- **Tiempo:** el anillo es tu meta diaria.
+- **Cifras:** hasta cuatro, a elegir.
+- **Contribuciones:** tu calendario de GitHub.
+- **Pendiente:** lo que te necesita, por urgencia: tus PR con la CI rota, reviews
+  que te esperan, trabajo sin subir y el resto de tus PR.
+- **Repositorios:** los más recientes.
+
+Casi todo se abre en el navegador con un clic.
 
 ### Ajustes
 
-Pulsa el icono de la esquina del panel, haz clic derecho sobre él o busca
+Haz clic derecho sobre el panel, pulsa el icono que aparece al señalarlo o busca
 «ProdPanel» en el menú de aplicaciones.
 
 ## Escritorios

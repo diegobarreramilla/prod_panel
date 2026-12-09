@@ -19,19 +19,26 @@
 
 Otra regla se añade en `ui/qml/I18n.qml` y en `ui/locales/locales_test.go`.
 
-## Una sección nueva
+## Un mosaico nuevo
 
 1. Crea `ui/qml/widgets/MiWidget.qml`. Recibe `ctx`, con los datos (`ctx.snap`),
    los colores (`ctx.theme`), los textos (`ctx.tr`) y las opciones (`ctx.panel`).
-2. Añade una línea en `ui/qml/Registry.qml`.
+2. Añade una línea en `ui/qml/Registry.qml`, con su tamaño: 1 (cuadrado) o 2.
 3. Añade el texto `widget.<id>` a cada idioma.
 
-Para que salga de serie, añádela a `widgets` en `default.toml`, sube `version` y
-repite la lista al final de `widgetsByVersion` (`internal/config/edit.go`): así la
-recibe quien no haya cambiado la suya.
+Los ajustes ya lo ofrecen para activarlo y ordenarlo. Para que salga de serie,
+añádelo a `widgets` en `default.toml`.
 
-Los ajustes ya la ofrecen para activarla y ordenarla. Una **cifra** nueva es aún
-más corta: una línea en `stats`, del mismo archivo, y el texto `stats.<id>`.
+Una **cifra** nueva: una línea en `stats`, del mismo archivo, y los textos
+`stats.<id>` (ajustes) y `short.<id>` (panel, una palabra).
+
+### Criterio de diseño
+
+- Una idea por mosaico. Si necesita dos, son dos mosaicos o sobra una.
+- Visible: lo que se lee de un vistazo. Al señalar (`TileTitle.detail`): el resto.
+- Sin líneas divisorias: separa el espacio.
+- Tres tamaños de texto: 26 para números, 13 para contenido, 11–12 para apoyo.
+- El acento se reserva para datos y para lo que se está señalando.
 
 ## Una opción nueva
 

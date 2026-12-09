@@ -4,7 +4,6 @@
     "locale": "en_US",
     "plural": "one_other"
   },
-  "date.header": "dddd, MMMM d",
   "date.weekday": "dddd d",
   "date.day": "MMMM d",
   "unit.hour": "h",
@@ -15,11 +14,6 @@
   "time.days": "{n} d ago",
   "time.today": "today",
   "time.yesterday": "yesterday",
-  "header.refresh": "Refresh",
-  "header.connecting": "Connecting…",
-  "focus.title": "Time today",
-  "focus.now": "Working on {project}",
-  "focus.goal": "Goal: {time}",
   "focus.week": "Last 7 days: {time}",
   "stats.commits_today": "Commits today",
   "stats.commits_30d": "Commits, 30 days",
@@ -56,13 +50,11 @@
   "set.blur": "Blur the wallpaper",
   "set.radius": "Rounded corners",
   "set.border": "Border",
-  "set.separators": "Separators",
   "set.font": "Font",
   "set.scale": "Size",
   "set.layout": "Shape",
   "layout.horizontal": "Horizontal",
   "layout.vertical": "Vertical",
-  "set.width": "Width",
   "set.position": "Position on screen",
   "set.margin": "Distance from the edge",
   "set.screen": "Monitor",
@@ -71,12 +63,7 @@
   "density.compact": "Compact",
   "density.normal": "Normal",
   "density.roomy": "Roomy",
-  "set.header": "Date and buttons",
   "set.widgets": "Sections",
-  "set.ring": "Goal ring",
-  "set.chart": "Seven-day chart",
-  "set.weeks": "Weeks in the calendar",
-  "set.repos_count": "Repositories shown",
   "set.private": "Hide project names",
   "set.goal": "Daily goal",
   "set.idle": "Pause that ends a session",
@@ -90,10 +77,6 @@
   "common.reset": "Restore defaults",
   "common.move_up": "Move up",
   "common.move_down": "Move down",
-  "activity.total": {
-    "one": "{n} contribution in the last year",
-    "other": "{n} contributions in the last year"
-  },
   "activity.day": {
     "one": "{date}: {n} contribution",
     "other": "{date}: {n} contributions"
@@ -102,15 +85,24 @@
     "one": "{n} commit",
     "other": "{n} commits"
   },
-  "widget.reviews": "Waiting for your review",
-  "widget.pulls": "Your pull requests",
   "ci.success": "Checks passed",
   "ci.failure": "Checks failed",
   "ci.pending": "Checks running",
   "pulls.draft": "Draft",
-  "widget.unpushed": "Not pushed yet",
   "unpushed.changes": {
     "one": "{n} change",
     "other": "{n} changes"
-  }
+  },
+  "widget.inbox": "Pending",
+  "widget.week": "Week",
+  "inbox.empty": "All caught up",
+  "inbox.unpushed": "Push {project}",
+  "short.commits_today": "Commits",
+  "short.commits_30d": "Month",
+  "short.merged": "Merged",
+  "short.open": "Open",
+  "short.review": "Reviews",
+  "short.streak": "Streak",
+  "short.year_total": "Year",
+  "set.columns": "Columns"
 }

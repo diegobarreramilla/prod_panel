@@ -4,7 +4,6 @@
     "locale": "zh_CN",
     "plural": "none"
   },
-  "date.header": "M月d日 dddd",
   "date.weekday": "d日 dddd",
   "date.day": "M月d日",
   "unit.hour": "小时",
@@ -15,11 +14,6 @@
   "time.days": "{n} 天前",
   "time.today": "今天",
   "time.yesterday": "昨天",
-  "header.refresh": "刷新",
-  "header.connecting": "正在连接…",
-  "focus.title": "今日时长",
-  "focus.now": "正在处理 {project}",
-  "focus.goal": "目标：{time}",
   "focus.week": "最近 7 天：{time}",
   "stats.commits_today": "今日提交",
   "stats.commits_30d": "30 天提交",
@@ -56,13 +50,11 @@
   "set.blur": "模糊壁纸",
   "set.radius": "圆角",
   "set.border": "边框",
-  "set.separators": "分隔线",
   "set.font": "字体",
   "set.scale": "大小",
   "set.layout": "形状",
   "layout.horizontal": "横向",
   "layout.vertical": "纵向",
-  "set.width": "宽度",
   "set.position": "屏幕位置",
   "set.margin": "与边缘的距离",
   "set.screen": "显示器",
@@ -71,12 +63,7 @@
   "density.compact": "紧凑",
   "density.normal": "正常",
   "density.roomy": "宽松",
-  "set.header": "日期和按钮",
   "set.widgets": "栏目",
-  "set.ring": "目标圆环",
-  "set.chart": "7 天图表",
-  "set.weeks": "日历周数",
-  "set.repos_count": "显示的仓库数",
   "set.private": "隐藏项目名称",
   "set.goal": "每日目标",
   "set.idle": "结束会话的停顿",
@@ -90,23 +77,29 @@
   "common.reset": "恢复默认值",
   "common.move_up": "上移",
   "common.move_down": "下移",
-  "activity.total": {
-    "other": "过去一年 {n} 次贡献"
-  },
   "activity.day": {
     "other": "{date}：{n} 次贡献"
   },
   "repos.commits": {
     "other": "{n} 次提交"
   },
-  "widget.reviews": "等待你审查",
-  "widget.pulls": "你的拉取请求",
   "ci.success": "检查通过",
   "ci.failure": "检查失败",
   "ci.pending": "检查进行中",
   "pulls.draft": "草稿",
-  "widget.unpushed": "尚未推送",
   "unpushed.changes": {
     "other": "{n} 处更改"
-  }
+  },
+  "widget.inbox": "待处理",
+  "widget.week": "本周",
+  "inbox.empty": "全部完成",
+  "inbox.unpushed": "推送 {project}",
+  "short.commits_today": "提交",
+  "short.commits_30d": "本月",
+  "short.merged": "已合并",
+  "short.open": "打开",
+  "short.review": "审查",
+  "short.streak": "连续",
+  "short.year_total": "全年",
+  "set.columns": "列数"
 }

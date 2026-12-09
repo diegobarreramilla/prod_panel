@@ -4,7 +4,6 @@
     "locale": "ko_KR",
     "plural": "none"
   },
-  "date.header": "M월 d일 dddd",
   "date.weekday": "d일 dddd",
   "date.day": "M월 d일",
   "unit.hour": "시간",
@@ -15,11 +14,6 @@
   "time.days": "{n}일 전",
   "time.today": "오늘",
   "time.yesterday": "어제",
-  "header.refresh": "새로고침",
-  "header.connecting": "연결 중…",
-  "focus.title": "오늘 작업 시간",
-  "focus.now": "작업 중: {project}",
-  "focus.goal": "목표: {time}",
   "focus.week": "최근 7일: {time}",
   "stats.commits_today": "오늘 커밋",
   "stats.commits_30d": "커밋 (30일)",
@@ -56,13 +50,11 @@
   "set.blur": "배경화면 흐리게",
   "set.radius": "모서리 둥글기",
   "set.border": "테두리",
-  "set.separators": "구분선",
   "set.font": "글꼴",
   "set.scale": "크기",
   "set.layout": "형태",
   "layout.horizontal": "가로",
   "layout.vertical": "세로",
-  "set.width": "너비",
   "set.position": "화면 위치",
   "set.margin": "가장자리 간격",
   "set.screen": "모니터",
@@ -71,12 +63,7 @@
   "density.compact": "좁게",
   "density.normal": "보통",
   "density.roomy": "넓게",
-  "set.header": "날짜와 버튼",
   "set.widgets": "섹션",
-  "set.ring": "목표 링",
-  "set.chart": "7일 차트",
-  "set.weeks": "캘린더 주 수",
-  "set.repos_count": "표시할 저장소 수",
   "set.private": "프로젝트 이름 숨기기",
   "set.goal": "일일 목표",
   "set.idle": "세션을 끝내는 휴식",
@@ -90,23 +77,29 @@
   "common.reset": "기본값 복원",
   "common.move_up": "위로",
   "common.move_down": "아래로",
-  "activity.total": {
-    "other": "지난 1년간 기여 {n}회"
-  },
   "activity.day": {
     "other": "{date}: {n}회"
   },
   "repos.commits": {
     "other": "커밋 {n}개"
   },
-  "widget.reviews": "내 리뷰를 기다리는 PR",
-  "widget.pulls": "내 풀 리퀘스트",
   "ci.success": "CI 통과",
   "ci.failure": "CI 실패",
   "ci.pending": "CI 진행 중",
   "pulls.draft": "초안",
-  "widget.unpushed": "푸시하지 않음",
   "unpushed.changes": {
     "other": "변경 {n}개"
-  }
+  },
+  "widget.inbox": "할 일",
+  "widget.week": "주간",
+  "inbox.empty": "모두 완료",
+  "inbox.unpushed": "{project} 푸시",
+  "short.commits_today": "커밋",
+  "short.commits_30d": "30일",
+  "short.merged": "병합",
+  "short.open": "열림",
+  "short.review": "리뷰",
+  "short.streak": "연속",
+  "short.year_total": "연간",
+  "set.columns": "열"
 }

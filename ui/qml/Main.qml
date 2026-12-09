@@ -21,9 +21,13 @@ Item {
         maxWidth: Screen.width > 0 ? Math.floor((Screen.width - 2 * (root.panel.margin ?? 32)) / root.wanted) : 100000
         scale: root.zoom
         transformOrigin: Item.TopLeft
-        onRefreshRequested: backend.refresh()
         onSettingsRequested: backend.openSettings()
     }
+    readonly property var blurred: view.tiles.map(r => Qt.rect(r.x * zoom, r.y * zoom, r.width * zoom, r.height * zoom))
+    function sendTiles() { panelWindow.setTiles(blurred, view.radius * zoom) }
+    onBlurredChanged: sendTiles()
+    Component.onCompleted: sendTiles()
+    Connections { target: view; function onRadiusChanged() { root.sendTiles() } }
     Timer { interval: 30000; running: true; repeat: true; onTriggered: view.now = new Date() }
     Connections { target: backend; function onSnapshotChanged() { view.now = new Date() } }
 }

@@ -61,7 +61,7 @@ func TestSet(t *testing.T) {
 	if err := Reset(p, "panel.widgets", "panel.radius", "tracking.daily_goal_hours"); err != nil {
 		t.Fatal(err)
 	}
-	if c, _ := Load(p); !reflect.DeepEqual(c.Panel.Widgets, Default().Panel.Widgets) || c.Panel.Radius != 6 ||
+	if c, _ := Load(p); !reflect.DeepEqual(c.Panel.Widgets, Default().Panel.Widgets) || c.Panel.Radius != 12 ||
 		c.Tracking.DailyGoalHours != 4 || c.Panel.Blur || c.General.Language != "ja" {
 		t.Fatalf("%+v", c)
 	}
@@ -96,32 +96,32 @@ func TestEveryOptionHasADefault(t *testing.T) {
 	}
 }
 
-func TestUpgradeWidgets(t *testing.T) {
+func TestUpgrade(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "config.toml")
-	load := func(doc string) []string {
+	load := func(doc string) Panel {
 		t.Helper()
 		os.WriteFile(p, []byte(doc), 0o644)
 		c, err := Load(p)
-		if err != nil {
-			t.Fatal(err)
+		if err != nil || c.General.Version != Default().General.Version {
+			t.Fatal(c, err)
 		}
-		return c.Panel.Widgets
+		return c.Panel
 	}
-	old := "[panel]\nwidgets = [\"focus\", \"activity\", \"repos\", \"stats\"]\n"
-	if got := load(old); !reflect.DeepEqual(got, Default().Panel.Widgets) {
-		t.Fatal("the old default must gain the new sections:", got)
+	for _, w := range oldDefaults.widgets {
+		b, _ := json.Marshal(w)
+		if got := load("[panel]\nwidth = 900\nradius = 6\nwidgets = " + string(b) + "\n"); !reflect.DeepEqual(got.Widgets, Default().Panel.Widgets) || got.Radius != 12 {
+			t.Fatal("an old default must become the new one:", got.Widgets)
+		}
 	}
-	// Someone who then removes them must not get them back.
+	// Choosing an old default again must stick.
 	if err := Set(p, "panel.widgets", []byte(`["focus","activity","repos","stats"]`)); err != nil {
 		t.Fatal(err)
 	}
 	if c, _ := Load(p); len(c.Panel.Widgets) != 4 {
-		t.Fatal("sections came back:", c.Panel.Widgets)
+		t.Fatal(c.Panel.Widgets)
 	}
-	if got := load("[panel]\nwidgets = [\"stats\"]\n"); len(got) != 1 {
-		t.Fatal("a custom list must be kept:", got)
-	}
-	if v := Default(); v.General.Version != len(widgetsByVersion) || !reflect.DeepEqual(v.Panel.Widgets, widgetsByVersion[len(widgetsByVersion)-1]) {
-		t.Fatal("default.toml and widgetsByVersion disagree")
+	got := load("[panel]\nwidgets = [\"pulls\", \"stats\", \"reviews\"]\nstats = [\"open\"]\n")
+	if !reflect.DeepEqual(got.Widgets, []string{"inbox", "stats"}) || len(got.Stats) != 1 {
+		t.Fatal(got)
 	}
 }
