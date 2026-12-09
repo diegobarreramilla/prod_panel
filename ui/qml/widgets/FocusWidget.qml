@@ -1,12 +1,15 @@
 import QtQuick
+import ProdPanel
 
 Column {
     id: root
-    required property var theme
-    required property var snap
-    required property date now
-    readonly property bool wanted: true
+    required property var ctx // the PanelView
+    readonly property var theme: ctx.theme
+    readonly property var tr: ctx.tr
+    readonly property var snap: ctx.snap
+    readonly property var panel: ctx.panel
     readonly property var focus_: snap.focus ?? ({ today: 0, goal: 1, project: "", week: [] })
+    readonly property bool ring: (root.panel.ring ?? true) && width >= 236
     property var hovered: null
     spacing: 18
 
@@ -17,34 +20,36 @@ Column {
         Column {
             spacing: 2
             anchors.verticalCenter: parent.verticalCenter
-            Label { theme: root.theme; text: "Tiempo de hoy"; secondary: true }
+            PText { theme: root.theme; text: root.tr.t("focus.title"); secondary: true }
             Row {
                 spacing: 3
                 Repeater {
                     model: {
                         const h = Math.floor(root.focus_.today / 3600), m = Math.floor(root.focus_.today % 3600 / 60)
-                        return h > 0 ? [[h, "h"], [m, "min"]] : [[m, "min"]]
+                        return h > 0 ? [[h, root.tr.t("unit.hour")], [m, root.tr.t("unit.minute")]] : [[m, root.tr.t("unit.minute")]]
                     }
                     Row {
                         required property var modelData
                         spacing: 3
-                        Label { id: num; theme: root.theme; text: modelData[0]; font.pixelSize: 38; font.weight: Font.DemiBold; font.letterSpacing: -1 }
-                        Label { theme: root.theme; text: modelData[1]; secondary: true; font.pixelSize: 16; rightPadding: 5; anchors.baseline: num.baseline }
+                        PText { id: num; theme: root.theme; text: modelData[0]; font.pixelSize: 38; font.weight: Font.DemiBold; font.letterSpacing: -1 }
+                        PText { theme: root.theme; text: modelData[1]; secondary: true; font.pixelSize: 16; rightPadding: 5; anchors.baseline: num.baseline }
                     }
                 }
             }
-            Label {
+            PText {
                 theme: root.theme; secondary: true
-                width: root.width - 100
-                text: root.focus_.project ? `Ahora en ${root.focus_.project}` : `Meta: ${root.theme.hours(root.focus_.goal)}`
+                width: root.width - (root.ring ? 84 : 0)
+                text: root.focus_.project ? root.tr.t("focus.now", { project: root.panel.private ? root.tr.t("repos.hidden") : root.focus_.project })
+                    : root.tr.t("focus.goal", { time: root.tr.duration(root.focus_.goal) })
             }
         }
         Ring {
+            visible: root.ring
             width: 72; height: 72
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             value: root.focus_.today / root.focus_.goal
             color: root.theme.accent; track: root.theme.track
-            Label {
+            PText {
                 theme: root.theme
                 anchors.centerIn: parent
                 text: `${Math.round(100 * root.focus_.today / root.focus_.goal)}%`
@@ -54,16 +59,17 @@ Column {
     }
 
     Column {
+        visible: root.panel.chart ?? true
         width: parent.width
         spacing: 10
-        Label {
+        PText {
             theme: root.theme; secondary: true; font.pixelSize: 12
             width: parent.width
             text: {
                 if (root.hovered)
-                    return `${Qt.locale("es_ES").toString(root.theme.localDate(root.hovered.date), "dddd d")}: ${root.theme.hours(root.hovered.seconds)}`
+                    return `${root.tr.locale.toString(root.tr.localDate(root.hovered.date), root.tr.t("date.weekday"))}: ${root.tr.duration(root.hovered.seconds)}`
                 const total = root.focus_.week.reduce((a, d) => a + d.seconds, 0)
-                return `Últimos 7 días: ${root.theme.hours(total)}`
+                return root.tr.t("focus.week", { time: root.tr.duration(total) })
             }
         }
         Row {
@@ -80,18 +86,18 @@ Column {
                     width: bars.width / 7
                     height: 72
                     Rectangle {
-                        width: 22; radius: 4; antialiasing: true
+                        width: Math.min(22, parent.width * 0.6); radius: root.theme.corner(4); antialiasing: true
                         height: Math.max(3, 52 * day.modelData.seconds / bars.peak)
                         anchors { bottom: letter.top; bottomMargin: 5; horizontalCenter: parent.horizontalCenter }
                         color: day.modelData.seconds === 0 ? root.theme.track
                              : day.today || hover.hovered ? root.theme.accent : root.theme.alpha(root.theme.accent, 0.42)
                     }
-                    Label {
+                    PText {
                         id: letter
                         theme: root.theme; secondary: !day.today; font.pixelSize: 11
                         font.weight: day.today ? Font.DemiBold : Font.Normal
                         anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
-                        text: Qt.locale("es_ES").dayName(root.theme.localDate(day.modelData.date).getDay(), Locale.NarrowFormat)
+                        text: root.tr.locale.dayName(root.tr.localDate(day.modelData.date).getDay(), Locale.NarrowFormat)
                     }
                     HoverHandler { id: hover; onHoveredChanged: root.hovered = hovered ? day.modelData : null }
                 }

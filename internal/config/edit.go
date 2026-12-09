@@ -41,13 +41,27 @@ func Set(path, key string, value []byte) error {
 	return edit(path, map[string]any{name: v.Elem().Interface()}, section)
 }
 
-// Reset restores every option of a section.
-func Reset(path, section string) error {
-	def, ok := tables(defaultTOML)[section]
-	if !ok {
-		return fmt.Errorf("config: unknown section %q", section)
+// Reset restores the default of each key ("panel.theme").
+func Reset(path string, keys ...string) error {
+	def := tables(defaultTOML)
+	bySection := map[string]map[string]any{}
+	for _, key := range keys {
+		section, name, _ := strings.Cut(key, ".")
+		v, ok := def[section][name]
+		if !ok {
+			return fmt.Errorf("config: unknown option %q", key)
+		}
+		if bySection[section] == nil {
+			bySection[section] = map[string]any{}
+		}
+		bySection[section][name] = v
 	}
-	return edit(path, def, section)
+	for section, values := range bySection {
+		if err := edit(path, values, section); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func tables(doc string) map[string]map[string]any {

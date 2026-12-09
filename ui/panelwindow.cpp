@@ -47,22 +47,27 @@ void PanelWindow::apply(const QVariantMap &panel)
 {
     m_position = panel.value(u"position"_s, m_position).toString();
     m_margin = panel.value(u"margin"_s, m_margin).toInt();
-    m_radius = panel.value(u"radius"_s, m_radius).toReal() * panel.value(u"scale"_s, 1.0).toReal();
+    m_radius = panel.value(u"radius"_s, 6).toReal() * panel.value(u"scale"_s, 1.0).toReal();
     m_blur = panel.value(u"blur"_s, m_blur).toBool() && panel.value(u"opacity"_s, 1.0).toReal() < 1;
 
-    // A layer surface cannot change output once mapped, so this applies at start.
-    const QString wanted = panel.value(u"screen"_s).toString();
-    if (!isVisible() && !wanted.isEmpty()) {
-        const auto screens = QGuiApplication::screens();
-        for (QScreen *s : screens) {
-            if (s->name() == wanted) {
-                setScreen(s);
+    const QString name = panel.value(u"screen"_s).toString();
+    QScreen *target = QGuiApplication::primaryScreen();
+    const auto screens = QGuiApplication::screens();
+    for (QScreen *s : screens) {
+        if (s->name() == name)
+            target = s;
+    }
+    if (target && target != screen()) {
+        // A layer surface cannot change output once mapped: map it again.
+        const bool wasVisible = isVisible();
+        hide();
+        setScreen(target);
 #ifdef HAVE_LAYERSHELL
-                if (m_layerShell)
-                    LayerShellQt::Window::get(this)->setScreen(s);
+        if (m_layerShell)
+            LayerShellQt::Window::get(this)->setScreen(target);
 #endif
-            }
-        }
+        if (wasVisible)
+            show();
     }
     reposition();
     updateBlur();

@@ -1,9 +1,12 @@
 #include "backend.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QStandardPaths>
+#include <QLocale>
+#include <QProcess>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
@@ -51,8 +54,65 @@ bool Backend::loadFile(const QString &path)
 
 void Backend::refresh()
 {
+    send("refresh");
+}
+
+void Backend::set(const QString &key, const QVariant &value)
+{
+    // JSON documents cannot be bare values: wrap it in an array and unwrap.
+    const auto wrapped = QJsonDocument(QJsonArray{QJsonValue::fromVariant(value)}).toJson(QJsonDocument::Compact);
+    send("set " + key.toUtf8() + ' ' + wrapped.sliced(1, wrapped.size() - 2));
+}
+
+void Backend::reset(const QStringList &keys)
+{
+    send("reset " + keys.join(u' ').toUtf8());
+}
+
+void Backend::openSettings()
+{
+    // A separate process, so its memory is freed when the window closes.
+    QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--settings"_s});
+}
+
+void Backend::send(const QByteArray &command)
+{
     if (m_socket.state() == QLocalSocket::ConnectedState)
-        m_socket.write("refresh\n");
+        m_socket.write(command + '\n');
+}
+
+QVariantMap Backend::locale(const QString &code) const
+{
+    QFile f(u":/locales/%1.json"_s.arg(code));
+    return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object().toVariantMap() : QVariantMap();
+}
+
+QVariantList Backend::locales() const
+{
+    QVariantList out;
+    const auto files = QDir(u":/locales"_s).entryList({u"*.json"_s}, QDir::Files, QDir::Name);
+    for (const QString &f : files) {
+        const QString code = f.chopped(5);
+        const auto meta = locale(code).value(u"_meta"_s).toMap();
+        out << QVariantMap{{u"code"_s, code}, {u"name"_s, meta.value(u"name"_s)}};
+    }
+    return out;
+}
+
+QString Backend::resolveLanguage(const QString &setting) const
+{
+    auto exists = [](const QString &c) { return QFile::exists(u":/locales/%1.json"_s.arg(c)); };
+    QStringList wanted{setting};
+    if (setting.isEmpty() || setting == "auto"_L1)
+        wanted = QLocale::system().uiLanguages();
+    for (const QString &w : std::as_const(wanted)) { // "pt-BR", then "pt"
+        if (exists(w))
+            return w;
+        const QString base = w.section(u'-', 0, 0);
+        if (exists(base))
+            return base;
+    }
+    return u"en"_s;
 }
 
 void Backend::readLines()
@@ -69,7 +129,10 @@ bool Backend::parse(const QByteArray &line)
     const auto doc = QJsonDocument::fromJson(line);
     if (!doc.isObject())
         return false;
-    m_snapshot = doc.object().toVariantMap();
+    const auto next = doc.object().toVariantMap();
+    if (next == m_snapshot)
+        return true;
+    m_snapshot = next;
     Q_EMIT snapshotChanged();
     return true;
 }

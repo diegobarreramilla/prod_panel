@@ -18,6 +18,6 @@ private:
     bool m_layerShell = false;
     QString m_position = QStringLiteral("top-right");
     int m_margin = 32;
-    qreal m_radius = 22;
+    qreal m_radius = 6;
     bool m_blur = true;
 };

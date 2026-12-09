@@ -20,6 +20,15 @@ public:
     QVariantMap snapshot() const { return m_snapshot; }
     bool connected() const { return m_connected; }
     Q_INVOKABLE void refresh();
+    // Changes an option such as "panel.theme"; the daemon validates and saves it.
+    Q_INVOKABLE void set(const QString &key, const QVariant &value);
+    Q_INVOKABLE void reset(const QStringList &keys);
+    Q_INVOKABLE void openSettings();
+
+    // Translations: one JSON file per language, built into the binary.
+    Q_INVOKABLE QVariantMap locale(const QString &code) const;
+    Q_INVOKABLE QVariantList locales() const; // [{code, name}]
+    Q_INVOKABLE QString resolveLanguage(const QString &setting) const;
 
 Q_SIGNALS:
     void snapshotChanged();
@@ -27,6 +36,7 @@ Q_SIGNALS:
 
 private:
     void readLines();
+    void send(const QByteArray &command);
     bool parse(const QByteArray &line);
     void setConnected(bool on);
 

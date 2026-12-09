@@ -58,11 +58,15 @@ func TestSet(t *testing.T) {
 			t.Error("accepted", c)
 		}
 	}
-	if err := Reset(p, "panel"); err != nil {
+	if err := Reset(p, "panel.widgets", "panel.radius", "tracking.daily_goal_hours"); err != nil {
 		t.Fatal(err)
 	}
-	if c, _ := Load(p); !reflect.DeepEqual(c.Panel, Default().Panel) || c.General.Language != "ja" {
+	if c, _ := Load(p); !reflect.DeepEqual(c.Panel.Widgets, Default().Panel.Widgets) || c.Panel.Radius != 6 ||
+		c.Tracking.DailyGoalHours != 4 || c.Panel.Blur || c.General.Language != "ja" {
 		t.Fatalf("%+v", c)
+	}
+	if Reset(p, "panel.nope") == nil {
+		t.Fatal("accepted an unknown option")
 	}
 }
 

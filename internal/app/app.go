@@ -187,7 +187,7 @@ func Run(ctx context.Context) error {
 	}
 }
 
-// configCommand runs "set <section.key> <json>" and "reset <section>".
+// configCommand runs "set <section.key> <json>" and "reset <section.key>...".
 func configCommand(path, c string) (handled bool, err error) {
 	verb, rest, _ := strings.Cut(c, " ")
 	switch verb {
@@ -195,7 +195,7 @@ func configCommand(path, c string) (handled bool, err error) {
 		key, value, _ := strings.Cut(rest, " ")
 		return true, config.Set(path, key, []byte(value))
 	case "reset":
-		return true, config.Reset(path, rest)
+		return true, config.Reset(path, strings.Fields(rest)...)
 	}
 	return false, nil
 }

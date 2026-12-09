@@ -12,10 +12,13 @@ find_package(LayerShellQt QUIET)      # panel sobre el fondo (Wayland)
 find_package(KF6WindowSystem QUIET)   # desenfoque en KWin
 
 qt_add_executable(prodpanel-ui main.cpp backend.h backend.cpp panelwindow.h panelwindow.cpp)
-qt_add_qml_module(prodpanel-ui
-    URI ProdPanel
-    QML_FILES qml/Main.qml qml/Theme.qml qml/Label.qml qml/Ring.qml
-              qml/FocusWidget.qml qml/StatsWidget.qml qml/ActivityWidget.qml qml/ReposWidget.qml)
+file(GLOB_RECURSE QML_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
+qt_add_qml_module(prodpanel-ui URI ProdPanel QML_FILES ${QML_FILES})
+
+# Añadir un idioma es añadir un archivo aquí.
+file(GLOB LOCALES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS locales/*.json)
+qt_add_resources(prodpanel-ui locales PREFIX "/" FILES ${LOCALES})
+
 target_link_libraries(prodpanel-ui PRIVATE Qt6::Quick Qt6::Network)
 
 if(TARGET LayerShellQt::Interface)

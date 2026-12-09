@@ -11,14 +11,18 @@ QtObject {
         "nord":        { surface: "#2e3440", ink: "#eceff4", accent: "#88c0d0" },
         "catppuccin":  { surface: "#1e1e2e", ink: "#cdd6f4", accent: "#cba6f7" },
         "tokyo-night": { surface: "#1a1b26", ink: "#c0caf5", accent: "#7aa2f7" },
-        "gruvbox":     { surface: "#282828", ink: "#ebdbb2", accent: "#fabd2f" }
+        "gruvbox":     { surface: "#282828", ink: "#ebdbb2", accent: "#fabd2f" },
+        "dracula":     { surface: "#282a36", ink: "#f8f8f2", accent: "#ff79c6" },
+        "rose-pine":   { surface: "#191724", ink: "#e0def4", accent: "#ebbcba" },
+        "everforest":  { surface: "#2d353b", ink: "#d3c6aa", accent: "#a7c080" },
+        "solarized":   { surface: "#fdf6e3", ink: "#073642", accent: "#268bd2" }
     })
     readonly property var preset: presets[panel.theme]
         ?? presets[Application.styleHints.colorScheme === Qt.Light ? "light" : "dark"]
 
-    readonly property color surface: preset.surface
-    readonly property color ink: preset.ink
-    readonly property color accent: /^#[0-9a-fA-F]{6}$/.test(panel.accent ?? "") ? panel.accent : preset.accent
+    readonly property color surface: hex(panel.background, preset.surface)
+    readonly property color ink: hex(panel.text, preset.ink)
+    readonly property color accent: hex(panel.accent, preset.accent)
     readonly property color ink2: alpha(ink, 0.68)
     readonly property color line: alpha(ink, 0.10)
     readonly property color track: alpha(ink, 0.09)
@@ -34,19 +38,7 @@ QtObject {
 
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
-    function hours(sec) {
-        const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60)
-        return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m} min`
-    }
-    function localDate(iso) { // "2026-01-31" at local midnight, not UTC
-        const p = iso.split("-").map(Number)
-        return new Date(p[0], p[1] - 1, p[2])
-    }
-    function ago(date, now) {
-        const s = Math.max(0, (now - date) / 1000)
-        if (s < 60) return "ahora"
-        if (s < 3600) return `hace ${Math.floor(s / 60)} min`
-        if (s < 86400) return `hace ${Math.floor(s / 3600)} h`
-        return `hace ${Math.floor(s / 86400)} d`
-    }
+    // Small marks follow the panel's corners, so square panels look square.
+    function corner(most) { return Math.min(most, (panel.radius ?? 6) * 0.4) }
+    function hex(value, fallback) { return /^#[0-9a-fA-F]{6}$/.test(value ?? "") ? value : fallback }
 }
