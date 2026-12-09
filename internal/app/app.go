@@ -28,6 +28,11 @@ const (
 	// minFetchGap keeps the refresh button from hammering the API.
 	minFetchGap  = 10 * time.Second
 	repoCacheTTL = 10 * time.Minute
+	// At boot or after resume the network takes a while (DHCP, captive
+	// portals): offline errors are retried quickly and only shown once they
+	// have lasted offlineGrace.
+	offlineRetry = 5 * time.Second
+	offlineGrace = 90 * time.Second
 )
 
 // daemon state is owned by the goroutine in Run.
@@ -40,6 +45,8 @@ type daemon struct {
 	cfgErr   string
 	gh       GitHub
 	failures int
+	// offlineSince is when the current run of offline errors began.
+	offlineSince time.Time
 	repos    []string
 	reposAt  time.Time
 	commits  int
@@ -182,7 +189,7 @@ func Run(ctx context.Context) error {
 			fetch()
 		case r := <-results:
 			fetching = false
-			d.apply(r)
+			d.apply(r, time.Now())
 			d.publish()
 			next := d.nextPoll()
 			if again {
@@ -252,8 +259,19 @@ func fetchGitHub(ctx context.Context, prev *github.Data) fetchResult {
 	return fetchResult{data: data, err: err}
 }
 
-func (d *daemon) apply(r fetchResult) {
+func (d *daemon) apply(r fetchResult, now time.Time) {
+	var ge *github.Error
+	offline := r.err != nil && errors.As(r.err, &ge) && ge.Code == "offline"
+	if !offline {
+		d.offlineSince = time.Time{}
+	} else if d.offlineSince.IsZero() {
+		d.offlineSince = now
+	}
 	switch {
+	case offline && now.Sub(d.offlineSince) < offlineGrace:
+		// Probably still connecting: keep the current status and data.
+		d.failures++
+		log.Printf("github: %v (retrying)", r.err)
 	case r.disconnected:
 		d.failures = 0
 		d.gh = GitHub{Status: statusDisconnected}
@@ -263,7 +281,6 @@ func (d *daemon) apply(r fetchResult) {
 		log.Printf("github: %v", r.err)
 		// Keep the cached data.
 		d.gh.Status, d.gh.ErrorCode, d.gh.Error = statusError, "", r.err.Error()
-		var ge *github.Error
 		if errors.As(r.err, &ge) {
 			d.gh.ErrorCode, d.gh.Error = ge.Code, ge.Detail
 		}
@@ -283,6 +300,14 @@ func (d *daemon) setData(g *github.Data) {
 
 func (d *daemon) nextPoll() time.Duration {
 	p := time.Duration(d.cfg.GitHub.PollSeconds) * time.Second
+	if !d.offlineSince.IsZero() {
+		// Waiting for the network: 5 s, 10 s, 20 s... up to the normal interval.
+		r := offlineRetry
+		for i := 1; i < d.failures && r < p; i++ {
+			r *= 2
+		}
+		return min(r, p)
+	}
 	for i := 0; i < d.failures && p < maxBackoff; i++ {
 		p = min(p*2, maxBackoff)
 	}
