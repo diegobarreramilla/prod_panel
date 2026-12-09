@@ -13,11 +13,11 @@ import (
 
 // Snapshot is everything the UI needs; see docs/ARQUITECTURA.md.
 type Snapshot struct {
-	Panel        config.Panel `json:"panel"`
-	ConfigError  string       `json:"config_error"`
-	Focus        Focus        `json:"focus"`
-	CommitsToday int          `json:"commits_today"`
-	GitHub       GitHub       `json:"github"`
+	Config       config.Config `json:"config"`
+	ConfigError  string        `json:"config_error"`
+	Focus        Focus         `json:"focus"`
+	CommitsToday int           `json:"commits_today"`
+	GitHub       GitHub        `json:"github"`
 }
 
 type Focus struct {
@@ -47,10 +47,11 @@ const (
 )
 
 type GitHub struct {
-	Status string       `json:"status"`
-	Error  string       `json:"error"`
-	Streak int          `json:"streak"`
-	Data   *github.Data `json:"data"` // may be cached; null before the first sync
+	Status    string       `json:"status"`
+	ErrorCode string       `json:"error_code"` // see github.Error
+	Error     string       `json:"error"`
+	Streak    int          `json:"streak"`
+	Data      *github.Data `json:"data"` // may be cached; null before the first sync
 }
 
 func startOfDay(t time.Time) time.Time {

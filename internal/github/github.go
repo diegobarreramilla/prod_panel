@@ -5,8 +5,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"sort"
@@ -15,7 +13,20 @@ import (
 
 const Endpoint = "https://api.github.com/graphql"
 
-var ErrUnauthorized = errors.New("GitHub rechazó el token")
+// Error carries a code the UI can translate.
+type Error struct {
+	Code   string // unauthorized, offline, http, response, keyring
+	Detail string
+}
+
+func (e *Error) Error() string {
+	if e.Detail == "" {
+		return "github " + e.Code
+	}
+	return "github " + e.Code + ": " + e.Detail
+}
+
+var ErrUnauthorized = &Error{Code: "unauthorized"}
 
 // Window is the period covered by "recent" figures.
 const Window = 30 * 24 * time.Hour
@@ -111,26 +122,26 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 	req.Header.Set("User-Agent", "prodpanel")
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("sin conexión con GitHub: %w", err)
+		return nil, &Error{"offline", err.Error()}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusUnauthorized {
 		return nil, ErrUnauthorized
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GitHub respondió %s", resp.Status)
+		return nil, &Error{"http", resp.Status}
 	}
 	var r response
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&r); err != nil {
-		return nil, fmt.Errorf("respuesta de GitHub ilegible: %w", err)
+		return nil, &Error{"response", err.Error()}
 	}
 	v := r.Data.Viewer
 	// Partial errors (e.g. one organisation requiring SSO) still carry data.
 	if v.Login == "" {
 		if len(r.Errors) > 0 {
-			return nil, fmt.Errorf("GitHub: %s", r.Errors[0].Message)
+			return nil, &Error{"response", r.Errors[0].Message}
 		}
-		return nil, errors.New("GitHub devolvió una respuesta vacía")
+		return nil, &Error{"response", ""}
 	}
 	cal := v.Year.ContributionCalendar
 	d := &Data{

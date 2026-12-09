@@ -1,33 +1,66 @@
-# ProdPanel. Los cambios se aplican al guardar.
+# ProdPanel. Changes apply as soon as this file is saved, and the settings
+# window (prodpanel-ui --settings) edits it in place, keeping your comments.
+
+[general]
+# auto, or a file name from ui/locales: en, es, pt, zh, hi, fr, de, ru, ja, ko
+language = "auto"
 
 [github]
-# Cada cuántos segundos se consulta GitHub (mínimo 30).
+# Seconds between GitHub queries (minimum 30).
 poll_seconds = 120
 
 [tracking]
-# Carpetas donde buscar repositorios git. Vacío = detectar las habituales.
+# Folders searched for git repositories. Empty = detect the usual ones.
 roots = []
-# Una pausa mayor que esto no cuenta como trabajo.
+# A longer pause than this does not count as work.
 idle_minutes = 10
 daily_goal_hours = 4.0
-# Contar también la actividad de VS Code y derivados.
+# Also count activity in VS Code and its forks.
 editors = true
 
 [panel]
+# horizontal or vertical
+layout = "horizontal"
+# Width in pixels. 0 = the natural width of the layout.
+width = 0
 # top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right
 position = "top-right"
 margin = 32
-# Nombre del monitor (p. ej. "DP-1"). Vacío = el principal.
+# Monitor name, e.g. "DP-1". Empty = the primary one.
 screen = ""
 scale = 1.0
-# auto, light, dark, nord, catppuccin, tokyo-night, gruvbox
+# compact, normal, roomy
+density = "normal"
+
+# auto, light, dark, nord, catppuccin, tokyo-night, gruvbox, dracula,
+# rose-pine, everforest, solarized
 theme = "auto"
-# Color de acento, p. ej. "#ff9f0a". Vacío = el del tema.
+# Colors such as "#ff9f0a" that replace the theme's. Empty = keep the theme's.
 accent = ""
-# Opacidad del fondo, de 0 a 1.
+background = ""
+text = ""
+# Background opacity, 0 to 1.
 opacity = 0.78
-radius = 22
 blur = true
+# Corner radius in pixels. 0 = square.
+radius = 6
+border = true
+separators = true
+# The first installed font is used.
 font = "Inter, Adwaita Sans, Noto Sans"
-# Qué se muestra y en qué orden: focus, stats, activity, repos
-widgets = ["focus", "stats", "activity", "repos"]
+
+# The bar with the date and the settings button. Right-clicking the panel also
+# opens the settings.
+header = true
+# Sections and their order: focus, activity, repos, stats
+widgets = ["focus", "activity", "repos", "stats"]
+# Figures: commits_today, commits_30d, merged, open, review, streak, year_total
+stats = ["commits_today", "commits_30d", "merged", "open", "review", "streak"]
+# Daily goal ring and seven-day chart.
+ring = true
+chart = true
+# Weeks in the contribution calendar, 8 to 52.
+weeks = 16
+repos_count = 6
+# Hide project names, e.g. while sharing the screen.
+private = false

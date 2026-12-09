@@ -14,36 +14,55 @@ import (
 //go:embed default.toml
 var defaultTOML string
 
+// Config is also sent to the UI, so the JSON names match the TOML ones.
 type Config struct {
-	GitHub   GitHub   `toml:"github"`
-	Tracking Tracking `toml:"tracking"`
-	Panel    Panel    `toml:"panel"`
+	General  General  `toml:"general" json:"general"`
+	GitHub   GitHub   `toml:"github" json:"github"`
+	Tracking Tracking `toml:"tracking" json:"tracking"`
+	Panel    Panel    `toml:"panel" json:"panel"`
+}
+
+type General struct {
+	Language string `toml:"language" json:"language"`
 }
 
 type GitHub struct {
-	PollSeconds int `toml:"poll_seconds"`
+	PollSeconds int `toml:"poll_seconds" json:"poll_seconds"`
 }
 
 type Tracking struct {
-	Roots          []string `toml:"roots"`
-	IdleMinutes    int      `toml:"idle_minutes"`
-	DailyGoalHours float64  `toml:"daily_goal_hours"`
-	Editors        bool     `toml:"editors"`
+	Roots          []string `toml:"roots" json:"roots"`
+	IdleMinutes    int      `toml:"idle_minutes" json:"idle_minutes"`
+	DailyGoalHours float64  `toml:"daily_goal_hours" json:"daily_goal_hours"`
+	Editors        bool     `toml:"editors" json:"editors"`
 }
 
-// Panel is forwarded verbatim to the UI.
 type Panel struct {
-	Position string   `toml:"position" json:"position"`
-	Margin   int      `toml:"margin" json:"margin"`
-	Screen   string   `toml:"screen" json:"screen"`
-	Scale    float64  `toml:"scale" json:"scale"`
-	Theme    string   `toml:"theme" json:"theme"`
-	Accent   string   `toml:"accent" json:"accent"`
-	Opacity  float64  `toml:"opacity" json:"opacity"`
-	Radius   int      `toml:"radius" json:"radius"`
-	Blur     bool     `toml:"blur" json:"blur"`
-	Font     string   `toml:"font" json:"font"`
-	Widgets  []string `toml:"widgets" json:"widgets"`
+	Layout     string   `toml:"layout" json:"layout"`
+	Width      int      `toml:"width" json:"width"`
+	Position   string   `toml:"position" json:"position"`
+	Margin     int      `toml:"margin" json:"margin"`
+	Screen     string   `toml:"screen" json:"screen"`
+	Scale      float64  `toml:"scale" json:"scale"`
+	Density    string   `toml:"density" json:"density"`
+	Theme      string   `toml:"theme" json:"theme"`
+	Accent     string   `toml:"accent" json:"accent"`
+	Background string   `toml:"background" json:"background"`
+	Text       string   `toml:"text" json:"text"`
+	Opacity    float64  `toml:"opacity" json:"opacity"`
+	Blur       bool     `toml:"blur" json:"blur"`
+	Radius     int      `toml:"radius" json:"radius"`
+	Border     bool     `toml:"border" json:"border"`
+	Separators bool     `toml:"separators" json:"separators"`
+	Font       string   `toml:"font" json:"font"`
+	Header     bool     `toml:"header" json:"header"`
+	Widgets    []string `toml:"widgets" json:"widgets"`
+	Stats      []string `toml:"stats" json:"stats"`
+	Ring       bool     `toml:"ring" json:"ring"`
+	Chart      bool     `toml:"chart" json:"chart"`
+	Weeks      int      `toml:"weeks" json:"weeks"`
+	ReposCount int      `toml:"repos_count" json:"repos_count"`
+	Private    bool     `toml:"private" json:"private"`
 }
 
 func Default() Config {
@@ -82,6 +101,12 @@ func Load(path string) (Config, error) {
 	if err != nil {
 		return c, err
 	}
+	if migrated, ok := migrate(data); ok {
+		if err := write(path, migrated); err != nil {
+			return c, err
+		}
+		data = migrated
+	}
 	if _, err := toml.Decode(string(data), &c); err != nil {
 		return Default(), err
 	}
@@ -96,7 +121,12 @@ func (c *Config) sanitize() {
 	c.Panel.Scale = min(max(c.Panel.Scale, 0.6), 2.5)
 	c.Panel.Opacity = min(max(c.Panel.Opacity, 0), 1)
 	c.Panel.Radius = min(max(c.Panel.Radius, 0), 48)
-	c.Panel.Margin = max(c.Panel.Margin, 0)
+	c.Panel.Margin = min(max(c.Panel.Margin, 0), 1000)
+	c.Panel.Weeks = min(max(c.Panel.Weeks, 8), 52)
+	c.Panel.ReposCount = min(max(c.Panel.ReposCount, 1), 15)
+	if c.Panel.Width != 0 {
+		c.Panel.Width = min(max(c.Panel.Width, 300), 4000)
+	}
 }
 
 // ProjectRoots expands the configured roots, or finds the usual ones.

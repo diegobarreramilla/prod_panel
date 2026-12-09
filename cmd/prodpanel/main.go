@@ -10,6 +10,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -17,6 +18,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/diegobarreramilla/prod_panel/internal/app"
+	"github.com/diegobarreramilla/prod_panel/internal/config"
 	"github.com/diegobarreramilla/prod_panel/internal/github"
 	"github.com/diegobarreramilla/prod_panel/internal/ipc"
 )
@@ -27,6 +29,7 @@ const usage = `Uso: prodpanel <orden>
   login           Conecta GitHub (pide un token y lo guarda en el llavero)
   logout          Borra el token
   status [--json] Muestra los datos actuales
+  set <clave> <v> Cambia una opción, p. ej. set panel.theme nord
   refresh         Consulta GitHub ahora
   demo            Imprime datos de ejemplo en JSON
 `
@@ -56,6 +59,12 @@ func main() {
 		if ipc.Send(ipc.SocketPath(), "refresh") != nil {
 			err = errNotRunning
 		}
+	case "set":
+		if len(os.Args) != 4 {
+			fmt.Fprint(os.Stderr, usage)
+			os.Exit(2)
+		}
+		err = set(os.Args[2], os.Args[3])
 	case "demo":
 		err = json.NewEncoder(os.Stdout).Encode(app.Demo(time.Now()))
 	case "help", "-h", "--help":
@@ -102,6 +111,25 @@ func login() error {
 	return nil
 }
 
+// set accepts JSON (4, true, ["a"]) or, failing that, plain text.
+func set(key, value string) error {
+	dir, err := config.Dir()
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(dir, "config.toml")
+	if _, err := config.Load(path); err != nil {
+		return err
+	}
+	if err = config.Set(path, key, []byte(value)); errors.Is(err, config.ErrType) {
+		quoted, _ := json.Marshal(value)
+		if config.Set(path, key, quoted) == nil {
+			return nil
+		}
+	}
+	return err
+}
+
 func status(raw bool) error {
 	b, err := ipc.Snapshot(ipc.SocketPath())
 	if err != nil {
@@ -123,7 +151,7 @@ func status(raw bool) error {
 	if g := s.GitHub.Data; g != nil {
 		fmt.Printf("PR        %d aceptados (30 días), %d abiertos, %d por revisar\n", g.Merged, g.Open, g.Review)
 	}
-	fmt.Printf("GitHub    %s %s\n", s.GitHub.Status, s.GitHub.Error)
+	fmt.Printf("GitHub    %s %s\n", s.GitHub.Status, strings.TrimSpace(s.GitHub.ErrorCode+" "+s.GitHub.Error))
 	if s.ConfigError != "" {
 		fmt.Printf("Config    %s\n", s.ConfigError)
 	}

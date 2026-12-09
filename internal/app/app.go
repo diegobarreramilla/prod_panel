@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -67,7 +68,7 @@ func Run(ctx context.Context) error {
 	if d.srv, err = ipc.Listen(ipc.SocketPath(), func(c string) {
 		select {
 		case cmds <- c:
-		default:
+		case <-ctx.Done():
 		}
 	}); err != nil {
 		return err
@@ -124,6 +125,24 @@ func Run(ctx context.Context) error {
 	minute := time.NewTicker(time.Minute)
 	defer minute.Stop()
 
+	reload := func() {
+		c, err := config.Load(d.cfgPath)
+		if err != nil {
+			d.cfgErr = err.Error() // keep the last good configuration
+		} else {
+			old := d.cfg
+			d.cfg, d.cfgErr = c, ""
+			d.sess.SetIdle(d.idle())
+			editors.Store(c.Tracking.Editors)
+			a, b := old.Tracking.ProjectRoots(), c.Tracking.ProjectRoots()
+			if !equal(a, b) {
+				d.reposAt = time.Time{}
+				w.SetRoots(b)
+			}
+		}
+		d.publish()
+	}
+
 	d.countCommits()
 	d.publish()
 	for {
@@ -155,25 +174,30 @@ func Run(ctx context.Context) error {
 				again = true // the fetch in flight may hold the old token
 			case c == "reload-token", c == "refresh" && time.Since(lastFetch) > minFetchGap:
 				fetch()
-			}
-		case <-cfgChanged:
-			c, err := config.Load(d.cfgPath)
-			if err != nil {
-				d.cfgErr = err.Error() // keep the last good configuration
-			} else {
-				old := d.cfg
-				d.cfg, d.cfgErr = c, ""
-				d.sess.SetIdle(d.idle())
-				editors.Store(c.Tracking.Editors)
-				a, b := old.Tracking.ProjectRoots(), c.Tracking.ProjectRoots()
-				if !equal(a, b) {
-					d.reposAt = time.Time{}
-					w.SetRoots(b)
+			default:
+				if handled, err := configCommand(d.cfgPath, c); err != nil {
+					log.Printf("%v", err)
+				} else if handled {
+					reload()
 				}
 			}
-			d.publish()
+		case <-cfgChanged:
+			reload()
 		}
 	}
+}
+
+// configCommand runs "set <section.key> <json>" and "reset <section>".
+func configCommand(path, c string) (handled bool, err error) {
+	verb, rest, _ := strings.Cut(c, " ")
+	switch verb {
+	case "set":
+		key, value, _ := strings.Cut(rest, " ")
+		return true, config.Set(path, key, []byte(value))
+	case "reset":
+		return true, config.Reset(path, rest)
+	}
+	return false, nil
 }
 
 func equal(a, b []string) bool {
@@ -195,7 +219,7 @@ func (d *daemon) idle() time.Duration {
 func fetchGitHub(ctx context.Context) fetchResult {
 	tok, err := github.Token()
 	if err != nil {
-		return fetchResult{err: errors.New("no se pudo leer el llavero: " + err.Error())}
+		return fetchResult{err: &github.Error{Code: "keyring", Detail: err.Error()}}
 	}
 	if tok == "" {
 		return fetchResult{disconnected: true}
@@ -213,7 +237,12 @@ func (d *daemon) apply(r fetchResult) {
 	case r.err != nil:
 		d.failures++
 		log.Printf("github: %v", r.err)
-		d.gh.Status, d.gh.Error = statusError, r.err.Error() // keep the cached data
+		// Keep the cached data.
+		d.gh.Status, d.gh.ErrorCode, d.gh.Error = statusError, "", r.err.Error()
+		var ge *github.Error
+		if errors.As(r.err, &ge) {
+			d.gh.ErrorCode, d.gh.Error = ge.Code, ge.Detail
+		}
 	default:
 		d.failures = 0
 		d.gh = GitHub{Status: statusOK}
@@ -254,7 +283,7 @@ func (d *daemon) publish() {
 		log.Printf("store: %v", err)
 	}
 	b, err := json.Marshal(Snapshot{
-		Panel: d.cfg.Panel, ConfigError: d.cfgErr, CommitsToday: d.commits, GitHub: d.gh,
+		Config: d.cfg, ConfigError: d.cfgErr, CommitsToday: d.commits, GitHub: d.gh,
 		Focus: buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now)),
 	})
 	if err != nil {
