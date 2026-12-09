@@ -85,10 +85,16 @@ void PanelWindow::reposition()
         a.setFlag(W::AnchorBottom, bottom);
         a.setFlag(W::AnchorLeft, left);
         a.setFlag(W::AnchorRight, right);
+        const QMargins margins(m_margin, m_margin, m_margin, m_margin);
         auto *ls = W::get(this);
+        if (ls->anchors() == a && ls->margins() == margins)
+            return;
         ls->setAnchors(a);
-        ls->setMargins({m_margin, m_margin, m_margin, m_margin});
-        requestUpdate(); // margins are committed with the next frame
+        ls->setMargins(margins);
+        // Wayland applies both on the next surface commit, and the software
+        // renderer only commits when it paints. requestUpdate() is not enough:
+        // with nothing dirty in the scene, no frame is produced.
+        update();
         return;
     }
 #endif
