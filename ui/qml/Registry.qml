@@ -13,15 +13,18 @@ QtObject {
         stats:    { file: "widgets/StatsWidget.qml",    strip: true, ready: s => true }
     })
 
-    // Figures; the text of each is "stats.<id>". Null is shown as a dash.
+    function profile(s) { return s.github?.data ? "https://github.com/" + s.github.data.login : "" }
+
+    // Figures; the text of each is "stats.<id>". A missing value is shown as a
+    // dash. url, optional, is where a click leads.
     readonly property var stats: ({
         commits_today: { value: s => s.commits_today ?? 0 },
-        commits_30d:   { value: s => s.github?.data?.commits },
-        merged:        { value: s => s.github?.data?.merged, url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3A%40me" },
-        open:          { value: s => s.github?.data?.open, url: "https://github.com/pulls" },
-        review:        { value: s => s.github?.data?.review, url: "https://github.com/pulls/review-requested" },
-        streak:        { value: s => s.github?.data ? s.github.streak : null },
-        year_total:    { value: s => s.github?.data?.year_total }
+        commits_30d:   { value: s => s.github?.data?.commits, url: profile },
+        merged:        { value: s => s.github?.data?.merged, url: s => "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3A%40me" },
+        open:          { value: s => s.github?.data?.open, url: s => "https://github.com/pulls" },
+        review:        { value: s => s.github?.data?.review, url: s => "https://github.com/pulls/review-requested" },
+        streak:        { value: s => s.github?.data ? s.github.streak : null, url: profile },
+        year_total:    { value: s => s.github?.data?.year_total, url: profile }
     })
 
     readonly property var themes: ["auto", "light", "dark", "nord", "catppuccin", "tokyo-night",

@@ -11,6 +11,10 @@ Rectangle {
     signal refreshRequested()
     signal settingsRequested()
 
+    function open(url) {
+        if (/^https:\/\//.test(url)) Qt.openUrlExternally(url)
+    }
+
     readonly property var panel: snap.config?.panel ?? ({})
     readonly property var gh: snap.github ?? ({})
     readonly property bool horizontal: panel.layout !== "vertical"
@@ -75,12 +79,27 @@ Rectangle {
             PText {
                 id: sync
                 theme: view.theme; secondary: true; font.pixelSize: 12
-                anchors { right: gear.left; rightMargin: 14; baseline: title.baseline }
+                anchors { right: profile.visible ? profile.left : gear.left; rightMargin: 16; baseline: title.baseline }
                 text: hover.hovered ? view.tr.t("header.refresh") + " ↻"
                     : view.gh.data ? view.tr.ago(new Date(view.gh.data.synced_at), view.now)
                     : view.gh.status === "loading" ? view.tr.t("header.connecting") : ""
                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: view.refreshRequested() }
+            }
+            Row {
+                id: profile
+                visible: !!view.gh.data?.login
+                spacing: 7
+                anchors { right: gear.left; rightMargin: 16; verticalCenter: title.verticalCenter }
+                Avatar { ctx: view; login: view.gh.data?.login ?? ""; size: 20 }
+                Link {
+                    ctx: view
+                    visible: view.width >= 480 // the avatar is enough
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: view.gh.data?.login ?? ""
+                    url: "https://github.com/" + text
+                    font.pixelSize: 12; font.weight: Font.Medium
+                }
             }
             Item { // settings button: two sliders
                 id: gear

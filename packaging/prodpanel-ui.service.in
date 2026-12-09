@@ -8,6 +8,8 @@ Wants=prodpanel.service
 ExecStart=@BINDIR@/prodpanel-ui
 Restart=on-failure
 RestartSec=5
+# The browser or settings window opened from the panel must outlive it.
+KillMode=process
 
 [Install]
 WantedBy=graphical-session.target

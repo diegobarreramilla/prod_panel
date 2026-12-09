@@ -119,7 +119,8 @@ func Run(ctx context.Context) error {
 			return
 		}
 		fetching, lastFetch = true, time.Now()
-		go func() { results <- fetchGitHub(ctx) }()
+		prev := d.gh.Data
+		go func() { results <- fetchGitHub(ctx, prev) }()
 	}
 	poll := time.NewTimer(0)
 	minute := time.NewTicker(time.Minute)
@@ -216,7 +217,7 @@ func (d *daemon) idle() time.Duration {
 	return time.Duration(d.cfg.Tracking.IdleMinutes) * time.Minute
 }
 
-func fetchGitHub(ctx context.Context) fetchResult {
+func fetchGitHub(ctx context.Context, prev *github.Data) fetchResult {
 	tok, err := github.Token()
 	if err != nil {
 		return fetchResult{err: &github.Error{Code: "keyring", Detail: err.Error()}}
@@ -225,6 +226,9 @@ func fetchGitHub(ctx context.Context) fetchResult {
 		return fetchResult{disconnected: true}
 	}
 	data, err := github.Fetch(ctx, github.Endpoint, tok, time.Now())
+	if err == nil {
+		github.LoadAvatars(ctx, data, prev)
+	}
 	return fetchResult{data: data, err: err}
 }
 

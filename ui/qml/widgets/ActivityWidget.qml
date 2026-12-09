@@ -45,7 +45,8 @@ Column {
                 radius: root.theme.corner(3); antialiasing: radius > 0
                 readonly property int level: modelData.count === 0 ? 0 : 1 + root.cuts.filter(c => modelData.count > c).length
                 color: level === 0 ? root.theme.track : root.theme.alpha(root.theme.accent, [0, 0.3, 0.52, 0.76, 1][level])
-                HoverHandler { onHoveredChanged: root.hovered = hovered ? modelData : null }
+                HoverHandler { cursorShape: Qt.PointingHandCursor; onHoveredChanged: root.hovered = hovered ? modelData : null }
+                TapHandler { onTapped: root.ctx.open(`https://github.com/${root.gh.login}?tab=overview&from=${modelData.date}&to=${modelData.date}`) }
             }
         }
     }
