@@ -21,7 +21,13 @@
 Socket `$XDG_RUNTIME_DIR/prodpanel.sock`, con permisos 0600. Al conectar, y con
 cada cambio, el daemon envía **el estado completo** en una línea JSON
 (`internal/app/snapshot.go`). No hay deltas: son pocos KB y así un cliente nunca
-se desincroniza. El cliente puede enviar `refresh`.
+se desincroniza. El cliente puede enviar:
+
+| Orden | Efecto |
+|---|---|
+| `refresh` | Consulta GitHub ahora |
+| `set panel.theme "nord"` | Cambia una opción (valor en JSON) |
+| `reset panel.theme panel.accent` | Restaura opciones |
 
 ## Decisiones
 
@@ -34,9 +40,17 @@ se desincroniza. El cliente puede enviar `refresh`.
 - **Fallos de GitHub.** Se muestran los últimos datos y se espacian los reintentos
   hasta 15 minutos.
 
+- **Ajustes en otro proceso.** Qt Controls solo ocupa memoria mientras la ventana
+  está abierta.
+- **Configuración editada línea a línea.** Reescribir el TOML perdería los
+  comentarios. Si el resultado no se lee igual que lo pedido, no se guarda.
+- **Errores con código.** El daemon envía `unauthorized` u `offline`; traducir es
+  cosa de la interfaz.
+
 ## Límites conocidos
 
 - No se lee `.gitignore`, solo una lista fija (`node_modules`, `target`…).
+- La línea de órdenes solo está en español.
 - Máximo de 20 000 carpetas vigiladas.
 - Los commits hechos en *worktrees* enlazados no se cuentan.
 - El calendario de GitHub usa sus propias reglas (p. ej. solo la rama principal),

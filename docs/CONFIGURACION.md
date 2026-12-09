@@ -1,18 +1,27 @@
 # Configuración
 
-Archivo: `~/.config/prodpanel/config.toml`. Se crea con comentarios al arrancar y
-se aplica al guardar (salvo `screen`, que pide reiniciar `prodpanel-ui`). Si
-tiene un error, el panel lo avisa y conserva la configuración anterior.
+Lo más cómodo es la ventana de ajustes: icono del panel, clic derecho sobre él o
+«ProdPanel» en el menú de aplicaciones.
+
+Todo se guarda en `~/.config/prodpanel/config.toml`, que también puedes editar a
+mano: se aplica al guardar y la ventana respeta tus comentarios. Si tiene un
+error, el panel avisa y conserva la configuración anterior. Desde la terminal:
+
+```sh
+prodpanel set panel.theme nord
+prodpanel set panel.widgets '["focus", "stats"]'
+```
 
 Todas las opciones y sus valores por defecto:
 [`default.toml`](../internal/config/default.toml).
 
 ## Ejemplos
 
-Minimalista, abajo a la izquierda:
+Minimalista y vertical, abajo a la izquierda:
 
 ```toml
 [panel]
+layout = "vertical"
 position = "bottom-left"
 theme = "nord"
 widgets = ["focus", "stats"]

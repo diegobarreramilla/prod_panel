@@ -4,14 +4,17 @@ Tu actividad como desarrollador, en el fondo de pantalla. Un panel discreto para
 Linux con tus horas de trabajo, commits, pull requests y repositorios recientes.
 
 <p>
-  <img src="docs/img/light.png" width="300" alt="Panel con tema claro y datos de ejemplo">
-  <img src="docs/img/dark.png" width="300" alt="Panel con tema oscuro y datos de ejemplo">
+  <img src="docs/img/dark.png" width="760" alt="Panel horizontal con tema oscuro y datos de ejemplo">
+</p>
+<p>
+  <img src="docs/img/settings.png" width="760" alt="Ventana de ajustes con vista previa">
 </p>
 
 - **Ligero:** unos 45 MB entre los dos procesos y CPU casi nula en reposo.
 - **Al día:** lo local se refleja al momento; GitHub, cada 2 minutos.
 - **Privado:** las horas se quedan en tu equipo y el token, en el llavero del sistema.
-- **Tuyo:** seis temas, acento, tamaño, posición y secciones configurables.
+- **Tuyo:** forma, temas, colores, tamaño y secciones, con vista previa al instante.
+- **En tu idioma:** español, inglés, portugués, chino, hindi, francés, alemán, ruso, japonés y coreano.
 
 ## Instalación (Arch, CachyOS, EndeavourOS…)
 
@@ -32,6 +35,11 @@ Con `read:user` basta para la actividad pública. Para los repos privados GitHub
 solo ofrece `repo`, que **también permite escribir**; ProdPanel nunca escribe.
 Si usas `gh` y ya iniciaste sesión, no hace falta token.
 
+### Ajustes
+
+Pulsa el icono de la esquina del panel, haz clic derecho sobre él o busca
+«ProdPanel» en el menú de aplicaciones.
+
 ## Escritorios
 
 | | Estado |
@@ -50,4 +58,4 @@ tus repos pueden sumar.
 
 ## Más
 
-[Configuración](docs/CONFIGURACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Plan y etapas](docs/PLAN.md) · Licencia MIT
+[Configuración](docs/CONFIGURACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Añadir idiomas y secciones](docs/EXTENDER.md) · [Plan y etapas](docs/PLAN.md) · Licencia MIT
