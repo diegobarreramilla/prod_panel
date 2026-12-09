@@ -111,18 +111,19 @@ Item {
     Item { // settings, only while pointing at the panel: two sliders
         id: gear
         visible: over.hovered && view.grid.length > 0
-        x: view.side - 28; y: 14
-        width: 14; height: 14
+        // In the margin of the first tile, where no tile has content.
+        x: view.at(view.grid[0]?.span ?? 1) - view.gap - 18; y: 6
+        width: 11; height: 11
         readonly property color ink: gearHover.hovered ? view.theme.accent : view.theme.ink2
         Repeater {
-            model: [{ y: 3, knob: 8 }, { y: 10, knob: 2 }]
+            model: [{ y: 2.5, knob: 6 }, { y: 7.5, knob: 1 }]
             Item {
                 required property var modelData
-                Rectangle { y: modelData.y; width: 14; height: 1.5; color: gear.ink }
-                Rectangle { x: modelData.knob; y: modelData.y - 1.75; width: 5; height: 5; radius: 2.5; antialiasing: true; color: gear.ink }
+                Rectangle { y: modelData.y; width: 11; height: 1; color: gear.ink }
+                Rectangle { x: modelData.knob; y: modelData.y - 1.5; width: 4; height: 4; radius: 2; antialiasing: true; color: gear.ink }
             }
         }
-        HoverHandler { id: gearHover; margin: 10; cursorShape: Qt.PointingHandCursor }
-        TapHandler { margin: 10; onTapped: view.settingsRequested() }
+        HoverHandler { id: gearHover; margin: 6; cursorShape: Qt.PointingHandCursor }
+        TapHandler { margin: 6; onTapped: view.settingsRequested() }
     }
 }

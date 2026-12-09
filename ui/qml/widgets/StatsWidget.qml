@@ -22,6 +22,8 @@ Grid {
                 width: parent.width - 4
                 PText {
                     theme: root.ctx.theme; tabular: false
+                    width: parent.width
+                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14
                     text: tile.value === null || tile.value === undefined ? "–" : root.ctx.tr.number(tile.value)
                     font.pixelSize: 26; font.weight: Font.DemiBold; font.letterSpacing: -0.5
                     color: hover.hovered && tile.url ? root.ctx.theme.accent : root.ctx.theme.ink
