@@ -43,6 +43,13 @@ type daemon struct {
 	repos    []string
 	reposAt  time.Time
 	commits  int
+	unpushed unpushedTracker
+}
+
+// activity is a signal from the trackers; git means there may be a new commit.
+type activity struct {
+	project string
+	git     bool
 }
 
 type fetchResult struct {
@@ -62,7 +69,7 @@ func Run(ctx context.Context) error {
 		d.cfgErr = err.Error()
 	}
 
-	dirty := make(chan bool, 64) // true: a commit may have happened
+	dirty := make(chan activity, 64)
 	cmds := make(chan string, 8)
 	// Listening first guarantees a single instance before the database is used.
 	if d.srv, err = ipc.Listen(ipc.SocketPath(), func(c string) {
@@ -92,7 +99,7 @@ func Run(ctx context.Context) error {
 	beat := func(project string, t time.Time, git bool) {
 		if d.sess.Beat(project, t) || git {
 			select {
-			case dirty <- git:
+			case dirty <- activity{project, git}:
 			default:
 			}
 		}
@@ -122,6 +129,12 @@ func Run(ctx context.Context) error {
 		prev := d.gh.Data
 		go func() { results <- fetchGitHub(ctx, prev) }()
 	}
+	checked := make(chan map[string]gitlocal.Unpushed, 1)
+	check := func() {
+		if repos := d.unpushed.start(d.repos, time.Now()); len(repos) > 0 {
+			go func() { checked <- checkRepos(ctx, repos) }()
+		}
+	}
 	poll := time.NewTimer(0)
 	minute := time.NewTicker(time.Minute)
 	defer minute.Stop()
@@ -145,18 +158,25 @@ func Run(ctx context.Context) error {
 	}
 
 	d.countCommits()
+	check()
 	d.publish()
 	for {
 		select {
 		case <-ctx.Done():
 			return nil
-		case git := <-dirty:
-			if git {
+		case a := <-dirty:
+			d.unpushed.touch(a.project)
+			if a.git {
 				d.countCommits()
+				check()
 			}
 			d.publish()
 		case <-minute.C:
 			d.countCommits() // also rolls over at midnight
+			check()
+			d.publish()
+		case r := <-checked:
+			d.unpushed.finish(r)
 			d.publish()
 		case <-poll.C:
 			fetch()
@@ -287,7 +307,7 @@ func (d *daemon) publish() {
 		log.Printf("store: %v", err)
 	}
 	b, err := json.Marshal(Snapshot{
-		Config: d.cfg, ConfigError: d.cfgErr, CommitsToday: d.commits, GitHub: d.gh,
+		Config: d.cfg, ConfigError: d.cfgErr, CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh,
 		Focus: buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now)),
 	})
 	if err != nil {

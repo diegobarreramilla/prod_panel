@@ -5,7 +5,11 @@ import QtQuick.Window
 Item {
     id: root
     readonly property var panel: backend.snapshot.config?.panel ?? ({})
-    readonly property real zoom: panel.scale ?? 1
+    readonly property real wanted: panel.scale ?? 1
+    // Never taller than the screen, however many sections there are. Leave room
+    // for the desktop's own bar.
+    readonly property real zoom: Screen.height > 0
+        ? Math.min(wanted, (Screen.height - 2 * (panel.margin ?? 32) - 48) / view.height) : wanted
 
     width: Math.ceil(view.width * zoom)
     height: Math.ceil(view.height * zoom)
@@ -14,7 +18,7 @@ Item {
         id: view
         snap: backend.snapshot
         connected: backend.connected
-        maxWidth: Screen.width > 0 ? Math.floor((Screen.width - 2 * (root.panel.margin ?? 32)) / root.zoom) : 100000
+        maxWidth: Screen.width > 0 ? Math.floor((Screen.width - 2 * (root.panel.margin ?? 32)) / root.wanted) : 100000
         scale: root.zoom
         transformOrigin: Item.TopLeft
         onRefreshRequested: backend.refresh()

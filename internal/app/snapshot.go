@@ -18,7 +18,16 @@ type Snapshot struct {
 	ConfigError  string        `json:"config_error"`
 	Focus        Focus         `json:"focus"`
 	CommitsToday int           `json:"commits_today"`
+	Unpushed     []Unpushed    `json:"unpushed"`
 	GitHub       GitHub        `json:"github"`
+}
+
+// Unpushed is a repository with work that only exists on this machine.
+type Unpushed struct {
+	Name    string `json:"name"`
+	URL     string `json:"url"` // on GitHub, or ""
+	Commits int    `json:"commits"`
+	Changes int    `json:"changes"`
 }
 
 type Focus struct {

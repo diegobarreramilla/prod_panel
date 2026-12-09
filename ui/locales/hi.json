@@ -107,5 +107,10 @@
   "ci.success": "जाँच सफल",
   "ci.failure": "जाँच विफल",
   "ci.pending": "जाँच जारी",
-  "pulls.draft": "ड्राफ़्ट"
+  "pulls.draft": "ड्राफ़्ट",
+  "widget.unpushed": "अभी पुश नहीं हुआ",
+  "unpushed.changes": {
+    "one": "{n} बदलाव",
+    "other": "{n} बदलाव"
+  }
 }

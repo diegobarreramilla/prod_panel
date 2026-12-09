@@ -107,5 +107,10 @@
   "ci.success": "Checks passed",
   "ci.failure": "Checks failed",
   "ci.pending": "Checks running",
-  "pulls.draft": "Draft"
+  "pulls.draft": "Draft",
+  "widget.unpushed": "Not pushed yet",
+  "unpushed.changes": {
+    "one": "{n} change",
+    "other": "{n} changes"
+  }
 }

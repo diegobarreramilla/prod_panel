@@ -6,8 +6,8 @@ pkgdesc="Panel de productividad para desarrolladores sobre el fondo de pantalla"
 arch=('x86_64' 'aarch64')
 url="https://github.com/diegobarreramilla/prod_panel"
 license=('MIT')
-depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'layer-shell-qt' 'kwindowsystem')
-makedepends=('git' 'go' 'cmake')
+depends=('git' 'qt6-base' 'qt6-declarative' 'qt6-wayland' 'layer-shell-qt' 'kwindowsystem')
+makedepends=('go' 'cmake')
 optdepends=('kwallet: guardar el token'
             'gnome-keyring: guardar el token'
             'github-cli: reutilizar su sesión')

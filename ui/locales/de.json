@@ -107,5 +107,10 @@
   "ci.success": "CI erfolgreich",
   "ci.failure": "CI fehlgeschlagen",
   "ci.pending": "CI läuft",
-  "pulls.draft": "Entwurf"
+  "pulls.draft": "Entwurf",
+  "widget.unpushed": "Noch nicht gepusht",
+  "unpushed.changes": {
+    "one": "{n} Änderung",
+    "other": "{n} Änderungen"
+  }
 }

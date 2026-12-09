@@ -172,6 +172,7 @@ func migrate(data []byte) ([]byte, bool) {
 var widgetsByVersion = [][]string{
 	{"focus", "activity", "repos", "stats"},
 	{"focus", "activity", "repos", "reviews", "pulls", "stats"},
+	{"focus", "activity", "repos", "reviews", "pulls", "unpushed", "stats"},
 }
 
 // upgradeWidgets offers new sections, once, to whoever never changed the list.

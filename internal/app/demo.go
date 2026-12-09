@@ -28,7 +28,8 @@ func Demo(now time.Time) Snapshot {
 		f.Week = append(f.Week, DayTime{today.AddDate(0, 0, i-6).Format(time.DateOnly), s})
 	}
 	return Snapshot{
-		Config: config.Default(), Focus: f, CommitsToday: 6,
+		Config: config.Default(), Focus: f, CommitsToday: 6, Unpushed: []Unpushed{
+			{"prod_panel", "https://github.com/demo/prod_panel", 3, 2}, {"dotfiles", "https://github.com/demo/dotfiles", 0, 5}, {"notas", "", 1, 0}},
 		GitHub: GitHub{Status: statusOK, Streak: github.Streak(days), Data: &github.Data{
 			Login: "demo", SyncedAt: now.Add(-40 * time.Second), Merged: 14, Open: 3, Review: 2,
 			Pulls: []github.Pull{
