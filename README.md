@@ -74,4 +74,4 @@ tus repos pueden sumar.
 
 ## Más
 
-[Configuración](docs/CONFIGURACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Añadir idiomas y secciones](docs/EXTENDER.md) · [Plan y etapas](docs/PLAN.md) · [Distribución](docs/DISTRIBUCION.md) · [Integraciones](docs/INTEGRACIONES.md) · [Ramas y PR](docs/CONTRIBUIR.md) · Licencia MIT
+[Configuración](docs/CONFIGURACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Añadir idiomas y secciones](docs/EXTENDER.md) · [Plan y etapas](docs/PLAN.md) · [Distribución](docs/DISTRIBUCION.md) · [Plan de instalación](docs/PLAN_INSTALACION.md) · [Integraciones](docs/INTEGRACIONES.md) · [Ramas y PR](docs/CONTRIBUIR.md) · Licencia MIT
