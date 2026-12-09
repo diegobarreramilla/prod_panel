@@ -1,0 +1,107 @@
+#include "panelwindow.h"
+#include <QGuiApplication>
+#include <QPainterPath>
+#include <QScreen>
+
+#ifdef HAVE_LAYERSHELL
+#include <LayerShellQt/Window>
+#endif
+#ifdef HAVE_KWINDOWSYSTEM
+#include <KWindowEffects>
+#endif
+
+using namespace Qt::StringLiterals;
+
+PanelWindow::PanelWindow()
+{
+    setColor(Qt::transparent);
+    setTitle(u"ProdPanel"_s);
+    setResizeMode(QQuickView::SizeViewToRootObject);
+    setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnBottomHint | Qt::WindowDoesNotAcceptFocus);
+
+#ifdef HAVE_LAYERSHELL
+    // Mutter (GNOME) does not implement layer-shell.
+    if (QGuiApplication::platformName().startsWith("wayland"_L1)
+        && !qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("GNOME"_L1)) {
+        m_layerShell = true;
+        auto *ls = LayerShellQt::Window::get(this);
+        // Bottom, not Background: the latter is where Plasma draws the wallpaper.
+        ls->setLayer(LayerShellQt::Window::LayerBottom);
+        ls->setScope(u"prodpanel"_s);
+        ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+        ls->setActivateOnShow(false);
+        ls->setCloseOnDismissed(false);
+    }
+#endif
+    auto resized = [this] {
+        if (!m_layerShell)
+            reposition();
+        updateBlur();
+    };
+    connect(this, &QWindow::widthChanged, this, resized);
+    connect(this, &QWindow::heightChanged, this, resized);
+    connect(this, &QWindow::visibleChanged, this, &PanelWindow::updateBlur);
+}
+
+void PanelWindow::apply(const QVariantMap &panel)
+{
+    m_position = panel.value(u"position"_s, m_position).toString();
+    m_margin = panel.value(u"margin"_s, m_margin).toInt();
+    m_radius = panel.value(u"radius"_s, m_radius).toReal() * panel.value(u"scale"_s, 1.0).toReal();
+    m_blur = panel.value(u"blur"_s, m_blur).toBool() && panel.value(u"opacity"_s, 1.0).toReal() < 1;
+
+    // A layer surface cannot change output once mapped, so this applies at start.
+    const QString wanted = panel.value(u"screen"_s).toString();
+    if (!isVisible() && !wanted.isEmpty()) {
+        const auto screens = QGuiApplication::screens();
+        for (QScreen *s : screens) {
+            if (s->name() == wanted) {
+                setScreen(s);
+#ifdef HAVE_LAYERSHELL
+                if (m_layerShell)
+                    LayerShellQt::Window::get(this)->setScreen(s);
+#endif
+            }
+        }
+    }
+    reposition();
+    updateBlur();
+}
+
+void PanelWindow::reposition()
+{
+    const bool top = m_position.contains("top"_L1), bottom = m_position.contains("bottom"_L1);
+    const bool left = m_position.contains("left"_L1), right = m_position.contains("right"_L1);
+#ifdef HAVE_LAYERSHELL
+    if (m_layerShell) {
+        using W = LayerShellQt::Window;
+        W::Anchors a = W::AnchorNone;
+        a.setFlag(W::AnchorTop, top);
+        a.setFlag(W::AnchorBottom, bottom);
+        a.setFlag(W::AnchorLeft, left);
+        a.setFlag(W::AnchorRight, right);
+        auto *ls = W::get(this);
+        ls->setAnchors(a);
+        ls->setMargins({m_margin, m_margin, m_margin, m_margin});
+        requestUpdate(); // margins are committed with the next frame
+        return;
+    }
+#endif
+    if (!screen())
+        return;
+    const QRect r = screen()->availableGeometry().adjusted(m_margin, m_margin, -m_margin, -m_margin);
+    const int x = left ? r.left() : right ? r.right() - width() + 1 : r.center().x() - width() / 2;
+    const int y = top ? r.top() : bottom ? r.bottom() - height() + 1 : r.center().y() - height() / 2;
+    setPosition(x, y);
+}
+
+void PanelWindow::updateBlur()
+{
+#ifdef HAVE_KWINDOWSYSTEM
+    if (!isVisible())
+        return;
+    QPainterPath path;
+    path.addRoundedRect(QRectF(0, 0, width(), height()), m_radius, m_radius);
+    KWindowEffects::enableBlurBehind(this, m_blur, QRegion(path.toFillPolygon().toPolygon()));
+#endif
+}

@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.21)
+project(prodpanel-ui LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 6.6 REQUIRED COMPONENTS Quick Network)
+qt_standard_project_setup(REQUIRES 6.6)
+qt_policy(SET QTP0004 NEW)
+
+find_package(LayerShellQt QUIET)      # panel sobre el fondo (Wayland)
+find_package(KF6WindowSystem QUIET)   # desenfoque en KWin
+
+qt_add_executable(prodpanel-ui main.cpp backend.h backend.cpp panelwindow.h panelwindow.cpp)
+qt_add_qml_module(prodpanel-ui
+    URI ProdPanel
+    QML_FILES qml/Main.qml qml/Theme.qml qml/Label.qml qml/Ring.qml
+              qml/FocusWidget.qml qml/StatsWidget.qml qml/ActivityWidget.qml qml/ReposWidget.qml)
+target_link_libraries(prodpanel-ui PRIVATE Qt6::Quick Qt6::Network)
+
+if(TARGET LayerShellQt::Interface)
+    target_link_libraries(prodpanel-ui PRIVATE LayerShellQt::Interface)
+    target_compile_definitions(prodpanel-ui PRIVATE HAVE_LAYERSHELL)
+else()
+    message(WARNING "LayerShellQt no encontrado: en Wayland el panel será una ventana normal")
+endif()
+if(TARGET KF6::WindowSystem)
+    target_link_libraries(prodpanel-ui PRIVATE KF6::WindowSystem)
+    target_compile_definitions(prodpanel-ui PRIVATE HAVE_KWINDOWSYSTEM)
+endif()
+
+install(TARGETS prodpanel-ui RUNTIME DESTINATION bin)
