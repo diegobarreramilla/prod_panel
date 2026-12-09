@@ -33,3 +33,12 @@ if(TARGET KF6::WindowSystem)
 endif()
 
 install(TARGETS prodpanel-ui RUNTIME DESTINATION bin)
+
+option(PRODPANEL_TESTS "Compilar las pruebas" OFF)
+if(PRODPANEL_TESTS)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    enable_testing()
+    qt_add_executable(tst_backend tests/tst_backend.cpp backend.h backend.cpp)
+    target_link_libraries(tst_backend PRIVATE Qt6::Qml Qt6::Network Qt6::Test)
+    add_test(NAME backend COMMAND tst_backend)
+endif()

@@ -19,7 +19,8 @@ Item {
             detail: [u.commits ? tr.n("repos.commits", u.commits) : "", u.changes ? tr.n("unpushed.changes", u.changes) : ""] }))
         return mine.filter(p => p.ci === "failure").concat(reviews, local, mine.filter(p => p.ci !== "failure"))
     }
-    property var hovered: null
+    property int hoveredRow: -1
+    readonly property var hovered: items[hoveredRow] ?? null
 
     TileTitle {
         ctx: root.ctx
@@ -37,7 +38,9 @@ Item {
                 ctx: root.ctx
                 text: root.hidden && modelData.kind !== "push" ? root.tr.t("repos.hidden") : modelData.text
                 url: modelData.url
-                onHoveredChanged: { if (hovered) root.hovered = modelData; else if (root.hovered === modelData) root.hovered = null }
+                required property int index
+                // By index: QML copies modelData, so comparing it never matches.
+                onHoveredChanged: { if (hovered) root.hoveredRow = index; else if (root.hoveredRow === index) root.hoveredRow = -1 }
                 icon: Loader {
                     sourceComponent: ({ ci: check, review: face, push: arrow })[row.modelData.kind]
                     Component {

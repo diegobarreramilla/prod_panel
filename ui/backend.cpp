@@ -2,6 +2,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QJSValue>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -54,8 +55,10 @@ bool Backend::loadFile(const QString &path)
 
 void Backend::set(const QString &key, const QVariant &value)
 {
+    // Arrays arrive from QML wrapped in a QJSValue, which JSON would turn to null.
+    const QVariant plain = value.metaType() == QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toVariant() : value;
     // JSON documents cannot be bare values: wrap it in an array and unwrap.
-    const auto wrapped = QJsonDocument(QJsonArray{QJsonValue::fromVariant(value)}).toJson(QJsonDocument::Compact);
+    const auto wrapped = QJsonDocument(QJsonArray{QJsonValue::fromVariant(plain)}).toJson(QJsonDocument::Compact);
     send("set " + key.toUtf8() + ' ' + wrapped.sliced(1, wrapped.size() - 2));
 }
 

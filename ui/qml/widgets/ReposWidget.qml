@@ -8,7 +8,8 @@ Item {
     readonly property var tr: ctx.tr
     readonly property var gh: ctx.snap.github?.data ?? null
     readonly property bool hidden: ctx.panel.private ?? false
-    property var hovered: null
+    property int hoveredRow: -1
+    readonly property var hovered: gh?.repos?.[hoveredRow] ?? null
 
     function describe(r) {
         // GitHub groups commits by day, so hours would be false precision.
@@ -39,7 +40,9 @@ Item {
                 // GitHub's own names, the same in every language.
                 shortcuts: [["Issues", modelData.url + "/issues"], ["PRs", modelData.url + "/pulls"]]
                     .concat(own || root.hidden ? [] : [[parts[0], "https://github.com/" + parts[0]]])
-                onHoveredChanged: { if (hovered) root.hovered = modelData; else if (root.hovered === modelData) root.hovered = null }
+                required property int index
+                // By index: QML copies modelData, so comparing it never matches.
+                onHoveredChanged: { if (hovered) root.hoveredRow = index; else if (root.hoveredRow === index) root.hoveredRow = -1 }
                 icon: Rectangle {
                     width: 20; height: 20; radius: 5
                     antialiasing: true
