@@ -1,0 +1,33 @@
+# ProdPanel. Los cambios se aplican al guardar.
+
+[github]
+# Cada cuántos segundos se consulta GitHub (mínimo 30).
+poll_seconds = 120
+
+[tracking]
+# Carpetas donde buscar repositorios git. Vacío = detectar las habituales.
+roots = []
+# Una pausa mayor que esto no cuenta como trabajo.
+idle_minutes = 10
+daily_goal_hours = 4.0
+# Contar también la actividad de VS Code y derivados.
+editors = true
+
+[panel]
+# top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right
+position = "top-right"
+margin = 32
+# Nombre del monitor (p. ej. "DP-1"). Vacío = el principal.
+screen = ""
+scale = 1.0
+# auto, light, dark, nord, catppuccin, tokyo-night, gruvbox
+theme = "auto"
+# Color de acento, p. ej. "#ff9f0a". Vacío = el del tema.
+accent = ""
+# Opacidad del fondo, de 0 a 1.
+opacity = 0.78
+radius = 22
+blur = true
+font = "Inter, Adwaita Sans, Noto Sans"
+# Qué se muestra y en qué orden: focus, stats, activity, repos
+widgets = ["focus", "stats", "activity", "repos"]
