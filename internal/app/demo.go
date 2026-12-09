@@ -22,7 +22,7 @@ func Demo(now time.Time) Snapshot {
 		total += n
 		days = append(days, github.Day{Date: today.AddDate(0, 0, -i).Format(time.DateOnly), Count: n})
 	}
-	f := Focus{Today: 10440, Goal: 14400, Project: "prod_panel",
+	f := Focus{Today: 10440, Goal: 14400, Project: "prod_panel", URL: "https://github.com",
 		Top: []Project{{"prod_panel", 7500}, {"api-pagos", 2940}}}
 	for i, s := range []int{12600, 15900, 9300, 4200, 0, 13500, 10440} {
 		f.Week = append(f.Week, DayTime{today.AddDate(0, 0, i-6).Format(time.DateOnly), s})

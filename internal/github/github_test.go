@@ -23,7 +23,7 @@ func serve(t *testing.T, code int, body string) string {
 }
 
 func TestFetch(t *testing.T) {
-	u := serve(t, 200, `{"data":{"viewer":{"login":"ana",
+	u := serve(t, 200, `{"data":{"viewer":{"login":"ana","avatarUrl":"https://avatars.githubusercontent.com/u/1",
 	 "year":{"contributionCalendar":{"totalContributions":7,"weeks":[{"contributionDays":[{"date":"2026-01-01","contributionCount":3}]}]}},
 	 "recent":{"totalCommitContributions":5,"commitContributionsByRepository":[
 	  {"repository":{"nameWithOwner":"a/old","url":"u"},"contributions":{"totalCount":9,"nodes":[{"occurredAt":"2026-01-01T00:00:00Z"}]}},
@@ -34,7 +34,7 @@ func TestFetch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.Login != "ana" || d.Merged != 4 || d.Open != 2 || d.Review != 1 || d.YearTotal != 7 ||
+	if d.Login != "ana" || d.AvatarURLs["ana"] == "" || d.Merged != 4 || d.Open != 2 || d.Review != 1 || d.YearTotal != 7 ||
 		len(d.Days) != 1 || len(d.Repos) != 2 || d.Repos[0].Name != "a/new" {
 		t.Fatalf("%+v", d)
 	}

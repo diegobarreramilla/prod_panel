@@ -7,6 +7,7 @@ import (
 
 	"github.com/diegobarreramilla/prod_panel/internal/config"
 	"github.com/diegobarreramilla/prod_panel/internal/github"
+	"github.com/diegobarreramilla/prod_panel/internal/gitlocal"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
 )
@@ -24,6 +25,7 @@ type Focus struct {
 	Today   int       `json:"today"` // seconds
 	Goal    int       `json:"goal"`
 	Project string    `json:"project"` // in progress, or ""
+	URL     string    `json:"url"`     // of that project on GitHub, or ""
 	Week    []DayTime `json:"week"`    // seven days, today last
 	Top     []Project `json:"top"`     // today's projects
 }
@@ -63,6 +65,7 @@ func buildFocus(sessions []store.Session, now time.Time, goalHours float64, curr
 	f := Focus{Goal: int(goalHours * 3600), Week: []DayTime{}, Top: []Project{}}
 	if current != "" {
 		f.Project = filepath.Base(current)
+		f.URL = gitlocal.GitHubURL(current)
 	}
 	today := startOfDay(now)
 	for i := -6; i <= 0; i++ {

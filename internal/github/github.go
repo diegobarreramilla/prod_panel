@@ -53,11 +53,15 @@ type Data struct {
 	YearTotal int       `json:"year_total"`
 	Days      []Day     `json:"days"`
 	Repos     []Repo    `json:"repos"`
+	// By login. Avatars holds images as data URIs.
+	AvatarURLs map[string]string `json:"avatar_urls"`
+	Avatars    map[string]string `json:"avatars"`
 }
 
 const query = `query($from: DateTime!, $merged: String!) {
   viewer {
     login
+    avatarUrl(size: 48)
     year: contributionsCollection {
       contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
     }
@@ -77,8 +81,8 @@ const query = `query($from: DateTime!, $merged: String!) {
 type response struct {
 	Data struct {
 		Viewer struct {
-			Login string
-			Year  struct {
+			Login, AvatarURL string
+			Year             struct {
 				ContributionCalendar struct {
 					TotalContributions int
 					Weeks              []struct {
@@ -148,6 +152,7 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 		Login: v.Login, SyncedAt: now, YearTotal: cal.TotalContributions,
 		Merged: r.Data.Merged.IssueCount, Open: r.Data.Open.IssueCount, Review: r.Data.Review.IssueCount,
 		Commits: v.Recent.TotalCommitContributions, Days: []Day{}, Repos: []Repo{},
+		AvatarURLs: map[string]string{v.Login: v.AvatarURL},
 	}
 	for _, w := range cal.Weeks {
 		for _, day := range w.ContributionDays {

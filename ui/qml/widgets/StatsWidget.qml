@@ -15,6 +15,7 @@ Grid {
             id: tile
             required property string modelData
             readonly property var stat: root.ctx.registry.stats[modelData]
+            readonly property string url: stat.url?.(root.ctx.snap) ?? ""
             readonly property var value: stat.value(root.ctx.snap)
             width: root.width / root.columns
             height: col.height
@@ -26,12 +27,13 @@ Grid {
                     theme: root.theme
                     text: tile.value === null || tile.value === undefined ? "–" : root.ctx.tr.number(tile.value)
                     font.pixelSize: 24; font.weight: Font.DemiBold
-                    color: hover.hovered && tile.stat.url ? root.theme.accent : root.theme.ink
+                    font.underline: hover.hovered && tile.url !== ""
+                    color: hover.hovered && tile.url ? root.theme.accent : root.theme.ink
                 }
                 PText { theme: root.theme; width: parent.width; text: root.ctx.tr.t("stats." + tile.modelData); secondary: true; font.pixelSize: 11 }
             }
-            HoverHandler { id: hover; cursorShape: tile.stat.url ? Qt.PointingHandCursor : Qt.ArrowCursor }
-            TapHandler { enabled: !!tile.stat.url; onTapped: Qt.openUrlExternally(tile.stat.url) }
+            HoverHandler { id: hover; cursorShape: tile.url ? Qt.PointingHandCursor : Qt.ArrowCursor }
+            TapHandler { enabled: tile.url !== ""; onTapped: root.ctx.open(tile.url) }
         }
     }
 }

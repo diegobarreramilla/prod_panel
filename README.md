@@ -37,6 +37,12 @@ Con `read:user` basta para la actividad pública. Para los repos privados GitHub
 solo ofrece `repo`, que **también permite escribir**; ProdPanel nunca escribe.
 Si usas `gh` y ya iniciaste sesión, no hace falta token.
 
+### Enlaces
+
+Casi todo se abre en el navegador con un clic: tu perfil, cada repositorio y su
+dueño, un día del calendario o una cifra. Al señalar un repositorio aparecen
+accesos a sus Issues y PRs.
+
 ### Ajustes
 
 Pulsa el icono de la esquina del panel, haz clic derecho sobre él o busca

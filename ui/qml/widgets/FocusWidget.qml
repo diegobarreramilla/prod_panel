@@ -36,9 +36,11 @@ Column {
                     }
                 }
             }
-            PText {
-                theme: root.theme; secondary: true
-                width: root.width - (root.ring ? 84 : 0)
+            Link {
+                ctx: root.ctx; secondary: true
+                url: root.focus_.project ? root.focus_.url ?? "" : ""
+                width: Math.min(implicitWidth, limit)
+                readonly property real limit: root.width - (root.ring ? 84 : 0)
                 text: root.focus_.project ? root.tr.t("focus.now", { project: root.panel.private ? root.tr.t("repos.hidden") : root.focus_.project })
                     : root.tr.t("focus.goal", { time: root.tr.duration(root.focus_.goal) })
             }
