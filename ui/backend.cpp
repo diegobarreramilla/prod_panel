@@ -1,0 +1,146 @@
+#include "backend.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLocale>
+#include <QProcess>
+#include <unistd.h>
+
+using namespace Qt::StringLiterals;
+
+// Must match ipc.SocketPath() in the daemon.
+static QString socketPath()
+{
+    const QString dir = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    if (!dir.isEmpty())
+        return dir + u"/prodpanel.sock"_s;
+    return QDir::tempPath() + u"/prodpanel-%1.sock"_s.arg(getuid());
+}
+
+Backend::Backend(QObject *parent)
+    : QObject(parent)
+{
+    m_retry.setInterval(3000);
+    m_retry.setSingleShot(true);
+    connect(&m_retry, &QTimer::timeout, this, &Backend::connectToDaemon);
+    connect(&m_socket, &QLocalSocket::readyRead, this, &Backend::readLines);
+    connect(&m_socket, &QLocalSocket::connected, this, [this] { setConnected(true); });
+    connect(&m_socket, &QLocalSocket::stateChanged, this, [this](QLocalSocket::LocalSocketState s) {
+        if (s == QLocalSocket::UnconnectedState) {
+            setConnected(false);
+            m_retry.start();
+        }
+    });
+    connect(&m_socket, &QLocalSocket::errorOccurred, this, [this] { m_retry.start(); });
+}
+
+void Backend::connectToDaemon()
+{
+    if (m_socket.state() == QLocalSocket::UnconnectedState)
+        m_socket.connectToServer(socketPath());
+}
+
+bool Backend::loadFile(const QString &path)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly) || !parse(f.readAll()))
+        return false;
+    setConnected(true);
+    return true;
+}
+
+void Backend::refresh()
+{
+    send("refresh");
+}
+
+void Backend::set(const QString &key, const QVariant &value)
+{
+    // JSON documents cannot be bare values: wrap it in an array and unwrap.
+    const auto wrapped = QJsonDocument(QJsonArray{QJsonValue::fromVariant(value)}).toJson(QJsonDocument::Compact);
+    send("set " + key.toUtf8() + ' ' + wrapped.sliced(1, wrapped.size() - 2));
+}
+
+void Backend::reset(const QStringList &keys)
+{
+    send("reset " + keys.join(u' ').toUtf8());
+}
+
+void Backend::openSettings()
+{
+    // A separate process, so its memory is freed when the window closes.
+    QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--settings"_s});
+}
+
+void Backend::send(const QByteArray &command)
+{
+    if (m_socket.state() == QLocalSocket::ConnectedState)
+        m_socket.write(command + '\n');
+}
+
+QVariantMap Backend::locale(const QString &code) const
+{
+    QFile f(u":/locales/%1.json"_s.arg(code));
+    return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object().toVariantMap() : QVariantMap();
+}
+
+QVariantList Backend::locales() const
+{
+    QVariantList out;
+    const auto files = QDir(u":/locales"_s).entryList({u"*.json"_s}, QDir::Files, QDir::Name);
+    for (const QString &f : files) {
+        const QString code = f.chopped(5);
+        const auto meta = locale(code).value(u"_meta"_s).toMap();
+        out << QVariantMap{{u"code"_s, code}, {u"name"_s, meta.value(u"name"_s)}};
+    }
+    return out;
+}
+
+QString Backend::resolveLanguage(const QString &setting) const
+{
+    auto exists = [](const QString &c) { return QFile::exists(u":/locales/%1.json"_s.arg(c)); };
+    QStringList wanted{setting};
+    if (setting.isEmpty() || setting == "auto"_L1)
+        wanted = QLocale::system().uiLanguages();
+    for (const QString &w : std::as_const(wanted)) { // "pt-BR", then "pt"
+        if (exists(w))
+            return w;
+        const QString base = w.section(u'-', 0, 0);
+        if (exists(base))
+            return base;
+    }
+    return u"en"_s;
+}
+
+void Backend::readLines()
+{
+    QByteArray latest;
+    while (m_socket.canReadLine())
+        latest = m_socket.readLine();
+    if (!latest.isEmpty())
+        parse(latest);
+}
+
+bool Backend::parse(const QByteArray &line)
+{
+    const auto doc = QJsonDocument::fromJson(line);
+    if (!doc.isObject())
+        return false;
+    const auto next = doc.object().toVariantMap();
+    if (next == m_snapshot)
+        return true;
+    m_snapshot = next;
+    Q_EMIT snapshotChanged();
+    return true;
+}
+
+void Backend::setConnected(bool on)
+{
+    if (m_connected == on)
+        return;
+    m_connected = on;
+    Q_EMIT connectedChanged();
+}

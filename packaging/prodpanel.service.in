@@ -1,0 +1,11 @@
+[Unit]
+Description=ProdPanel: registro de actividad
+
+[Service]
+ExecStart=@BINDIR@/prodpanel daemon
+Restart=on-failure
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=default.target

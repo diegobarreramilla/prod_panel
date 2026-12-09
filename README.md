@@ -1,0 +1,64 @@
+# ProdPanel
+
+Tu actividad como desarrollador, en el fondo de pantalla. Un panel discreto para
+Linux con tus horas de trabajo, commits, pull requests y repositorios recientes.
+
+<p>
+  <img src="docs/img/dark.png" width="760" alt="Panel horizontal con tema oscuro y datos de ejemplo">
+</p>
+<p>
+  <img src="docs/img/settings.png" width="760" alt="Ventana de ajustes con vista previa">
+</p>
+
+- **Ligero:** unos 45 MB entre los dos procesos y CPU casi nula en reposo.
+- **Al día:** lo local se refleja al momento; GitHub, cada 2 minutos.
+- **Privado:** las horas se quedan en tu equipo y el token, en el llavero del sistema.
+- **Tuyo:** forma, temas, colores, tamaño y secciones, con vista previa al instante.
+- **En tu idioma:** español, inglés, portugués, chino, hindi, francés, alemán, ruso, japonés y coreano.
+
+## Instalación (Arch, CachyOS, EndeavourOS…)
+
+```sh
+sudo pacman -S --needed go cmake gcc qt6-declarative qt6-wayland layer-shell-qt kwindowsystem
+make install
+systemctl --user daemon-reload
+systemctl --user enable --now prodpanel prodpanel-ui
+~/.local/bin/prodpanel login      # conecta GitHub
+```
+
+Para actualizar: `make install && systemctl --user restart prodpanel prodpanel-ui`.
+
+Para verlo antes con datos inventados: `make demo`. Para quitarlo: `make uninstall`.
+
+### Conectar GitHub
+
+`prodpanel login` pide un [token classic](https://github.com/settings/tokens/new).
+Con `read:user` basta para la actividad pública. Para los repos privados GitHub
+solo ofrece `repo`, que **también permite escribir**; ProdPanel nunca escribe.
+Si usas `gh` y ya iniciaste sesión, no hace falta token.
+
+### Ajustes
+
+Pulsa el icono de la esquina del panel, haz clic derecho sobre él o busca
+«ProdPanel» en el menú de aplicaciones.
+
+## Escritorios
+
+| | Estado |
+|---|---|
+| KDE Plasma 6 (Wayland) | Probado |
+| Hyprland, Sway, Niri, X11 | Debería funcionar; sin probar |
+| GNOME (Wayland) | Ventana normal: no admite anclarla al fondo |
+| macOS, Windows | Planificado: [qué falta](docs/DISTRIBUCION.md#windows-y-macos) |
+
+## Cómo se miden las horas
+
+Es una estimación. Cuenta guardar archivos en tus repos, usar git y la actividad
+de VS Code. Las señales separadas por menos de 10 minutos forman un mismo rato;
+una pausa mayor no suma, y trabajar en dos proyectos a la vez no cuenta doble.
+Leer código sin tocar nada puede no registrarse, y los programas que escriben en
+tus repos pueden sumar.
+
+## Más
+
+[Configuración](docs/CONFIGURACION.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Añadir idiomas y secciones](docs/EXTENDER.md) · [Plan y etapas](docs/PLAN.md) · [Distribución](docs/DISTRIBUCION.md) · [Integraciones](docs/INTEGRACIONES.md) · [Ramas y PR](docs/CONTRIBUIR.md) · Licencia MIT

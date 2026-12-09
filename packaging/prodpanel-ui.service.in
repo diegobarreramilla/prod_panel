@@ -1,0 +1,13 @@
+[Unit]
+Description=ProdPanel: panel de escritorio
+PartOf=graphical-session.target
+After=graphical-session.target prodpanel.service
+Wants=prodpanel.service
+
+[Service]
+ExecStart=@BINDIR@/prodpanel-ui
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

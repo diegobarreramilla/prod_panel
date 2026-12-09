@@ -1,0 +1,30 @@
+# Paquete de desarrollo. Desde packaging/: makepkg -si
+pkgname=prodpanel-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Panel de productividad para desarrolladores sobre el fondo de pantalla"
+arch=('x86_64' 'aarch64')
+url="https://github.com/diegobarreramilla/prod_panel"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'layer-shell-qt' 'kwindowsystem')
+makedepends=('git' 'go' 'cmake')
+optdepends=('kwallet: guardar el token'
+            'gnome-keyring: guardar el token'
+            'github-cli: reutilizar su sesión')
+provides=('prodpanel')
+conflicts=('prodpanel')
+source=("$pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$pkgname"
+  printf '0.1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() { make -C "$pkgname" build; }
+check() { make -C "$pkgname" test; }
+
+package() {
+  make -C "$pkgname" DESTDIR="$pkgdir" PREFIX=/usr UNITDIR=/usr/lib/systemd/user install
+  install -Dm644 "$pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

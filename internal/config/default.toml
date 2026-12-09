@@ -1,0 +1,66 @@
+# ProdPanel. Changes apply as soon as this file is saved, and the settings
+# window (prodpanel-ui --settings) edits it in place, keeping your comments.
+
+[general]
+# auto, or a file name from ui/locales: en, es, pt, zh, hi, fr, de, ru, ja, ko
+language = "auto"
+
+[github]
+# Seconds between GitHub queries (minimum 30).
+poll_seconds = 120
+
+[tracking]
+# Folders searched for git repositories. Empty = detect the usual ones.
+roots = []
+# A longer pause than this does not count as work.
+idle_minutes = 10
+daily_goal_hours = 4.0
+# Also count activity in VS Code and its forks.
+editors = true
+
+[panel]
+# horizontal or vertical
+layout = "horizontal"
+# Width in pixels. 0 = the natural width of the layout.
+width = 0
+# top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right
+position = "top-right"
+margin = 32
+# Monitor name, e.g. "DP-1". Empty = the primary one.
+screen = ""
+scale = 1.0
+# compact, normal, roomy
+density = "normal"
+
+# auto, light, dark, nord, catppuccin, tokyo-night, gruvbox, dracula,
+# rose-pine, everforest, solarized
+theme = "auto"
+# Colors such as "#ff9f0a" that replace the theme's. Empty = keep the theme's.
+accent = ""
+background = ""
+text = ""
+# Background opacity, 0 to 1.
+opacity = 0.78
+blur = true
+# Corner radius in pixels. 0 = square.
+radius = 6
+border = true
+separators = true
+# The first installed font is used.
+font = "Inter, Adwaita Sans, Noto Sans"
+
+# The bar with the date and the settings button. Right-clicking the panel also
+# opens the settings.
+header = true
+# Sections and their order: focus, activity, repos, stats
+widgets = ["focus", "activity", "repos", "stats"]
+# Figures: commits_today, commits_30d, merged, open, review, streak, year_total
+stats = ["commits_today", "commits_30d", "merged", "open", "review", "streak"]
+# Daily goal ring and seven-day chart.
+ring = true
+chart = true
+# Weeks in the contribution calendar, 8 to 52.
+weeks = 16
+repos_count = 6
+# Hide project names, e.g. while sharing the screen.
+private = false

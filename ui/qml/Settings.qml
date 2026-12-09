@@ -1,0 +1,124 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import ProdPanel
+
+ApplicationWindow {
+    id: win
+    property int page: 0
+    readonly property var config: backend.snapshot.config ?? ({})
+
+    // What the pages need, under the name "ui".
+    readonly property Theme theme: Theme { panel: Object.assign({}, win.config.panel, { background: "", text: "" }) }
+    readonly property I18n tr: I18n { setting: win.config.general?.language ?? "auto" }
+    readonly property Registry registry: Registry {}
+    function get(key) { const k = key.split("."); return config[k[0]]?.[k[1]] }
+    function set(key, value) { backend.set(key, value) }
+
+    // To add a page: a file in settings/ and a line here.
+    readonly property var pages: [
+        { id: "appearance", file: "AppearancePage.qml", preview: true },
+        { id: "layout", file: "LayoutPage.qml", preview: true },
+        { id: "content", file: "ContentPage.qml", preview: true },
+        { id: "tracking", file: "TrackingPage.qml" },
+        { id: "language", file: "LanguagePage.qml" }
+    ]
+
+    visible: true
+    width: 940; height: 760
+    minimumWidth: 800; minimumHeight: 480
+    title: tr.t("settings.title")
+    color: theme.surface
+
+    Rectangle {
+        id: sidebar
+        width: 200; height: parent.height
+        color: win.theme.alpha(win.theme.ink, 0.05)
+        Column {
+            x: 12; y: 20
+            width: parent.width - 24
+            spacing: 4
+            Repeater {
+                model: win.pages
+                Button {
+                    id: tab
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: win.page === index
+                    width: parent.width; height: 36
+                    leftPadding: 12
+                    onClicked: win.page = index
+                    contentItem: PText {
+                        theme: win.theme
+                        text: win.tr.t("page." + tab.modelData.id)
+                        verticalAlignment: Text.AlignVCenter
+                        font.weight: tab.current ? Font.DemiBold : Font.Normal
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: tab.current ? win.theme.alpha(win.theme.accent, 0.25) : tab.hovered ? win.theme.track : "transparent"
+                        border { width: tab.visualFocus ? 2 : 0; color: win.theme.accent }
+                    }
+                }
+            }
+        }
+    }
+
+    Item {
+        anchors { left: sidebar.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+
+        Rectangle { // preview over a stand-in wallpaper
+            id: preview
+            visible: win.pages[win.page].preview === true
+            width: parent.width
+            height: visible ? 260 : 0
+            clip: true
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#5b7c99" }
+                GradientStop { position: 1; color: "#8a6f8f" }
+            }
+            PanelView {
+                anchors.centerIn: parent
+                snap: backend.snapshot
+                connected: backend.connected
+                scale: Math.min(1, (preview.width - 32) / width, (preview.height - 32) / height)
+            }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons } // look, don't touch
+        }
+
+        Flickable {
+            id: scroll
+            anchors { left: parent.left; right: parent.right; top: preview.bottom; bottom: parent.bottom }
+            contentHeight: body.height + 48
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {}
+            Column {
+                id: body
+                x: 32; y: 16
+                width: scroll.width - 64
+                spacing: 20
+                enabled: backend.connected
+                opacity: enabled ? 1 : 0.5
+                Loader {
+                    id: loader
+                    width: parent.width
+                    function open() { setSource(Qt.resolvedUrl("settings/" + win.pages[win.page].file), { ui: win }); scroll.contentY = 0 }
+                    Component.onCompleted: open()
+                    Connections { target: win; function onPageChanged() { loader.open() } }
+                }
+                SButton {
+                    ui: win
+                    visible: loader.item?.keys !== undefined
+                    text: win.tr.t("common.reset")
+                    onClicked: backend.reset(loader.item.keys)
+                }
+            }
+        }
+        PText {
+            theme: win.theme
+            visible: !backend.connected
+            anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 16 }
+            text: win.tr.t("problem.daemon", { cmd: "systemctl --user start prodpanel" })
+        }
+    }
+}
