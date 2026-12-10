@@ -15,6 +15,8 @@ Item {
         ctx: root.ctx
         anchors.verticalCenter: parent.verticalCenter
         text: root.ctx.theme.title(root.text); url: root.url
+        // A long name leaves room for the detail.
+        width: Math.min(implicitWidth, root.detail === "" ? root.width : root.width * 0.55)
         secondary: true
         font.pixelSize: 12; font.weight: Font.DemiBold
     }
