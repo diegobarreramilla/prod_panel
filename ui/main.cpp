@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
 
     QObject::connect(&backend, &Backend::snapshotChanged, &window, [&] {
         window.apply(backend.snapshot().value(u"config"_s).toMap().value(u"panel"_s).toMap());
-        window.show();
+        window.present();
     });
 
     if (args.isSet(u"screenshot"_s)) {
@@ -116,13 +116,13 @@ int main(int argc, char *argv[])
             app.exit(ok ? 0 : 1);
         });
     } else if (args.isSet(u"snapshot"_s)) {
-        window.show();
+        window.present();
     } else {
         app.setQuitOnLastWindowClosed(false);
         Standalone::start();
         backend.connectToDaemon(true);
         // Without a daemon, still appear and say so.
-        QTimer::singleShot(2500, &window, [&] { window.show(); });
+        QTimer::singleShot(2500, &window, [&] { window.present(); });
     }
     return app.exec();
 }
