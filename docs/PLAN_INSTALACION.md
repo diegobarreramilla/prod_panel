@@ -1,6 +1,6 @@
 # Plan: instalar ProdPanel en cualquier equipo
 
-**Estado: planificado, sin implementar.** Cubre cómo se instala, en qué escritorios
+**Estado: Windows en marcha (ver abajo); el resto, sin implementar.** Cubre cómo se instala, en qué escritorios
 funciona y cómo arranca solo. Firma, tamaños y costes: [distribución](DISTRIBUCION.md).
 
 ## Objetivo
@@ -117,8 +117,24 @@ Una ventana, tres pasos, todos con un valor ya elegido:
 | Instalador | Inno Setup, por usuario, sin administrador; desinstalador | 1–2 días |
 | Pruebas | Windows 10 y 11, pantallas al 125 % y 150 %, dos monitores | 3 días |
 
-Lo primero: **un prototipo de «Mostrar escritorio» (Win+D)**. Windows oculta las
-ventanas normales, y si el panel desaparece con ellas pierde su sentido.
+### Estado
+
+Hecho: todo lo anterior salvo el desenfoque, la firma y las pruebas en equipos
+reales. Cada mosaico es una pieza y Acrylic solo cubre ventanas enteras, así que en
+Windows el fondo es translúcido sin desenfocar.
+
+Comprobado con Wine: arranque, servicio, ajustes, cambios en vivo, quedar detrás
+de otras ventanas y cierre. **Wine no permite comprobar**, y hay que mirar en un
+Windows de verdad:
+
+- [ ] Win+D: el panel debe seguir a la vista
+- [ ] Transparencia y bordes
+- [ ] Escalas del 125 % y 150 %, y dos monitores
+- [ ] Vigilar los proyectos (lo prueba la CI)
+- [ ] Instalar, actualizar y desinstalar
+
+La CI (`.github/workflows/windows.yml`) deja el instalador en cada ejecución, en
+«Artifacts». Sin firma, Windows avisará al abrirlo.
 
 ## Orden de trabajo
 

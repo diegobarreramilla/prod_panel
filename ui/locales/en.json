@@ -104,5 +104,11 @@
   "short.review": "Reviews",
   "short.streak": "Streak",
   "short.year_total": "Year",
-  "set.columns": "Columns"
+  "set.columns": "Columns",
+  "page.system": "System",
+  "set.autostart": "Open when I sign in",
+  "set.connect": "Connect…",
+  "set.quit": "Quit",
+  "problem.connect": "Click here to connect GitHub",
+  "problem.starting": "Starting…"
 }

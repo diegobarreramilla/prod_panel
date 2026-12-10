@@ -101,5 +101,11 @@
   "short.review": "리뷰",
   "short.streak": "연속",
   "short.year_total": "연간",
-  "set.columns": "열"
+  "set.columns": "열",
+  "page.system": "시스템",
+  "set.autostart": "로그인할 때 열기",
+  "set.connect": "연결…",
+  "set.quit": "종료",
+  "problem.connect": "여기를 클릭하여 GitHub 연결",
+  "problem.starting": "시작하는 중…"
 }

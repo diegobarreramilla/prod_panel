@@ -7,6 +7,8 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -69,15 +71,18 @@ func Default() Config {
 	return c
 }
 
-// Dir is XDG_CONFIG_HOME/prodpanel.
+// Dir is XDG_CONFIG_HOME/prodpanel, or %AppData%\prodpanel on Windows.
 func Dir() (string, error) {
 	base, err := os.UserConfigDir()
 	return filepath.Join(base, "prodpanel"), err
 }
 
-// DataDir is XDG_DATA_HOME/prodpanel.
+// DataDir is XDG_DATA_HOME/prodpanel, or %LocalAppData%\prodpanel on Windows.
 func DataDir() string {
 	if d := os.Getenv("XDG_DATA_HOME"); d != "" {
+		return filepath.Join(d, "prodpanel")
+	}
+	if d := os.Getenv("LocalAppData"); d != "" && runtime.GOOS == "windows" {
 		return filepath.Join(d, "prodpanel")
 	}
 	home, _ := os.UserHomeDir()
@@ -133,18 +138,24 @@ func (t Tracking) ProjectRoots() []string {
 	if len(candidates) == 0 {
 		for _, d := range []string{"Projects", "projects", "Proyectos", "proyectos",
 			"Code", "code", "src", "dev", "git", "repos", "workspace",
-			"Documents/projects", "Documents/proyectos", "Downloads/proyectos"} {
+			"Documents/projects", "Documents/proyectos", "Downloads/proyectos",
+			"source/repos", "Documents/GitHub"} { // Visual Studio and GitHub Desktop
 			candidates = append(candidates, filepath.Join(home, d))
 		}
 	}
 	var out []string
+	var seen []os.FileInfo
 	for _, r := range candidates {
-		if r == "~" || strings.HasPrefix(r, "~/") {
+		if r == "~" || strings.HasPrefix(r, "~/") || strings.HasPrefix(r, `~\`) {
 			r = filepath.Join(home, r[1:])
 		}
-		if st, err := os.Stat(r); err == nil && st.IsDir() {
-			out = append(out, filepath.Clean(r))
+		st, err := os.Stat(r)
+		// "Code" and "code" are the same folder where case does not matter.
+		if err != nil || !st.IsDir() || slices.ContainsFunc(seen, func(o os.FileInfo) bool { return os.SameFile(o, st) }) {
+			continue
 		}
+		seen = append(seen, st)
+		out = append(out, filepath.Clean(r))
 	}
 	return out
 }

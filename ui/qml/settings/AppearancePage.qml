@@ -15,7 +15,7 @@ Column {
     SColor { ui: page.ui; label: page.tr.t("set.background"); key: "panel.background"; swatches: ["#000000", "#1c1c1e", "#1b2a3a", "#f6f6f8", "#ffffff"] }
     SColor { ui: page.ui; label: page.tr.t("set.text"); key: "panel.text"; swatches: ["#ffffff", "#1d1d1f"] }
     SSlider { ui: page.ui; label: page.tr.t("set.opacity"); key: "panel.opacity"; step: 0.01; format: v => `${Math.round(v * 100)} %` }
-    SSwitch { ui: page.ui; label: page.tr.t("set.blur"); key: "panel.blur" }
+    SSwitch { ui: page.ui; label: page.tr.t("set.blur"); key: "panel.blur"; visible: !backend.standalone }
     SSlider { ui: page.ui; label: page.tr.t("set.radius"); key: "panel.radius"; to: 48; format: v => `${v} px` }
     SSwitch { ui: page.ui; label: page.tr.t("set.border"); key: "panel.border" }
     SCombo {

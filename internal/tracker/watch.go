@@ -1,3 +1,5 @@
+//go:build !windows
+
 package tracker
 
 import (
@@ -6,7 +8,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/fsnotify/fsnotify"
@@ -16,11 +17,6 @@ import (
 
 // maxDirs bounds our share of the user's inotify watches.
 const maxDirs = 20000
-
-const rescanEvery = 10 * time.Minute
-
-// BeatFunc receives activity; git marks signals that may mean a new commit.
-type BeatFunc func(project string, t time.Time, git bool)
 
 type Watcher struct {
 	beat  BeatFunc
@@ -162,17 +158,4 @@ func (w *Watcher) handle(ev fsnotify.Event) {
 	if (ev.Has(fsnotify.Write) || ev.Has(fsnotify.Create)) && !noise(name) {
 		w.beat(project, time.Now(), false)
 	}
-}
-
-// noise reports files that programs write without anyone at the keyboard.
-func noise(name string) bool {
-	if strings.HasPrefix(name, ".") || strings.HasSuffix(name, "~") {
-		return true
-	}
-	switch strings.ToLower(filepath.Ext(name)) {
-	case ".log", ".tmp", ".swp", ".swx", ".pid", ".lock", ".db", ".db-wal", ".db-shm",
-		".db-journal", ".sqlite", ".sqlite3", ".sqlite-wal", ".sqlite-shm", ".o", ".pyc", ".class":
-		return true
-	}
-	return false
 }

@@ -1,0 +1,51 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.8.*
+          arch: win64_msvc2022_64
+          cache: true
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Test the service
+        run: go vet ./...; if ($?) { go test ./... }
+      - name: Build
+        env:
+          CGO_ENABLED: 0
+        run: |
+          $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
+          go build -trimpath -ldflags="-s -w" -o dist/prodpanel.exe ./cmd/prodpanel
+          cmake -S ui -B build/ui -G Ninja -DCMAKE_BUILD_TYPE=Release -DPRODPANEL_TESTS=ON
+          cmake --build build/ui
+          ctest --test-dir build/ui --output-on-failure
+          Copy-Item build/ui/prodpanel-ui.exe dist/
+          windeployqt --release --qmldir ui/qml --no-translations --no-system-d3d-compiler --no-opengl-sw dist/prodpanel-ui.exe
+      - name: Installer
+        run: |
+          $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSource=$pwd\dist" packaging\windows\prodpanel.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProdPanel-Setup
+          path: build/ProdPanel-Setup.exe
+          if-no-files-found: error

@@ -1,5 +1,6 @@
 #include "backend.h"
 #include "panelwindow.h"
+#include "standalone.h"
 #include <QCommandLineParser>
 #include <QDir>
 #include <QGuiApplication>
@@ -8,14 +9,13 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QTimer>
-#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
 static int runSettings(QGuiApplication &app, Backend &backend, const QCommandLineParser &args)
 {
     app.setDesktopFileName(u"prodpanel-settings"_s);
-    QLockFile lock(QDir::tempPath() + u"/prodpanel-settings-%1.lock"_s.arg(getuid()));
+    QLockFile lock(QDir::tempPath() + u"/prodpanel-settings-%1.lock"_s.arg(qEnvironmentVariable("USER", qEnvironmentVariable("USERNAME"))));
     if (!args.isSet(u"screenshot"_s) && !lock.tryLock())
         return 0; // already open
     if (!args.isSet(u"snapshot"_s))
@@ -52,10 +52,18 @@ int main(int argc, char *argv[])
     args.addOptions({
         {u"snapshot"_s, u"Muestra un JSON en lugar de conectarse al servicio"_s, u"archivo"_s},
         {u"settings"_s, u"Abre los ajustes"_s},
+        {u"quit"_s, u"Cierra el panel (Windows)"_s},
         {u"page"_s, u"Página inicial de los ajustes"_s, u"n"_s},
         {u"screenshot"_s, u"Guarda una captura y termina"_s, u"png"_s},
     });
     args.process(app);
+
+    if (args.isSet(u"quit"_s))
+        return Standalone::quit() ? 0 : 1;
+    const bool live = !args.isSet(u"snapshot"_s) && !args.isSet(u"settings"_s);
+    // Opening it again, from the Start menu, is how one gets to the settings.
+    if (live && Standalone::tell("settings"))
+        return 0;
 
     Backend backend;
     if (args.isSet(u"snapshot"_s) && !backend.loadFile(args.value(u"snapshot"_s))) {
@@ -87,6 +95,9 @@ int main(int argc, char *argv[])
     } else if (args.isSet(u"snapshot"_s)) {
         window.show();
     } else {
+        app.setQuitOnLastWindowClosed(false);
+        Standalone::listen();
+        Standalone::runDaemon();
         backend.connectToDaemon();
         // Without a daemon, still appear and say so.
         QTimer::singleShot(2500, &window, [&] { window.show(); });

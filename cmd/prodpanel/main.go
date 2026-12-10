@@ -7,10 +7,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -45,9 +47,24 @@ func main() {
 	case "daemon":
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
+		if len(os.Args) > 2 && os.Args[2] == "--with-parent" {
+			// The panel started us and holds our input open: end when it does.
+			go func() {
+				io.Copy(io.Discard, os.Stdin)
+				stop()
+			}()
+		}
 		err = app.Run(ctx)
 	case "login":
 		err = login()
+		if len(os.Args) > 2 && os.Args[2] == "--pause" {
+			// In a window of its own, which closes when we end.
+			if err != nil {
+				fmt.Printf("prodpanel: %v\n", err)
+			}
+			fmt.Print("Pulsa Intro para cerrar.")
+			bufio.NewReader(os.Stdin).ReadString('\n')
+		}
 	case "logout":
 		if err = github.DeleteToken(); err == nil {
 			ipc.Send(ipc.SocketPath(), "reload-token")
@@ -78,7 +95,12 @@ func main() {
 	}
 }
 
-var errNotRunning = errors.New("el servicio no está en marcha (systemctl --user start prodpanel)")
+var errNotRunning = func() error {
+	if runtime.GOOS == "windows" {
+		return errors.New("el servicio no está en marcha: abre ProdPanel desde el menú Inicio")
+	}
+	return errors.New("el servicio no está en marcha (systemctl --user start prodpanel)")
+}()
 
 func login() error {
 	var tok string

@@ -101,5 +101,11 @@
   "short.review": "审查",
   "short.streak": "连续",
   "short.year_total": "全年",
-  "set.columns": "列数"
+  "set.columns": "列数",
+  "page.system": "系统",
+  "set.autostart": "登录时打开",
+  "set.connect": "连接…",
+  "set.quit": "退出",
+  "problem.connect": "点击此处连接 GitHub",
+  "problem.starting": "正在启动…"
 }

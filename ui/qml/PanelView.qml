@@ -28,9 +28,14 @@ Item {
         return Math.max(2, Math.min(wanted, Math.floor((maxWidth + gap) / (side + gap))))
     }
 
+    // Where there is no terminal at hand, the notice itself is the button.
+    readonly property bool canConnect: backend.standalone === true && connected && !snap.config_error
+        && (gh.status === "disconnected" || gh.error_code === "unauthorized")
     readonly property string problem: {
+        if (!connected && backend.standalone) return tr.t("problem.starting")
         if (!connected) return tr.t("problem.daemon", { cmd: "systemctl --user start prodpanel" })
         if (snap.config_error) return tr.t("problem.config", { detail: snap.config_error })
+        if (canConnect) return tr.t("problem.connect")
         if (gh.status === "disconnected") return tr.t("problem.login", { cmd: "prodpanel login" })
         if (gh.status === "error") return gh.error_code ? tr.t("error." + gh.error_code, { detail: gh.error, cmd: "prodpanel login" }) : gh.error
         return ""
@@ -92,6 +97,8 @@ Item {
         visible: view.problem !== ""
         y: view.gridHeight > 0 ? view.gridHeight + view.gap : 0
         width: view.width; height: text.height + 28
+        HoverHandler { enabled: view.canConnect; cursorShape: Qt.PointingHandCursor }
+        TapHandler { enabled: view.canConnect; onTapped: backend.connectGitHub() }
         PText {
             id: text
             theme: view.theme; secondary: true; font.pixelSize: 12

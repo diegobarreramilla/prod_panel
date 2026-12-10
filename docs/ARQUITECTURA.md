@@ -60,3 +60,14 @@ se desincroniza. El cliente puede enviar:
 - Los commits hechos en *worktrees* enlazados no se cuentan.
 - El calendario de GitHub usa sus propias reglas (p. ej. solo la rama principal),
   por eso «Commits hoy» se calcula en local.
+
+## Windows
+
+Mismo código, con cuatro piezas propias:
+
+- `internal/ipc/ipc_windows.go`: tubería con nombre, solo para tu usuario.
+- `internal/tracker/watch_windows.go`: una vigilancia recursiva por carpeta raíz.
+  Una por carpeta impediría renombrarlas.
+- `ui/panelwindow_windows.cpp`: ventana siempre al fondo; sube con Win+D.
+- `ui/standalone_windows.cpp`: lo que en Linux hace systemd. El panel lanza el
+  servicio, que termina con él, y abrirlo otra vez muestra los ajustes.

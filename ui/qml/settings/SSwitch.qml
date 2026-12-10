@@ -5,12 +5,15 @@ import ProdPanel
 SRow {
     id: row
     required property string key
+    property bool current: ui.get(key) === true
+    signal picked(bool on)
+    onPicked: on => { if (key !== "") ui.set(key, on) }
     Switch {
         id: sw
         Accessible.name: row.label
-        checked: row.ui.get(row.key) === true
+        checked: row.current
         // Keep following the configuration instead of the click.
-        onToggled: { row.ui.set(row.key, checked); checked = Qt.binding(() => row.ui.get(row.key) === true) }
+        onToggled: { row.picked(checked); checked = Qt.binding(() => row.current) }
         implicitWidth: 40; implicitHeight: 24
         padding: 0
         contentItem: Item {}

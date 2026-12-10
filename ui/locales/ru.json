@@ -107,5 +107,11 @@
   "short.review": "Ревью",
   "short.streak": "Серия",
   "short.year_total": "За год",
-  "set.columns": "Столбцы"
+  "set.columns": "Столбцы",
+  "page.system": "Система",
+  "set.autostart": "Открывать при входе в систему",
+  "set.connect": "Подключить…",
+  "set.quit": "Выйти",
+  "problem.connect": "Нажмите здесь, чтобы подключить GitHub",
+  "problem.starting": "Запуск…"
 }

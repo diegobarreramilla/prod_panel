@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"time"
 
 	"github.com/diegobarreramilla/prod_panel/internal/gitlocal"
@@ -74,5 +76,21 @@ func workspaceFolder(dir string) string {
 	if err != nil || u.Scheme != "file" {
 		return ""
 	}
-	return filepath.Clean(u.Path)
+	return localPath(u.Host, u.Path, runtime.GOOS == "windows")
+}
+
+// localPath turns the parts of a file: URL into a path. On Windows they look
+// like "/c:/Users/me", or "server" and "/share".
+func localPath(host, path string, windows bool) string {
+	if !windows {
+		return filepath.Clean(path)
+	}
+	if host != "" {
+		return filepath.Clean(`\\` + host + filepath.FromSlash(path))
+	}
+	path = strings.TrimPrefix(path, "/")
+	if len(path) > 1 && path[1] == ':' {
+		path = strings.ToUpper(path[:1]) + path[1:] // as the rest of the system writes it
+	}
+	return filepath.Clean(filepath.FromSlash(path))
 }

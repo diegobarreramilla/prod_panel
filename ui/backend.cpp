@@ -1,4 +1,5 @@
 #include "backend.h"
+#include "standalone.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -8,23 +9,29 @@
 #include <QJsonObject>
 #include <QLocale>
 #include <QProcess>
+#ifdef Q_OS_UNIX
 #include <unistd.h>
+#endif
 
 using namespace Qt::StringLiterals;
 
 // Must match ipc.SocketPath() in the daemon.
 static QString socketPath()
 {
+#ifdef Q_OS_WIN
+    return u"prodpanel-"_s + qEnvironmentVariable("USERNAME"); // a named pipe
+#else
     const QString dir = qEnvironmentVariable("XDG_RUNTIME_DIR");
     if (!dir.isEmpty())
         return dir + u"/prodpanel.sock"_s;
     return QDir::tempPath() + u"/prodpanel-%1.sock"_s.arg(getuid());
+#endif
 }
 
 Backend::Backend(QObject *parent)
     : QObject(parent)
 {
-    m_retry.setInterval(3000);
+    m_retry.setInterval(Standalone::enabled ? 500 : 3000); // just started it ourselves
     m_retry.setSingleShot(true);
     connect(&m_retry, &QTimer::timeout, this, &Backend::connectToDaemon);
     connect(&m_socket, &QLocalSocket::readyRead, this, &Backend::readLines);
@@ -36,6 +43,12 @@ Backend::Backend(QObject *parent)
         }
     });
     connect(&m_socket, &QLocalSocket::errorOccurred, this, [this] { m_retry.start(); });
+}
+
+Backend::~Backend()
+{
+    // Closing the socket would call back into members already destroyed.
+    m_socket.disconnect(this);
 }
 
 void Backend::connectToDaemon()
@@ -72,6 +85,20 @@ void Backend::openSettings()
     // A separate process, so its memory is freed when the window closes.
     QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--settings"_s});
 }
+
+bool Backend::standalone() const { return Standalone::enabled; }
+
+bool Backend::startsAtLogin() const { return Standalone::startsAtLogin(); }
+
+void Backend::setStartsAtLogin(bool on)
+{
+    Standalone::setStartsAtLogin(on);
+    Q_EMIT startsAtLoginChanged();
+}
+
+void Backend::quitPanel() { Standalone::tell("quit"); }
+
+void Backend::connectGitHub() { Standalone::connectGitHub(); }
 
 void Backend::send(const QByteArray &command)
 {
