@@ -31,18 +31,47 @@ func TestApplyKeepsCacheOnErrorAndBacksOff(t *testing.T) {
 	}
 	defer st.Close()
 	d := &daemon{st: st, cfg: config.Default()}
-	d.apply(fetchResult{data: &github.Data{Login: "ana"}})
+	d.apply(fetchResult{data: &github.Data{Login: "ana"}}, time.Now())
 	if d.gh.Status != statusOK || st.Get(cacheKey) == nil || d.nextPoll() != 2*time.Minute {
 		t.Fatalf("%+v", d.gh)
 	}
 	for range 20 {
-		d.apply(fetchResult{err: errors.New("offline")})
+		d.apply(fetchResult{err: errors.New("offline")}, time.Now())
 	}
 	if d.gh.Status != statusError || d.gh.Data == nil || d.nextPoll() != maxBackoff {
 		t.Fatalf("%+v %v", d.gh, d.nextPoll())
 	}
-	d.apply(fetchResult{disconnected: true})
+	d.apply(fetchResult{disconnected: true}, time.Now())
 	if d.gh.Data != nil || st.Get(cacheKey) != nil {
 		t.Fatal("logging out must drop cached data")
+	}
+}
+
+func TestApplyWaitsForNetworkAtBoot(t *testing.T) {
+	st, err := store.Open(filepath.Join(t.TempDir(), "x.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	d := &daemon{st: st, cfg: config.Default(), gh: GitHub{Status: statusLoading}}
+	boot := time.Now()
+	off := fetchResult{err: &github.Error{Code: "offline", Detail: "tls"}}
+	d.apply(off, boot)
+	if d.gh.Status != statusLoading || d.nextPoll() != offlineRetry {
+		t.Fatalf("first offline error must not be shown: %+v %v", d.gh, d.nextPoll())
+	}
+	d.apply(off, boot.Add(10*time.Second))
+	if d.gh.Status != statusLoading || d.nextPoll() != 2*offlineRetry {
+		t.Fatalf("%+v %v", d.gh, d.nextPoll())
+	}
+	for range 10 {
+		d.apply(off, boot.Add(offlineGrace))
+	}
+	if d.gh.Status != statusError || d.gh.ErrorCode != "offline" || d.nextPoll() != 2*time.Minute {
+		t.Fatalf("a lasting outage is shown, retried at the normal interval: %+v %v", d.gh, d.nextPoll())
+	}
+	d.apply(fetchResult{data: &github.Data{Login: "ana"}}, boot.Add(3*time.Minute))
+	if d.gh.Status != statusOK || !d.offlineSince.IsZero() || d.nextPoll() != 2*time.Minute {
+		t.Fatalf("%+v", d.gh)
 	}
 }
