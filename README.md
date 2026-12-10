@@ -1,5 +1,7 @@
 # ProdPanel
 
+**Español** · [English](docs/readme/README.en.md) · [Português](docs/readme/README.pt.md) · [中文](docs/readme/README.zh.md) · [हिन्दी](docs/readme/README.hi.md) · [Français](docs/readme/README.fr.md) · [Deutsch](docs/readme/README.de.md) · [Русский](docs/readme/README.ru.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md)
+
 Tu actividad como desarrollador, en el fondo de pantalla. Un panel discreto para
 Linux y Windows con tus horas de trabajo, commits, pull requests y repositorios recientes.
 

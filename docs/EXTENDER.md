@@ -9,6 +9,8 @@
    - `locale`: región para fechas y números (`it_IT`).
    - `plural`: regla de plurales.
 4. Ejecuta `make test`: avisa si falta o sobra algo. Al compilar, aparece en los ajustes.
+5. Opcional: traduce `README.md` como `docs/readme/README.<código>.md` y añade el
+   idioma a la barra de idiomas de todos los README.
 
 | `plural` | Formas | Idiomas |
 |---|---|---|
