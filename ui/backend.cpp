@@ -115,6 +115,19 @@ QVariantMap Backend::locale(const QString &code) const
     return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object().toVariantMap() : QVariantMap();
 }
 
+QString Backend::folderPath(const QUrl &url) const
+{
+    const QString path = QDir::cleanPath(url.toLocalFile());
+    const QString home = QDir::homePath();
+    if (path.isEmpty())
+        return {};
+    if (path == home)
+        return QStringLiteral("~");
+    if (path.startsWith(home + '/'))
+        return QDir::toNativeSeparators("~" + path.sliced(home.size()));
+    return QDir::toNativeSeparators(path);
+}
+
 QVariantList Backend::locales() const
 {
     QVariantList out;

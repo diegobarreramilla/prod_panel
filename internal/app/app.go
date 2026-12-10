@@ -47,10 +47,10 @@ type daemon struct {
 	failures int
 	// offlineSince is when the current run of offline errors began.
 	offlineSince time.Time
-	repos    []string
-	reposAt  time.Time
-	commits  int
-	unpushed unpushedTracker
+	repos        []string
+	reposAt      time.Time
+	commits      int
+	unpushed     unpushedTracker
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -325,6 +325,14 @@ func (d *daemon) countCommits() {
 	}
 }
 
+func usualRoots() []string {
+	out := []string{} // [] rather than null for the UI
+	for _, r := range config.UsualRoots() {
+		out = append(out, config.ShortPath(r))
+	}
+	return out
+}
+
 func (d *daemon) publish() {
 	now := time.Now()
 	sessions, err := d.st.Since(startOfDay(now).AddDate(0, 0, -6))
@@ -332,7 +340,7 @@ func (d *daemon) publish() {
 		log.Printf("store: %v", err)
 	}
 	b, err := json.Marshal(Snapshot{
-		Config: d.cfg, ConfigError: d.cfgErr, CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh,
+		Config: d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh,
 		Focus: buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now)),
 	})
 	if err != nil {

@@ -2,6 +2,7 @@
 #include <QLocalSocket>
 #include <QObject>
 #include <QTimer>
+#include <QUrl>
 #include <QVariantMap>
 
 // Receives snapshots from the daemon's socket and exposes them to QML.
@@ -27,6 +28,8 @@ public:
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
     Q_INVOKABLE void reset(const QStringList &keys);
     Q_INVOKABLE void openSettings();
+    // A folder chosen in a dialog, as the config stores it ("~/..." under home).
+    Q_INVOKABLE QString folderPath(const QUrl &url) const;
 
     bool standalone() const;
     bool startsAtLogin() const;
