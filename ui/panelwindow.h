@@ -21,6 +21,9 @@ protected:
 #endif
 
 private:
+#ifdef HAVE_X11
+    void pinOnX11();
+#endif
 #ifdef Q_OS_WIN
     void pinToDesktop();
     bool m_raised = false;

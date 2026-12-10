@@ -5,6 +5,8 @@ Description=ProdPanel: registro de actividad
 ExecStart=@BINDIR@/prodpanel daemon
 Restart=on-failure
 RestartSec=5
+# 3: another daemon is already running
+RestartPreventExitStatus=3
 Nice=10
 
 [Install]

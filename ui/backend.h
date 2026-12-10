@@ -17,7 +17,8 @@ public:
     explicit Backend(QObject *parent = nullptr);
     ~Backend() override;
 
-    void connectToDaemon();
+    // manage: start the daemon again if it goes away (see standalone.h).
+    void connectToDaemon(bool manage = false);
     bool loadFile(const QString &path);
 
     QVariantMap snapshot() const { return m_snapshot; }
@@ -53,4 +54,5 @@ private:
     QTimer m_retry;
     QVariantMap m_snapshot;
     bool m_connected = false;
+    bool m_manage = false;
 };

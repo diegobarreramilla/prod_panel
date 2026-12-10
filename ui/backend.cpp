@@ -31,15 +31,17 @@ static QString socketPath()
 Backend::Backend(QObject *parent)
     : QObject(parent)
 {
-    m_retry.setInterval(Standalone::enabled ? 500 : 3000); // just started it ourselves
+    m_retry.setInterval(1000);
     m_retry.setSingleShot(true);
-    connect(&m_retry, &QTimer::timeout, this, &Backend::connectToDaemon);
+    connect(&m_retry, &QTimer::timeout, this, [this] { connectToDaemon(); });
     connect(&m_socket, &QLocalSocket::readyRead, this, &Backend::readLines);
     connect(&m_socket, &QLocalSocket::connected, this, [this] { setConnected(true); });
     connect(&m_socket, &QLocalSocket::stateChanged, this, [this](QLocalSocket::LocalSocketState s) {
         if (s == QLocalSocket::UnconnectedState) {
             setConnected(false);
             m_retry.start();
+            if (m_manage)
+                Standalone::ensureDaemon(); // it may have crashed
         }
     });
     connect(&m_socket, &QLocalSocket::errorOccurred, this, [this] { m_retry.start(); });
@@ -51,8 +53,9 @@ Backend::~Backend()
     m_socket.disconnect(this);
 }
 
-void Backend::connectToDaemon()
+void Backend::connectToDaemon(bool manage)
 {
+    m_manage = m_manage || manage;
     if (m_socket.state() == QLocalSocket::UnconnectedState)
         m_socket.connectToServer(socketPath());
 }
@@ -86,7 +89,7 @@ void Backend::openSettings()
     QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--settings"_s});
 }
 
-bool Backend::standalone() const { return Standalone::enabled; }
+bool Backend::standalone() const { return Standalone::enabled(); }
 
 bool Backend::startsAtLogin() const { return Standalone::startsAtLogin(); }
 

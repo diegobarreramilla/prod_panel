@@ -3,3 +3,4 @@
 *.pkg.tar.zst
 /packaging/pkg/
 /packaging/src/
+/vendor/

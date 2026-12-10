@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ProdPanel
+GenericName=Productivity panel
+GenericName[es]=Panel de productividad
+Comment=Your coding time and GitHub activity on the desktop
+Comment[es]=Tu tiempo de programación y tu actividad en GitHub, en el escritorio
+Exec=prodpanel-ui
+Icon=prodpanel
+Categories=Utility;Development;
+Keywords=productivity;github;panel;widget;
+StartupNotify=false

@@ -1,6 +1,6 @@
 # Plan: instalar ProdPanel en cualquier equipo
 
-**Estado: Windows en marcha (ver abajo); el resto, sin implementar.** Cubre cómo se instala, en qué escritorios
+**Estado:** paquetes de Linux y Windows hechos (ver cada sección); GNOME, la bienvenida y la publicación, pendientes. Cubre cómo se instala, en qué escritorios
 funciona y cómo arranca solo. Firma, tamaños y costes: [distribución](DISTRIBUCION.md).
 
 ## Objetivo
@@ -55,6 +55,31 @@ Wayland no deja que una ventana elija quedar debajo de las demás, y GNOME
    en GNOME 46–50, con una técnica no documentada. Dibujaría el panel en JavaScript
    con los datos del daemon, que no cambia. Coste real: revisarla con cada versión
    de GNOME, dos al año.
+
+### Estado de Linux
+
+| Paquete | Para | Probado en un sistema limpio |
+|---|---|---|
+| `.deb` | Debian 13, Ubuntu 26.04 y derivadas | Sí, ambos |
+| `.rpm` | Fedora 43 (y COPR) | Sí |
+| AppImage | El resto, con Qt antiguo incluido: Ubuntu 24.04, Mint 22... | Ubuntu 24.04, Debian 13 y Fedora 43 |
+| Arch | `packaging/PKGBUILD` | Ya existía |
+
+Cada uno se genera en un contenedor de su distribución: `make deb`, `make rpm`,
+`make appimage`. GitHub los genera en cada cambio (`.github/workflows/linux.yml`).
+
+- **Arranque:** los paquetes instalan `/etc/xdg/autostart/prodpanel.desktop`, que
+  respetan casi todos los escritorios. El panel lanza su servicio, salvo que ya lo
+  haga systemd (`make install`). En el AppImage se activa en Ajustes → Sistema.
+- **X11** (XFCE, Cinnamon, MATE, i3...): debajo de las ventanas, en todos los
+  escritorios virtuales y fuera de la barra. Comprobado con Openbox.
+- **GNOME:** usa XWayland para aplicar lo mismo. **Sin probar**: Mutter puede no
+  respetarlo.
+- **AppImage:** sin desenfoque, y necesita `libOpenGL` y `libgpg-error`, presentes
+  en cualquier escritorio aunque no en imágenes mínimas.
+
+Falta: probar en escritorios reales (sobre todo GNOME, XFCE y Cinnamon), Wayland
+fuera de KDE con el AppImage, y publicar (COPR, PPA o repositorio propio).
 
 ## Arranque automático
 

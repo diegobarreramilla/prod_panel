@@ -9,6 +9,11 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QTimer>
+#ifdef Q_OS_LINUX
+#include <QFileInfo>
+#include <cstdio>
+#include <unistd.h>
+#endif
 
 using namespace Qt::StringLiterals;
 
@@ -38,11 +43,28 @@ static int runSettings(QGuiApplication &app, Backend &backend, const QCommandLin
 
 int main(int argc, char *argv[])
 {
+#ifdef Q_OS_LINUX
+    // "prodpanel-ui login" and the like go to the command line tool, so that the
+    // AppImage, a single file, offers both.
+    if (argc > 1 && argv[1][0] != '-') {
+        const QByteArray self = QFileInfo(u"/proc/self/exe"_s).canonicalPath().toUtf8() + "/prodpanel";
+        argv[0] = const_cast<char *>(self.constData());
+        execv(self.constData(), argv);
+        perror(self.constData());
+        return 127;
+    }
+#endif
     // A mostly static panel gains nothing from the GPU, and skipping the GL
     // driver saves a lot of memory.
     if (!qEnvironmentVariableIsSet("QT_QUICK_BACKEND"))
         qputenv("QT_QUICK_BACKEND", "software");
 
+#ifdef Q_OS_LINUX
+    // GNOME on Wayland has no layer-shell; under XWayland the X11 hints apply.
+    if (qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("GNOME"_L1) && qEnvironmentVariableIsSet("DISPLAY")
+        && !qEnvironmentVariableIsSet("QT_QPA_PLATFORM"))
+        qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
     QGuiApplication app(argc, argv);
     app.setApplicationName(u"prodpanel"_s);
     app.setDesktopFileName(u"prodpanel"_s);
@@ -52,7 +74,8 @@ int main(int argc, char *argv[])
     args.addOptions({
         {u"snapshot"_s, u"Muestra un JSON en lugar de conectarse al servicio"_s, u"archivo"_s},
         {u"settings"_s, u"Abre los ajustes"_s},
-        {u"quit"_s, u"Cierra el panel (Windows)"_s},
+        {u"quit"_s, u"Cierra el panel"_s},
+        {u"autostart"_s, u"Al iniciar sesión: no hace nada si ya está abierto"_s},
         {u"page"_s, u"Página inicial de los ajustes"_s, u"n"_s},
         {u"screenshot"_s, u"Guarda una captura y termina"_s, u"png"_s},
     });
@@ -62,7 +85,7 @@ int main(int argc, char *argv[])
         return Standalone::quit() ? 0 : 1;
     const bool live = !args.isSet(u"snapshot"_s) && !args.isSet(u"settings"_s);
     // Opening it again, from the Start menu, is how one gets to the settings.
-    if (live && Standalone::tell("settings"))
+    if (live && Standalone::tell(args.isSet(u"autostart"_s) ? "" : "settings"))
         return 0;
 
     Backend backend;
@@ -96,9 +119,8 @@ int main(int argc, char *argv[])
         window.show();
     } else {
         app.setQuitOnLastWindowClosed(false);
-        Standalone::listen();
-        Standalone::runDaemon();
-        backend.connectToDaemon();
+        Standalone::start();
+        backend.connectToDaemon(true);
         // Without a daemon, still appear and say so.
         QTimer::singleShot(2500, &window, [&] { window.show(); });
     }

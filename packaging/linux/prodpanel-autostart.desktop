@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ProdPanel
+Exec=prodpanel-ui --autostart
+Icon=prodpanel
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-phase=2

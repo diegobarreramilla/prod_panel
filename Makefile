@@ -4,13 +4,15 @@ DESTDIR ?=
 BINDIR   = $(PREFIX)/bin
 APPDIR   = $(PREFIX)/share/applications
 
-.PHONY: all build test demo install uninstall clean
+VERSION ?= 0.1.0
+
+.PHONY: all build test demo install uninstall clean dist deb rpm appimage
 
 all: build
 
 build:
-	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/prodpanel ./cmd/prodpanel
-	cmake -S ui -B build/ui -DCMAKE_BUILD_TYPE=Release
+	CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o bin/prodpanel ./cmd/prodpanel
+	cmake -S ui -B build/ui -DCMAKE_BUILD_TYPE=Release $(CMAKE_FLAGS)
 	cmake --build build/ui --parallel
 
 test:
@@ -38,6 +40,21 @@ install: build
 uninstall:
 	-systemctl --user disable --now prodpanel-ui prodpanel
 	rm -f $(BINDIR)/prodpanel $(BINDIR)/prodpanel-ui $(UNITDIR)/prodpanel.service $(UNITDIR)/prodpanel-ui.service $(APPDIR)/prodpanel-settings.desktop
+
+# Source tarball with the Go modules, for builds without network (rpm, COPR).
+dist:
+	go mod vendor
+	mkdir -p build
+	{ git ls-files --cached --others --exclude-standard; find vendor -type f; } | tar --transform 's|^|prodpanel-$(VERSION)/|' -czf build/prodpanel-$(VERSION).tar.gz -T -
+	rm -rf ./vendor
+
+# Packages, each built in a container of its distribution.
+deb:
+	for d in debian:13 ubuntu:26.04; do docker run --rm -v $(CURDIR):/src -w /src -e VERSION=$(VERSION) $$d packaging/linux/deb.sh; done
+rpm:
+	docker run --rm -v $(CURDIR):/src -w /src fedora:43 packaging/linux/rpm.sh
+appimage:
+	docker run --rm -v $(CURDIR):/src -w /src ubuntu:24.04 packaging/linux/appimage.sh
 
 clean:
 	rm -rf bin build
