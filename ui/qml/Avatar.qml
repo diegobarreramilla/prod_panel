@@ -11,7 +11,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: image.status !== Image.Ready
-        radius: avatar.size / 2
+        radius: avatar.ctx.theme.corner(avatar.size / 2)
         antialiasing: true
         color: avatar.ctx.theme.alpha(avatar.ctx.theme.accent, 0.3)
         PText { theme: avatar.ctx.theme; anchors.centerIn: parent; text: avatar.login.charAt(0).toUpperCase(); font.pixelSize: avatar.size * 0.55; font.weight: Font.DemiBold }

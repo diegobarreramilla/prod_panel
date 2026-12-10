@@ -22,7 +22,7 @@ Item {
 
     readonly property int side: 168
     readonly property int gap: ({ compact: 8, roomy: 20 })[panel.density] ?? 12
-    readonly property real radius: panel.radius ?? 12
+    readonly property real radius: theme.radius
     readonly property int columns: {
         const wanted = panel.columns > 0 ? panel.columns : panel.layout === "vertical" ? 2 : 4
         return Math.max(2, Math.min(wanted, Math.floor((maxWidth + gap) / (side + gap))))

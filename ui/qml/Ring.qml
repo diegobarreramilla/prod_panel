@@ -7,6 +7,7 @@ Item {
     property color color
     property color track
     property real thickness: 7
+    property bool square: false
     readonly property real r: (Math.min(width, height) - thickness) / 2
 
     Shape {
@@ -20,7 +21,7 @@ Item {
         }
         ShapePath {
             strokeColor: ring.value > 0 ? ring.color : "transparent"
-            strokeWidth: ring.thickness; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+            strokeWidth: ring.thickness; fillColor: "transparent"; capStyle: ring.square ? ShapePath.FlatCap : ShapePath.RoundCap
             PathAngleArc {
                 centerX: ring.width / 2; centerY: ring.height / 2
                 radiusX: ring.r; radiusY: ring.r

@@ -20,7 +20,7 @@ Item {
     PText {
         theme: root.ctx.theme; secondary: true; font.pixelSize: 11
         y: 23; width: parent.width
-        text: root.hovered ? root.ctx.tr.locale.toString(root.ctx.tr.localDate(root.hovered.date), root.ctx.tr.t("date.weekday")) : root.ctx.tr.t("widget.week")
+        text: root.hovered ? root.ctx.tr.locale.toString(root.ctx.tr.localDate(root.hovered.date), root.ctx.tr.t("date.weekday")) : root.ctx.theme.title(root.ctx.tr.t("widget.week"))
     }
     Row {
         anchors.bottom: parent.bottom
@@ -34,7 +34,7 @@ Item {
                 width: parent.width / 7; height: parent.height
                 Rectangle {
                     anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
-                    width: 10; radius: 5
+                    width: 10; radius: root.ctx.theme.corner(5)
                     antialiasing: true
                     height: Math.max(10, parent.height * day.modelData.seconds / root.peak)
                     color: day.modelData.seconds === 0 ? root.ctx.theme.track
