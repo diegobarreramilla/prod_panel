@@ -14,12 +14,14 @@ import (
 
 // Snapshot is everything the UI needs; see docs/ARQUITECTURA.md.
 type Snapshot struct {
-	Config       config.Config `json:"config"`
-	ConfigError  string        `json:"config_error"`
-	Focus        Focus         `json:"focus"`
-	CommitsToday int           `json:"commits_today"`
-	Unpushed     []Unpushed    `json:"unpushed"`
-	GitHub       GitHub        `json:"github"`
+	Config      config.Config `json:"config"`
+	ConfigError string        `json:"config_error"`
+	// UsualRoots are the project folders found without configuring, as "~/...".
+	UsualRoots   []string   `json:"usual_roots"`
+	Focus        Focus      `json:"focus"`
+	CommitsToday int        `json:"commits_today"`
+	Unpushed     []Unpushed `json:"unpushed"`
+	GitHub       GitHub     `json:"github"`
 }
 
 // Unpushed is a repository with work that only exists on this machine.

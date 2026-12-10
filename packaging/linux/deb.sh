@@ -24,7 +24,7 @@ Package: prodpanel
 Version: $version~$ID$VERSION_ID
 Architecture: amd64
 Maintainer: ProdPanel <noreply@github.com>
-Depends: $libs, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-shapes, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, qt6-wayland, git
+Depends: $libs, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-templates, qml6-module-qtquick-shapes, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, qt6-wayland, git
 Recommends: gnome-keyring | kwalletmanager
 Section: utils
 Priority: optional

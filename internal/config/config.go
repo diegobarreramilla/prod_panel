@@ -131,24 +131,56 @@ func (c *Config) sanitize() {
 	c.Panel.Columns = min(max(c.Panel.Columns, 0), 8)
 }
 
-// ProjectRoots expands the configured roots, or finds the usual ones.
+// usualRoots are where people tend to keep their projects.
+var usualRoots = []string{"Projects", "projects", "Proyectos", "proyectos",
+	"Code", "code", "src", "dev", "git", "repos", "workspace",
+	"Documents/projects", "Documents/proyectos", "Downloads/proyectos",
+	"source/repos", "Documents/GitHub"} // Visual Studio and GitHub Desktop
+
+// UsualRoots returns the usual project folders that exist on this machine.
+func UsualRoots() []string {
+	home, _ := os.UserHomeDir()
+	var candidates []string
+	for _, d := range usualRoots {
+		candidates = append(candidates, filepath.Join(home, d))
+	}
+	return existingDirs(candidates)
+}
+
+// ProjectRoots returns the usual project folders plus the ones the user added.
 func (t Tracking) ProjectRoots() []string {
 	home, _ := os.UserHomeDir()
-	candidates := t.Roots
-	if len(candidates) == 0 {
-		for _, d := range []string{"Projects", "projects", "Proyectos", "proyectos",
-			"Code", "code", "src", "dev", "git", "repos", "workspace",
-			"Documents/projects", "Documents/proyectos", "Downloads/proyectos",
-			"source/repos", "Documents/GitHub"} { // Visual Studio and GitHub Desktop
-			candidates = append(candidates, filepath.Join(home, d))
-		}
+	candidates := UsualRoots()
+	for _, r := range t.Roots {
+		candidates = append(candidates, expandHome(r, home))
 	}
+	return existingDirs(candidates)
+}
+
+// ShortPath writes a path under the home folder as "~/...", for display.
+func ShortPath(p string) string {
+	home, _ := os.UserHomeDir()
+	if rel, err := filepath.Rel(home, p); home != "" && err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		if rel == "." {
+			return "~"
+		}
+		return "~" + string(filepath.Separator) + rel
+	}
+	return p
+}
+
+func expandHome(r, home string) string {
+	if r == "~" || strings.HasPrefix(r, "~/") || strings.HasPrefix(r, `~\`) {
+		return filepath.Join(home, r[1:])
+	}
+	return r
+}
+
+// existingDirs keeps the folders that exist, each once.
+func existingDirs(candidates []string) []string {
 	var out []string
 	var seen []os.FileInfo
 	for _, r := range candidates {
-		if r == "~" || strings.HasPrefix(r, "~/") || strings.HasPrefix(r, `~\`) {
-			r = filepath.Join(home, r[1:])
-		}
 		st, err := os.Stat(r)
 		// "Code" and "code" are the same folder where case does not matter.
 		if err != nil || !st.IsDir() || slices.ContainsFunc(seen, func(o os.FileInfo) bool { return os.SameFile(o, st) }) {

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 import ProdPanel
 
 Column {
@@ -12,16 +13,40 @@ Column {
     SSlider { ui: page.ui; label: page.tr.t("set.poll"); key: "github.poll_seconds"; from: 30; to: 900; step: 30; format: v => v < 60 ? `${v} ${page.tr.t("unit.second")}` : `${v / 60} ${page.tr.t("unit.minute")}` }
     SSwitch { ui: page.ui; label: page.tr.t("set.editors"); key: "tracking.editors" }
     SRow {
-        id: roots
         ui: page.ui; label: page.tr.t("set.roots")
-        readonly property string value: (page.ui.get("tracking.roots") ?? []).join(", ")
-        SField {
-            ui: page.ui
-            width: 300
-            Accessible.name: roots.label
-            text: roots.value
-            placeholderText: page.tr.t("set.roots_hint")
-            onEditingFinished: if (text !== roots.value) page.ui.set("tracking.roots", text.split(",").map(s => s.trim()).filter(s => s))
+        SButton { ui: page.ui; text: page.tr.t("set.roots_add"); onClicked: picker.open() }
+    }
+    // The usual folders are always searched; the added ones can be removed.
+    Repeater {
+        model: (backend.snapshot.usual_roots ?? []).map(p => ({ path: p, added: false }))
+            .concat(page.added.map(p => ({ path: p, added: true })))
+        SRow {
+            id: folder
+            required property var modelData
+            ui: page.ui; label: modelData.path
+            PText {
+                theme: page.ui.theme
+                visible: !folder.modelData.added
+                anchors.verticalCenter: parent.verticalCenter
+                color: page.ui.theme.ink2
+                text: page.tr.t("set.roots_auto")
+            }
+            SButton {
+                ui: page.ui; visible: folder.modelData.added
+                width: 32; leftPadding: 0; rightPadding: 0
+                text: "×"; Accessible.name: page.tr.t("set.roots_remove", { path: folder.modelData.path })
+                onClicked: page.ui.set("tracking.roots", page.added.filter(p => p !== folder.modelData.path))
+            }
+        }
+    }
+    readonly property var added: page.ui.get("tracking.roots") ?? []
+    FolderDialog {
+        id: picker
+        title: page.tr.t("set.roots_add")
+        onAccepted: {
+            const p = backend.folderPath(selectedFolder)
+            if (p && !page.added.includes(p))
+                page.ui.set("tracking.roots", page.added.concat(p))
         }
     }
 }

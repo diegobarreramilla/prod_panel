@@ -12,7 +12,8 @@ language = "auto"
 poll_seconds = 120
 
 [tracking]
-# Folders searched for git repositories. Empty = detect the usual ones.
+# Extra folders searched for git repositories, besides the usual ones
+# (~/projects, ~/code, ~/src...). Add them from Settings > Tracking.
 roots = []
 # A longer pause than this does not count as work.
 idle_minutes = 10
