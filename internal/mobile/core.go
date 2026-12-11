@@ -25,28 +25,11 @@ import (
 // desktop daemon.
 const Protocol = 1
 
+// ErrCodeBadLink is a pairing link that is not one; the others are remote's.
+const ErrCodeBadLink = "bad_link"
+
 // syncTimeout bounds one round with the PC, including trying every address.
 const syncTimeout = 30 * time.Second
-
-// Snapshot is what the phone's UI renders. Its fields have the names and
-// shapes of the desktop snapshot, so that the same tiles can read them.
-type Snapshot struct {
-	Protocol int          `json:"protocol"`
-	Error    string       `json:"error"` // of the last command, or ""
-	Tasks    []store.Task `json:"tasks"` // pending first; see tasks.Sort
-	PC       *PCStatus    `json:"pc"`    // null until paired
-	// From the PC, as its last sync left them: focus, commits_today,
-	// unpushed and github. Null without a PC.
-	FromPC json.RawMessage `json:"from_pc"`
-}
-
-// PCStatus is the paired PC and how the last sync went.
-type PCStatus struct {
-	Name      string `json:"name"`
-	Syncing   bool   `json:"syncing"`
-	LastSync  int64  `json:"last_sync"`  // unix seconds of the last good round, 0 if none
-	ErrorCode string `json:"error_code"` // of the last round: see remote.ErrCode*, or "offline"
-}
 
 // pcFile is what the phone keeps about its PC, in pc.json.
 type pcFile struct {
@@ -82,7 +65,12 @@ type core struct {
 	errCode string
 	lastErr string
 	emit    func([]byte)
-	results chan syncResult
+
+	pairErr   string // code of the last failed pairing, until the next one
+	settings  Settings
+	widget    []byte // widget.json as last written
+	widgetRev int
+	results   chan syncResult
 }
 
 // Start opens the phone's data in dir (the app's private storage) and calls
@@ -101,15 +89,15 @@ func Start(dir, name string, emit func([]byte)) (*Core, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &core{dir: dir, name: name, id: id, st: st, emit: emit, results: make(chan syncResult, 1)}
+	c := &core{dir: dir, name: name, id: id, st: st, emit: emit, results: make(chan syncResult, 1), settings: loadSettings(dir)}
 	c.pc = c.loadPC()
 	k := &Core{cmds: make(chan string, 16), results: c.results, done: make(chan struct{}), stopped: make(chan struct{})}
 	go c.run(k)
 	return k, nil
 }
 
-// Send queues a command line: "task <verb> <json>" as on the desktop,
-// "pair <uri>", "sync" or "unpair".
+// Send queues a command line: "task <verb> <json>" and "set <key> <json>"
+// as on the desktop, "pair <uri>", "sync" or "unpair".
 func (k *Core) Send(line string) {
 	select {
 	case k.cmds <- line:
@@ -171,8 +159,17 @@ func (c *core) command(ctx context.Context, line string) error {
 		if c.syncing {
 			return errors.New("busy syncing, try again")
 		}
+		c.pairErr = ""
 		c.startSync(ctx, strings.TrimSpace(strings.TrimPrefix(line, "pair ")))
 		return nil
+	case strings.HasPrefix(line, "set "):
+		key, value, _ := strings.Cut(strings.TrimPrefix(line, "set "), " ")
+		next := c.settings
+		if err := next.set(key, []byte(value)); err != nil {
+			return err
+		}
+		c.settings = next
+		return c.settings.save(c.dir)
 	case line == "unpair":
 		c.pc = nil
 		c.errCode = ""
@@ -203,6 +200,14 @@ func (c *core) startSync(ctx context.Context, uri string) {
 		defer cancel()
 		var r syncResult
 		if uri != "" {
+			if _, err := remote.ParseInvite(uri); err != nil {
+				var re *remote.RemoteError
+				if !errors.As(err, &re) {
+					err = &remote.RemoteError{Code: ErrCodeBadLink, Detail: err.Error()}
+				}
+				out <- syncResult{err: err}
+				return
+			}
 			p, err := remote.Pair(ctx, uri, id, name)
 			if err != nil {
 				out <- syncResult{err: err}
@@ -221,7 +226,7 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 		c.pc = r.pc
 	}
 	if c.pc == nil { // pairing failed
-		c.lastErr, c.errCode = r.err.Error(), errCode(r.err)
+		c.lastErr, c.pairErr = r.err.Error(), errCode(r.err)
 		return
 	}
 	c.errCode = errCode(r.err)
@@ -260,13 +265,10 @@ func (c *core) publish() {
 		c.lastErr = err.Error()
 	}
 	tasks.Sort(l)
-	s := Snapshot{Protocol: Protocol, Error: c.lastErr, Tasks: l}
-	if c.pc != nil {
-		s.PC = &PCStatus{Name: c.pc.PC.Name, Syncing: c.syncing, LastSync: c.pc.LastSync, ErrorCode: c.errCode}
-		s.FromPC = c.pc.State
-	}
-	b, err := json.Marshal(s)
-	if err == nil {
+	s := c.snapshot(l)
+	c.writeWidget(s)
+	s.WidgetRev = c.widgetRev
+	if b, err := json.Marshal(s); err == nil {
 		c.emit(b)
 	}
 }
@@ -288,9 +290,5 @@ func (c *core) savePC() error {
 	if err != nil {
 		return err
 	}
-	tmp := filepath.Join(c.dir, "pc.json.tmp")
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, filepath.Join(c.dir, "pc.json"))
+	return writeFile(filepath.Join(c.dir, "pc.json"), b)
 }

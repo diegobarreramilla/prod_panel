@@ -2,6 +2,7 @@ package mobile
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"slices"
 	"sync"
@@ -171,14 +172,77 @@ func TestBadPairingCode(t *testing.T) {
 	inv.Secret = "wrong"
 	ph.Send("pair " + inv.URI())
 	s := ph.until(t, "an error", func(s Snapshot) bool { return s.Error != "" })
-	if s.PC != nil {
-		t.Fatal("paired with a wrong code")
+	if s.PC != nil || s.PairError != remote.ErrCodeBadSecret {
+		t.Fatalf("paired with a wrong code, or did not say why: %+v", s)
 	}
 	ph.Send("pair not-a-uri")
-	ph.until(t, "an error", func(s Snapshot) bool { return s.Error != "" })
+	ph.until(t, "a bad link", func(s Snapshot) bool { return s.PairError == ErrCodeBadLink })
 }
 
 func jsonInt(n int64) string {
 	b, _ := json.Marshal(n)
 	return string(b)
+}
+
+func TestSettings(t *testing.T) {
+	dir := t.TempDir()
+	ph := startPhone(t, dir)
+	s := ph.until(t, "first snapshot", func(Snapshot) bool { return true })
+	if s.Config.Panel.Theme != "auto" || s.Config.Phone.Theme != "pc" || s.Config.Tasks.View != "all" || s.Config.Panel.Widgets[0] != "tasks" {
+		t.Fatalf("defaults: %+v", s.Config)
+	}
+	ph.Send(`set panel.theme "nord"`)
+	ph.Send(`set tasks.view "week"`)
+	ph.Send(`set general.language "es"`)
+	ph.until(t, "settings applied", func(s Snapshot) bool {
+		return s.Config.Panel.Theme == "nord" && s.Config.Tasks.View == "week" && s.Config.General.Language == "es"
+	})
+	for _, bad := range []string{`set tasks.view "year"`, `set panel.theme "../x"`, `set panel.widgets ["a b"]`, `set general.language 3`, `set panel.font "x"`} {
+		ph.Send(bad)
+		ph.until(t, "an error for "+bad, func(s Snapshot) bool { return s.Error != "" })
+	}
+	ph.Stop()
+	ph = startPhone(t, dir)
+	s = ph.until(t, "restarted", func(Snapshot) bool { return true })
+	if s.Config.Panel.Theme != "nord" || s.Config.Tasks.View != "week" {
+		t.Fatalf("settings were not kept: %+v", s.Config)
+	}
+}
+
+func TestFromPCAndWidget(t *testing.T) {
+	dir := t.TempDir()
+	ph := startPhone(t, dir)
+	ph.Send(`set widget.style {"surface":"#2e3440"}`)
+	ph.Send(`task add {"text":"call","priority":3,"due":"2026-12-12"}`)
+	ph.until(t, "the task", func(s Snapshot) bool { return len(s.Tasks) == 1 })
+
+	pcSide := startPC(t)
+	pcSide.srv.SetState([]byte(`{"focus":{"today":5400,"goal":14400,"week":[]},"commits_today":4,"unpushed":[],
+		"github":{"login":"me","pulls":[{"ci":"failure"},{"ci":"success"}],"reviews":[{}]},"streak":6,
+		"look":{"theme":"dracula","accent":"#ff0000","radius":4,"border":false}}`))
+	ph.Send("pair " + pcSide.srv.StartPairing([]string{"127.0.0.1"}, time.Now()).URI())
+	s := ph.until(t, "synced", func(s Snapshot) bool { return s.PC != nil && s.PC.LastSync > 0 })
+	p := s.Config.Panel
+	if p.Theme != "dracula" || p.Accent != "#ff0000" || p.Radius != 4 || p.Border {
+		t.Fatalf("does not follow the PC's look: %+v", p)
+	}
+	if s.CommitsToday == nil || *s.CommitsToday != 4 || s.GitHub == nil || s.GitHub.Streak != 6 || !present(s.Focus) {
+		t.Fatalf("PC data missing: %+v", s)
+	}
+
+	b, err := os.ReadFile(filepath.Join(dir, "widget.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var w widgetFile
+	if err := json.Unmarshal(b, &w); err != nil {
+		t.Fatal(err)
+	}
+	if w.Pending != 1 || w.Tasks[0].Text != "call" || w.Focus == nil || w.Focus.Today != 5400 || w.CIFailing != 1 || w.Reviews != 1 || string(w.Style) != `{"surface":"#2e3440"}` {
+		t.Fatalf("widget.json: %s", b)
+	}
+
+	// Choosing a theme overrides the PC's.
+	ph.Send(`set panel.theme "light"`)
+	ph.until(t, "own theme", func(s Snapshot) bool { return s.Config.Panel.Theme == "light" && s.Config.Panel.Accent == "" })
 }
