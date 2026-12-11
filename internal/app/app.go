@@ -33,6 +33,8 @@ const (
 	// have lasted offlineGrace.
 	offlineRetry = 5 * time.Second
 	offlineGrace = 90 * time.Second
+	// Deleted tasks are remembered this long, for devices that sync late.
+	tombstoneTTL = 30 * 24 * time.Hour
 )
 
 // daemon state is owned by the goroutine in Run.
@@ -52,6 +54,7 @@ type daemon struct {
 	commits      int
 	unpushed     unpushedTracker
 	tasks        []store.Task // sorted, as published
+	gcAt         time.Time    // of the last cleanup of deleted tasks
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -353,8 +356,15 @@ func (d *daemon) loadTasks() {
 	d.tasks = l
 }
 
-// purgeTasks deletes the tasks completed longer ago than the user keeps them.
+// purgeTasks deletes the tasks completed longer ago than the user keeps them
+// and, once a day, forgets old deletions.
 func (d *daemon) purgeTasks(now time.Time) {
+	if now.Sub(d.gcAt) >= 24*time.Hour {
+		d.gcAt = now
+		if err := d.st.GCTombstones(now.Add(-tombstoneTTL)); err != nil {
+			log.Printf("store: %v", err)
+		}
+	}
 	keep := time.Duration(d.cfg.Tasks.KeepHours) * time.Hour
 	if !expired(d.tasks, keep, now) {
 		return
@@ -372,7 +382,8 @@ func (d *daemon) publish() {
 		log.Printf("store: %v", err)
 	}
 	b, err := json.Marshal(Snapshot{
-		Config: d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh, Tasks: d.tasks,
+		Protocol: Protocol,
+		Config:   d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh, Tasks: d.tasks,
 		Focus: buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now)),
 	})
 	if err != nil {

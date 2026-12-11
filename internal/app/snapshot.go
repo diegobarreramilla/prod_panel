@@ -12,8 +12,14 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
 )
 
+// Protocol is the version of the snapshot and of the commands. It goes up when
+// an older client could no longer understand them, so that a phone and a PC
+// with different versions can tell the person to update instead of failing.
+const Protocol = 1
+
 // Snapshot is everything the UI needs; see docs/ARQUITECTURA.md.
 type Snapshot struct {
+	Protocol    int           `json:"protocol"`
 	Config      config.Config `json:"config"`
 	ConfigError string        `json:"config_error"`
 	// UsualRoots are the project folders found without configuring, as "~/...".
