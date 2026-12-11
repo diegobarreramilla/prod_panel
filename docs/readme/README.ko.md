@@ -48,10 +48,12 @@ systemctl --user enable --now prodpanel prodpanel-ui
 
 ### GitHub 연결
 
-`prodpanel login`은 [classic 토큰](https://github.com/settings/tokens/new)을 요청합니다.
-공개 활동에는 `read:user`면 충분합니다. 비공개 저장소에 대해 GitHub는 `repo`만
-제공하는데, 이 권한은 **쓰기도 허용합니다**. ProdPanel은 절대 쓰지 않습니다.
-`gh`를 쓰고 이미 로그인했다면 토큰이 필요 없습니다.
+패널의 알림을 클릭하거나 `prodpanel login`을 실행하면 코드가 표시됩니다.
+github.com/login/device에서 입력하면 끝이며, 토큰을 만들 필요가 없습니다. 기본적으로
+공개 활동용 `read:user`만 요청합니다. 비공개 저장소(설정 → 추적 또는
+`prodpanel login --private`)에 대해 GitHub는 `repo`만 제공하는데, 이 권한은
+**쓰기도 허용합니다**. ProdPanel은 절대 쓰지 않습니다. `gh`로 이미 로그인했다면 아무것도
+필요 없으며, `prodpanel login --token`은 직접 만든 토큰을 받습니다.
 
 ### 보는 법
 

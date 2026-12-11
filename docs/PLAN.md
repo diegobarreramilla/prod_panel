@@ -56,7 +56,7 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 - [ ] Detector de foco opcional
 
 ### 3. Publicación en Linux
-- [ ] Inicio de sesión con el navegador (OAuth Device Flow)
+- [x] Inicio de sesión con el navegador (OAuth Device Flow)
 - [ ] Código en `main`, CI y `v0.1.0`
 - [ ] Inglés en README y línea de órdenes; revisión nativa de las traducciones
 - [ ] AUR, después AppImage

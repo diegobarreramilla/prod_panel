@@ -48,10 +48,11 @@ systemctl --user enable --now prodpanel prodpanel-ui
 
 ### 连接 GitHub
 
-`prodpanel login` 会要求输入一个 [classic 令牌](https://github.com/settings/tokens/new)。
-公开活动只需 `read:user`。对于私有仓库，GitHub 只提供 `repo` 权限，
-它**同时允许写入**；ProdPanel 从不写入。
-如果你使用 `gh` 并且已经登录，则无需令牌。
+点击面板上的提示或运行 `prodpanel login`：它会显示一个代码，在
+github.com/login/device 输入即可，无需创建令牌。默认只请求 `read:user`（公开活动）。
+对于私有仓库（设置 → 跟踪，或 `prodpanel login --private`），GitHub 只提供 `repo`
+权限，它**同时允许写入**；ProdPanel 从不写入。如果你使用 `gh` 并已登录，则无需任何操作；
+`prodpanel login --token` 可使用手动创建的令牌。
 
 ### 如何阅读
 

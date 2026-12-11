@@ -35,6 +35,7 @@ se desincroniza. El cliente puede enviar:
 | `task edit {"id":4,…}` | Cambia texto, prioridad y fecha |
 | `task done 4`, `task undo 4`, `task delete 4` | La completa, la reabre o la borra |
 | `notice done task:<uid>`, `notice snooze task:<uid>` | Lo que llega de los botones de un aviso |
+| `login`, `login cancel` | Conecta GitHub: el código a escribir en github.com llega en `github.login` |
 
 El estado lleva `protocol` (hoy 1), que sube cuando un cliente antiguo ya no
 lo entendería; así el teléfono y el PC pueden pedir que se actualice el otro.
