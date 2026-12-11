@@ -6,7 +6,7 @@ APPDIR   = $(PREFIX)/share/applications
 
 VERSION ?= 0.1.0
 
-.PHONY: all build test demo install uninstall clean dist deb rpm appimage android-core android
+.PHONY: all build test demo install uninstall clean dist deb rpm appimage android-core android android-release
 
 all: build
 
@@ -63,16 +63,34 @@ ANDROID_SDK ?= $(HOME)/Android/Sdk
 ANDROID_NDK ?= $(lastword $(sort $(wildcard $(ANDROID_SDK)/ndk/*)))
 ANDROID_API ?= 28
 QT_ANDROID  ?= $(lastword $(sort $(wildcard $(HOME)/Qt/6.*/android_arm64_v8a)))
+# The desktop Qt of the same version, whose tools the Android build runs.
+QT_HOST     ?= /usr
+# x.y.z; Play takes the version code from it (1.2.3 is 10203), so raise it
+# for every upload.
+ANDROID_VERSION ?= 0.1.0
+ANDROID_CMAKE = $(QT_ANDROID)/bin/qt-cmake -S ui -B build/mobile -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=$(QT_HOST) \
+	  -DANDROID_SDK_ROOT=$(ANDROID_SDK) -DANDROID_NDK_ROOT=$(ANDROID_NDK) \
+	  -DPRODPANEL_ANDROID_VERSION=$(ANDROID_VERSION)
 android-core:
 	CGO_ENABLED=1 GOOS=android GOARCH=arm64 \
 	  CC=$(ANDROID_NDK)/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android$(ANDROID_API)-clang \
 	  go build -trimpath -buildvcs=false -ldflags="-s -w -extldflags=-Wl,-soname,libprodcore.so" \
 	  -buildmode=c-shared -o build/android/arm64-v8a/libprodcore.so ./cmd/prodcore
 android: android-core
-	$(QT_ANDROID)/bin/qt-cmake -S ui -B build/mobile -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=/usr \
-	  -DANDROID_SDK_ROOT=$(ANDROID_SDK) -DANDROID_NDK_ROOT=$(ANDROID_NDK)
+	$(ANDROID_CMAKE) -DQT_ANDROID_SIGN_AAB=OFF
 	cmake --build build/mobile --parallel --target apk
+	scripts/android-check.py build/mobile/android-build
 	@echo "APK sin firmar: build/mobile/android-build/prodpanel-mobile.apk"
+# The bundle for Google Play, signed with the upload key (docs/PUBLICAR_ANDROID.md):
+#   QT_ANDROID_KEYSTORE_PATH, QT_ANDROID_KEYSTORE_ALIAS,
+#   QT_ANDROID_KEYSTORE_STORE_PASS, QT_ANDROID_KEYSTORE_KEY_PASS
+android-release: android-core
+	@test -n "$$QT_ANDROID_KEYSTORE_PATH" -a -n "$$QT_ANDROID_KEYSTORE_ALIAS" || \
+	  { echo "Falta la clave de subida: QT_ANDROID_KEYSTORE_PATH y QT_ANDROID_KEYSTORE_ALIAS (ver docs/PUBLICAR_ANDROID.md)"; exit 1; }
+	$(ANDROID_CMAKE) -DQT_ANDROID_SIGN_AAB=ON
+	cmake --build build/mobile --parallel --target aab
+	scripts/android-check.py build/mobile/android-build
+	@echo "Para Google Play: build/mobile/android-build/build/outputs/bundle/release/android-build-release.aab"
 
 clean:
 	rm -rf bin build

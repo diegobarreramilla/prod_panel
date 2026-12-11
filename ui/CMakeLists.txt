@@ -15,6 +15,14 @@ if(ANDROID)
     if(NOT EXISTS ${PRODCORE})
         message(FATAL_ERROR "Falta ${PRODCORE}: ejecuta make android-core")
     endif()
+    # The app's version: make android ANDROID_VERSION=1.2.3. Play needs a
+    # larger version code in each upload: 1.2.3 is 10203.
+    set(PRODPANEL_ANDROID_VERSION 0.1.0 CACHE STRING "Android app version, x.y.z")
+    if(NOT PRODPANEL_ANDROID_VERSION MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
+        message(FATAL_ERROR "PRODPANEL_ANDROID_VERSION debe ser x.y.z: ${PRODPANEL_ANDROID_VERSION}")
+    endif()
+    math(EXPR PRODPANEL_ANDROID_CODE "${CMAKE_MATCH_1} * 10000 + ${CMAKE_MATCH_2} * 100 + ${CMAKE_MATCH_3}")
+
     add_library(prodcore SHARED IMPORTED)
     set_target_properties(prodcore PROPERTIES IMPORTED_LOCATION ${PRODCORE})
 
@@ -26,19 +34,28 @@ if(ANDROID)
     file(GLOB LOCALES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS locales/*.json)
     qt_add_resources(prodpanel-mobile locales PREFIX "/" FILES ${LOCALES})
     target_link_libraries(prodpanel-mobile PRIVATE Qt6::Quick prodcore)
+    # Scan only the module's own copy for imports: ui/qml also holds the
+    # desktop's settings, which would bring every Qt Quick Controls style, the
+    # dialogs and more (about 25 MB). Qt adds the source folders through an
+    # internal property; scripts/android-check.py fails if they come back.
+    function(prodpanel_mobile_qml_root)
+        set_target_properties(prodpanel-mobile PROPERTIES
+            QT_QML_ROOT_PATH ${CMAKE_CURRENT_BINARY_DIR}/ProdPanel
+            _qt_internal_qml_root_path ${CMAKE_CURRENT_BINARY_DIR}/ProdPanel
+            _qt_android_native_qml_root_paths ${CMAKE_CURRENT_BINARY_DIR}/ProdPanel)
+    endfunction()
+    # Twice: Qt's own deferred finalizer appends the folders first.
+    cmake_language(DEFER CALL cmake_language DEFER CALL prodpanel_mobile_qml_root)
 
     set_target_properties(prodpanel-mobile PROPERTIES
         QT_ANDROID_PACKAGE_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../android
         QT_ANDROID_PACKAGE_NAME io.github.diegobarreramilla.prodpanel
         QT_ANDROID_APP_NAME ProdPanel
-        QT_ANDROID_VERSION_NAME 0.1.0
-        QT_ANDROID_VERSION_CODE 1
+        QT_ANDROID_VERSION_NAME ${PRODPANEL_ANDROID_VERSION}
+        QT_ANDROID_VERSION_CODE ${PRODPANEL_ANDROID_CODE}
         QT_ANDROID_MIN_SDK_VERSION 28
         QT_ANDROID_TARGET_SDK_VERSION 36
         QT_ANDROID_EXTRA_LIBS ${PRODCORE})
-    # The core opens its own sockets, so Qt cannot tell that the app needs these.
-    qt_add_android_permission(prodpanel-mobile NAME android.permission.INTERNET)
-    qt_add_android_permission(prodpanel-mobile NAME android.permission.ACCESS_NETWORK_STATE)
     return()
 endif()
 
