@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Tareas y el tiempo de hoy</string>
+    <string name="preview_title">Tareas  3</string>
+    <string name="preview_task1">Preparar la demo</string>
+    <string name="preview_due1">Hoy</string>
+    <string name="preview_task2">Responder a Lucía</string>
+    <string name="preview_task3">Ordenar dotfiles</string>
+</resources>

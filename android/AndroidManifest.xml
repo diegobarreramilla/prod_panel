@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<!-- Qt's template (templates/AndroidManifest.xml) with pairing links
-     added. androiddeployqt fills in the %% fields. -->
+<!-- Qt's template (templates/AndroidManifest.xml) with the home screen widget
+     and pairing links added. androiddeployqt fills in the %% fields. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.qtproject.example"
     android:installLocation="auto"
@@ -47,6 +47,18 @@
                 android:name="android.app.arguments"
                 android:value="-- %%INSERT_APP_ARGUMENTS%% --" />
         </activity>
+
+        <receiver
+            android:name="io.github.diegobarreramilla.prodpanel.TasksWidget"
+            android:label="@string/widget_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tasks" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
