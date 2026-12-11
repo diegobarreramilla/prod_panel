@@ -6,7 +6,7 @@ APPDIR   = $(PREFIX)/share/applications
 
 VERSION ?= 0.1.0
 
-.PHONY: all build test demo install uninstall clean dist deb rpm appimage
+.PHONY: all build test demo install uninstall clean dist deb rpm appimage android-core
 
 all: build
 
@@ -55,6 +55,16 @@ rpm:
 	docker run --rm -v $(CURDIR):/src -w /src fedora:43 packaging/linux/rpm.sh
 appimage:
 	docker run --rm -v $(CURDIR):/src -w /src ubuntu:24.04 packaging/linux/appimage.sh
+
+# The phone's Go core as a shared library for each Android ABI, with the NDK.
+ANDROID_NDK ?= $(lastword $(sort $(wildcard $(HOME)/Android/Sdk/ndk/*)))
+NDK_BIN      = $(ANDROID_NDK)/toolchains/llvm/prebuilt/linux-x86_64/bin
+ANDROID_API ?= 28
+android-core:
+	CGO_ENABLED=1 GOOS=android GOARCH=arm64 CC=$(NDK_BIN)/aarch64-linux-android$(ANDROID_API)-clang \
+	  go build -trimpath -buildvcs=false -ldflags="-s -w" -buildmode=c-shared -o build/android/arm64-v8a/libprodcore.so ./cmd/prodcore
+	CGO_ENABLED=1 GOOS=android GOARCH=amd64 CC=$(NDK_BIN)/x86_64-linux-android$(ANDROID_API)-clang \
+	  go build -trimpath -buildvcs=false -ldflags="-s -w" -buildmode=c-shared -o build/android/x86_64/libprodcore.so ./cmd/prodcore
 
 clean:
 	rm -rf bin build
