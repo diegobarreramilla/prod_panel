@@ -40,6 +40,9 @@ public:
     Q_INVOKABLE void quitPanel();
     // The daemon asks GitHub for a code, which arrives in github.login.
     Q_INVOKABLE void connectGitHub();
+    // Phones: "start" or "cancel" pairing, or unpair a device.
+    Q_INVOKABLE void pair(bool start);
+    Q_INVOKABLE void unpair(const QString &id);
 
     // Translations: one JSON file per language, built into the binary.
     Q_INVOKABLE QVariantMap locale(const QString &code) const;

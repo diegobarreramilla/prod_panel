@@ -172,5 +172,26 @@
   "problem.reconnect": "GitHub 拒绝了令牌。点击重新连接。",
   "error.login_denied": "未在 GitHub 上授权。点击重试。",
   "error.login_expired": "代码已过期。点击获取新代码。",
-  "set.private_repos": "包含私有仓库（连接时）"
+  "set.private_repos": "包含私有仓库（连接时）",
+  "page.phone": "手机",
+  "phone.unavailable": "手机连接不可用：请查看服务日志。",
+  "phone.pair_hint": "在手机上打开 ProdPanel，用二维码配对。",
+  "phone.pair": "配对",
+  "phone.scan": "用手机上的 ProdPanel 扫描",
+  "phone.scan_detail": "手机和这台电脑需在同一网络或 Tailscale 中。此码只能用一次。",
+  "phone.cancel": "取消",
+  "phone.port_error": "无法监听端口 {port}：已被其他程序占用。请在 config.toml 中修改 [phone] port。",
+  "phone.unnamed": "手机",
+  "phone.unpair": "取消配对",
+  "phone.seen": "{when}在线",
+  "phone.now": "刚刚",
+  "phone.minutes_ago": {
+    "other": "{n} 分钟前"
+  },
+  "phone.hours_ago": {
+    "other": "{n} 小时前"
+  },
+  "phone.days_ago": {
+    "other": "{n} 天前"
+  }
 }

@@ -180,5 +180,29 @@
   "problem.reconnect": "GitHub hat das Token abgelehnt. Klicke, um dich neu zu verbinden.",
   "error.login_denied": "GitHub wurde nicht autorisiert. Klicke für einen neuen Versuch.",
   "error.login_expired": "Der Code ist abgelaufen. Klicke für einen neuen.",
-  "set.private_repos": "Private Repositories einbeziehen (beim Verbinden)"
+  "set.private_repos": "Private Repositories einbeziehen (beim Verbinden)",
+  "page.phone": "Telefon",
+  "phone.unavailable": "Die Telefonverbindung ist nicht verfügbar: Sieh im Dienstprotokoll nach.",
+  "phone.pair_hint": "Öffne ProdPanel auf dem Telefon und kopple es mit einem QR-Code.",
+  "phone.pair": "Koppeln",
+  "phone.scan": "Mit ProdPanel auf dem Telefon scannen",
+  "phone.scan_detail": "Telefon und PC müssen im selben Netz oder in Tailscale sein. Der Code gilt einmal.",
+  "phone.cancel": "Abbrechen",
+  "phone.port_error": "Port {port} ist belegt: Ein anderes Programm nutzt ihn. Ändere [phone] port in config.toml.",
+  "phone.unnamed": "Telefon",
+  "phone.unpair": "Entkoppeln",
+  "phone.seen": "gesehen {when}",
+  "phone.now": "gerade eben",
+  "phone.minutes_ago": {
+    "one": "vor {n} Min.",
+    "other": "vor {n} Min."
+  },
+  "phone.hours_ago": {
+    "one": "vor {n} Stunde",
+    "other": "vor {n} Stunden"
+  },
+  "phone.days_ago": {
+    "one": "vor {n} Tag",
+    "other": "vor {n} Tagen"
+  }
 }

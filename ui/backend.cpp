@@ -1,6 +1,7 @@
 #include "backend.h"
 #include "standalone.h"
 #include <QCoreApplication>
+#include <QRegularExpression>
 #include <QDir>
 #include <QFile>
 #include <QJSValue>
@@ -117,6 +118,16 @@ void Backend::setStartsAtLogin(bool on)
 void Backend::quitPanel() { Standalone::tell("quit"); }
 
 void Backend::connectGitHub() { send("login"); }
+
+void Backend::pair(bool start) { send(start ? "pair start" : "pair cancel"); }
+
+void Backend::unpair(const QString &id)
+{
+    // Device ids are base64url; anything else would split the command.
+    static const QRegularExpression valid(QStringLiteral("^[A-Za-z0-9_-]{1,64}$"));
+    if (valid.match(id).hasMatch())
+        send("unpair " + id.toUtf8());
+}
 
 void Backend::send(const QByteArray &command)
 {
