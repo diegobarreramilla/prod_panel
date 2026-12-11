@@ -19,7 +19,7 @@ test:
 	go vet ./...
 	go test ./...
 	cmake -S ui -B build/test -DPRODPANEL_TESTS=ON
-	cmake --build build/test --parallel --target tst_backend
+	cmake --build build/test --parallel --target tst_backend tst_qml
 	ctest --test-dir build/test --output-on-failure
 
 # Muestra el panel con datos inventados, sin servicio ni cuenta.
