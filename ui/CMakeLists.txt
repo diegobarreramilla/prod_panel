@@ -33,6 +33,9 @@ if(ANDROID)
     qt_add_qml_module(prodpanel-mobile URI ProdPanel QML_FILES ${QML_FILES})
     file(GLOB LOCALES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS locales/*.json)
     qt_add_resources(prodpanel-mobile locales PREFIX "/" FILES ${LOCALES})
+    # The licenses, for Settings → About (scripts/android-notice.sh).
+    qt_add_resources(prodpanel-mobile notice PREFIX "/" BASE mobile FILES mobile/NOTICE.txt)
+    target_compile_definitions(prodpanel-mobile PRIVATE PRODPANEL_VERSION="${PRODPANEL_ANDROID_VERSION}")
     target_link_libraries(prodpanel-mobile PRIVATE Qt6::Quick prodcore)
     # Scan only the module's own copy for imports: ui/qml also holds the
     # desktop's settings, which would bring every Qt Quick Controls style, the

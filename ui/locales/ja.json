@@ -226,5 +226,7 @@
   "mobile.connect": "GitHub に接続",
   "mobile.disconnect": "切断",
   "mobile.login_code": "この電話を接続するには GitHub で {code} を入力してください。",
-  "mobile.open_github": "コピーして GitHub を開く"
+  "mobile.open_github": "コピーして GitHub を開く",
+  "mobile.about": "このアプリについて",
+  "mobile.licenses": "オープンソースライセンス"
 }

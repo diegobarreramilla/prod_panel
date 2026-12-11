@@ -6,7 +6,7 @@ APPDIR   = $(PREFIX)/share/applications
 
 VERSION ?= 0.1.0
 
-.PHONY: all build test demo install uninstall clean dist deb rpm appimage android-core android android-release
+.PHONY: all build test demo install uninstall clean dist deb rpm appimage android-core android android-release android-notice
 
 all: build
 
@@ -91,6 +91,9 @@ android-release: android-core
 	cmake --build build/mobile --parallel --target aab
 	scripts/android-check.py build/mobile/android-build
 	@echo "Para Google Play: build/mobile/android-build/build/outputs/bundle/release/android-build-release.aab"
+# The licenses the app shows in Settings → About; after changing Go modules or Qt.
+android-notice:
+	scripts/android-notice.sh
 
 clean:
 	rm -rf bin build

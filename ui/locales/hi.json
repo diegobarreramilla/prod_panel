@@ -237,5 +237,7 @@
   "mobile.connect": "GitHub जोड़ें",
   "mobile.disconnect": "हटाएँ",
   "mobile.login_code": "इस फ़ोन को जोड़ने के लिए GitHub पर {code} दर्ज करें।",
-  "mobile.open_github": "कॉपी करें और GitHub खोलें"
+  "mobile.open_github": "कॉपी करें और GitHub खोलें",
+  "mobile.about": "परिचय",
+  "mobile.licenses": "ओपन सोर्स लाइसेंस"
 }

@@ -4,7 +4,9 @@
 #include <QJSValue>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QFile>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QLocale>
 #include <QMetaObject>
 #ifdef Q_OS_ANDROID
@@ -165,4 +167,29 @@ void CoreBackend::refreshWidget()
                                        "(Landroid/content/Context;)V",
                                        QNativeInterface::QAndroidApplication::context().object());
 #endif
+}
+
+QStringList CoreBackend::notice() const
+{
+    QFile f(u":/NOTICE.txt"_s);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    static const QRegularExpression blank(u"\\n[ \\t]*\\n"_s);
+    // A line that starts a list item or is indented keeps its break.
+    static const QRegularExpression item(u"^(\\s|[*\\-•#]|\\(?[0-9a-z]{1,2}[.)] )"_s);
+    QStringList out;
+    for (const QString &para : QString::fromUtf8(f.readAll()).split(blank, Qt::SkipEmptyParts)) {
+        QString text;
+        for (const QString &line : para.split(u'\n')) {
+            if (text.isEmpty())
+                text = line;
+            else if (item.match(line).hasMatch())
+                text += u'\n' + line;
+            else
+                text += u' ' + line.trimmed();
+        }
+        if (!text.trimmed().isEmpty())
+            out << text;
+    }
+    return out;
 }

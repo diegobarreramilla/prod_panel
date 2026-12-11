@@ -13,6 +13,7 @@ Sheet {
     readonly property Registry registry: Registry {}
     readonly property SyncStatus status: SyncStatus {}
     property bool pairing: false // a link was sent and no answer came yet
+    signal licensesRequested()
     readonly property var gh: snap.github ?? ({})
     readonly property var login: gh.login ?? null
     readonly property string user: snap.github_user ?? ""
@@ -275,6 +276,22 @@ Sheet {
             text: root.tr.t("set.private")
             on: root.cfg.panel?.private ?? false
             onToggled: backend.set("panel.private", !on)
+        }
+
+        Section { text: root.theme.title(root.tr.t("mobile.about")) }
+        Item {
+            width: parent.width; height: 36
+            PText {
+                theme: root.theme; secondary: true
+                anchors.verticalCenter: parent.verticalCenter
+                text: "ProdPanel " + backend.version
+            }
+            MChip {
+                theme: root.theme
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                text: root.tr.t("mobile.licenses")
+                onPicked: root.licensesRequested()
+            }
         }
     }
     TextEdit { id: clipboard; visible: false } // Qt Quick's way to the clipboard
