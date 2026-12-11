@@ -6,14 +6,15 @@ QtObject {
     readonly property var widgets: ({
         // span:  columns it takes, 1 (square) or 2
         // rows:  rows it takes, 1 unless said
-        // ready: whether there is something to show
-        focus:    { file: "widgets/FocusWidget.qml",    span: 1, ready: s => true },
-        stats:    { file: "widgets/StatsWidget.qml",    span: 1, ready: s => true },
+        // ready: whether there is something to show. A phone has time and
+        // figures only from a paired PC.
+        focus:    { file: "widgets/FocusWidget.qml",    span: 1, ready: s => !!s.focus },
+        stats:    { file: "widgets/StatsWidget.qml",    span: 1, ready: s => !!s.focus || !!s.github?.data },
         activity: { file: "widgets/ActivityWidget.qml", span: 2, ready: s => !!s.github?.data },
         inbox:    { file: "widgets/InboxWidget.qml",    span: 2, ready: s => !!s.github?.data || (s.unpushed ?? []).length > 0 },
         repos:    { file: "widgets/ReposWidget.qml",    span: 2, ready: s => (s.github?.data?.repos ?? []).length > 0 },
         tasks:    { file: "widgets/TasksWidget.qml",    span: 2, rows: 2, ready: s => true },
-        week:     { file: "widgets/WeekWidget.qml",     span: 1, ready: s => true }
+        week:     { file: "widgets/WeekWidget.qml",     span: 1, ready: s => !!s.focus }
     })
 
     function profile(s) { return s.github?.data ? "https://github.com/" + s.github.data.login : "" }

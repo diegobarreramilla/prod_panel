@@ -3,7 +3,8 @@ import ProdPanel
 
 // Things to do, most pressing first, as the daemon sorts them. The circle
 // completes a task, a double click edits it, the wheel shows the rest and the
-// title switches between today, this week, this month and all.
+// title switches between today, this week, this month and all. By touch, a
+// tap edits, the list scrolls with the finger and done tasks keep their ×.
 Item {
     id: root
     required property var ctx // the PanelView
@@ -22,7 +23,8 @@ Item {
         return view === "all" ? all : all.filter(t => when.inView(t.due, view, now))
     }
     readonly property int pending: items.filter(t => !t.done).length
-    readonly property int rowHeight: 34
+    readonly property bool touch: ctx.touch
+    readonly property int rowHeight: touch ? 44 : 34
 
     property int hoveredRow: -1
     readonly property var hovered: items[hoveredRow] ?? null
@@ -70,7 +72,7 @@ Item {
         }
         Item { // drawn, not a glyph, to stay crisp at any scale
             id: plus
-            visible: tileHover.hovered || root.items.length === 0
+            visible: tileHover.hovered || root.items.length === 0 || root.touch
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             width: 11; height: 11
             readonly property color ink: plusHover.hovered ? root.theme.accent : root.theme.ink2
@@ -79,7 +81,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: root.tr.t("tasks.new")
             HoverHandler { id: plusHover; margin: 6; cursorShape: Qt.PointingHandCursor }
-            TapHandler { margin: 6; onTapped: root.ctx.taskEditRequested(null) }
+            TapHandler { margin: root.touch ? 16 : 6; onTapped: root.ctx.taskEditRequested(null) }
         }
     }
 
@@ -90,7 +92,7 @@ Item {
         // Whole rows only: nothing is cut in half.
         height: Math.floor((root.height - header.height - 6) / root.rowHeight) * root.rowHeight
         clip: true
-        interactive: false // the wheel scrolls; dragging a desktop panel would be odd
+        interactive: root.touch // the wheel scrolls; dragging a desktop panel would be odd
         boundsBehavior: Flickable.StopAtBounds
         reuseItems: true
         readonly property real maxY: Math.max(0, root.items.length * root.rowHeight - height)
@@ -129,7 +131,10 @@ Item {
                 id: rowHover
                 onHoveredChanged: { if (hovered) root.hoveredRow = row.index; else if (root.hoveredRow === row.index) root.hoveredRow = -1 }
             }
-            TapHandler { onDoubleTapped: root.ctx.taskEditRequested(row.modelData) }
+            TapHandler {
+                onTapped: if (root.touch) root.ctx.taskEditRequested(row.modelData)
+                onDoubleTapped: if (!root.touch) root.ctx.taskEditRequested(row.modelData)
+            }
             Timer { // let the line cross the text before the list moves
                 interval: 320; running: row.striking && row.modelData.done === 0
                 onTriggered: backend.task("done", row.modelData.id)
@@ -161,7 +166,7 @@ Item {
                     Accessible.name: row.modelData.text
                     HoverHandler { id: boxHover; margin: 6; cursorShape: Qt.PointingHandCursor }
                     TapHandler {
-                        margin: 6
+                        margin: root.touch ? 13 : 6 // 44 by touch
                         gesturePolicy: TapHandler.ReleaseWithinBounds // not also a tap on the row
                         onTapped: {
                             if (row.modelData.done > 0) backend.task("undo", row.modelData.id)
@@ -189,7 +194,8 @@ Item {
                 Item {
                     id: side
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    width: row.done ? (rowHover.hovered ? 16 : 0) : due.implicitWidth
+                    readonly property bool cross: row.done && (rowHover.hovered || root.touch)
+                    width: row.done ? (cross ? 16 : 0) : due.implicitWidth
                     height: parent.height
                     PText {
                         id: due
@@ -201,7 +207,7 @@ Item {
                         font.pixelSize: 11
                     }
                     Item { // delete now, instead of when it expires
-                        visible: row.done && rowHover.hovered
+                        visible: side.cross
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         width: 10; height: 10
                         readonly property color ink: xHover.hovered ? root.theme.accent : root.theme.ink
@@ -210,7 +216,7 @@ Item {
                         Accessible.role: Accessible.Button
                         Accessible.name: root.tr.t("tasks.delete")
                         HoverHandler { id: xHover; margin: 8; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { margin: 8; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: backend.task("delete", row.modelData.id) }
+                        TapHandler { margin: root.touch ? 16 : 8; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: backend.task("delete", row.modelData.id) }
                     }
                 }
             }
@@ -218,7 +224,7 @@ Item {
     }
 
     Rectangle { // where in the list, while pointing at it
-        visible: tileHover.hovered && list.maxY > 0
+        visible: (tileHover.hovered || list.moving) && list.maxY > 0
         x: root.width + 8; width: 2; radius: 1
         y: list.y + list.visibleArea.yPosition * list.height
         height: list.visibleArea.heightRatio * list.height
