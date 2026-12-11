@@ -29,6 +29,7 @@ type Snapshot struct {
 	Unpushed     []Unpushed   `json:"unpushed"`
 	GitHub       GitHub       `json:"github"`
 	Tasks        []store.Task `json:"tasks"` // pending first; see sortTasks
+	Phone        *Phone       `json:"phone"` // null if phones cannot be served
 }
 
 // Unpushed is a repository with work that only exists on this machine.
