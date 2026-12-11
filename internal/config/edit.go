@@ -168,12 +168,13 @@ func migrate(data []byte) ([]byte, bool) {
 	return []byte(strings.Replace(defaultTOML, `language = "auto"`, `language = "es"`, 1)), true
 }
 
-// oldDefaults lists the default sections and figures of file versions 1 to 3.
+// oldDefaults lists the default sections and figures of file versions 1 to 4.
 var oldDefaults = struct{ widgets, stats [][]string }{
 	widgets: [][]string{
 		{"focus", "activity", "repos", "stats"},
 		{"focus", "activity", "repos", "reviews", "pulls", "stats"},
 		{"focus", "activity", "repos", "reviews", "pulls", "unpushed", "stats"},
+		{"focus", "stats", "activity", "inbox", "repos"},
 	},
 	stats: [][]string{{"commits_today", "commits_30d", "merged", "open", "review", "streak"}},
 }

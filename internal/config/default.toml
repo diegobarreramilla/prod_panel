@@ -3,7 +3,7 @@
 
 [general]
 # Format of this file; ProdPanel updates it.
-version = 4
+version = 5
 # auto, or a file name from ui/locales: en, es, pt, zh, hi, fr, de, ru, ja, ko
 language = "auto"
 
@@ -51,10 +51,16 @@ border = true
 # The first installed font is used. The omarchy theme uses a monospaced one.
 font = "Inter, Adwaita Sans, Noto Sans"
 
-# Tiles and their order: focus, stats, activity, inbox, repos, week
-widgets = ["focus", "stats", "activity", "inbox", "repos"]
+# Tiles and their order: focus, stats, activity, tasks, inbox, repos, week
+widgets = ["focus", "stats", "activity", "tasks", "inbox", "repos"]
 # Up to four figures: commits_today, commits_30d, merged, open, review, streak,
 # year_total
 stats = ["commits_today", "streak", "merged", "open"]
 # Hide project names, e.g. while sharing the screen.
 private = false
+
+[tasks]
+# Hours a completed task stays visible, crossed out. 0 = until deleted.
+keep_hours = 3
+# Tasks shown: today, week, month (due by the end of it, or overdue) or all.
+view = "all"

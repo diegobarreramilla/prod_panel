@@ -17,11 +17,12 @@ type Snapshot struct {
 	Config      config.Config `json:"config"`
 	ConfigError string        `json:"config_error"`
 	// UsualRoots are the project folders found without configuring, as "~/...".
-	UsualRoots   []string   `json:"usual_roots"`
-	Focus        Focus      `json:"focus"`
-	CommitsToday int        `json:"commits_today"`
-	Unpushed     []Unpushed `json:"unpushed"`
-	GitHub       GitHub     `json:"github"`
+	UsualRoots   []string     `json:"usual_roots"`
+	Focus        Focus        `json:"focus"`
+	CommitsToday int          `json:"commits_today"`
+	Unpushed     []Unpushed   `json:"unpushed"`
+	GitHub       GitHub       `json:"github"`
+	Tasks        []store.Task `json:"tasks"` // pending first; see sortTasks
 }
 
 // Unpushed is a repository with work that only exists on this machine.

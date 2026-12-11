@@ -51,6 +51,7 @@ type daemon struct {
 	reposAt      time.Time
 	commits      int
 	unpushed     unpushedTracker
+	tasks        []store.Task // sorted, as published
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -96,6 +97,8 @@ func Run(ctx context.Context) error {
 	if d.sess, err = tracker.NewSessions(d.st, d.idle()); err != nil {
 		return err
 	}
+	d.loadTasks()
+	d.purgeTasks(time.Now())
 	if b := d.st.Get(cacheKey); b != nil {
 		var c github.Data
 		if json.Unmarshal(b, &c) == nil {
@@ -181,6 +184,7 @@ func Run(ctx context.Context) error {
 		case <-minute.C:
 			d.countCommits() // also rolls over at midnight
 			check()
+			d.purgeTasks(time.Now())
 			d.publish()
 		case r := <-checked:
 			d.unpushed.finish(r)
@@ -203,7 +207,13 @@ func Run(ctx context.Context) error {
 			case c == "reload-token", c == "refresh" && time.Since(lastFetch) > minFetchGap:
 				fetch()
 			default:
-				if handled, err := configCommand(d.cfgPath, c); err != nil {
+				if handled, err := taskCommand(d.st, c, time.Now()); handled {
+					if err != nil {
+						log.Printf("%v", err)
+					}
+					d.loadTasks()
+					d.publish()
+				} else if handled, err := configCommand(d.cfgPath, c); err != nil {
 					log.Printf("%v", err)
 				} else if handled {
 					reload()
@@ -333,6 +343,28 @@ func usualRoots() []string {
 	return out
 }
 
+func (d *daemon) loadTasks() {
+	l, err := d.st.Tasks()
+	if err != nil {
+		log.Printf("store: %v", err)
+		return
+	}
+	sortTasks(l)
+	d.tasks = l
+}
+
+// purgeTasks deletes the tasks completed longer ago than the user keeps them.
+func (d *daemon) purgeTasks(now time.Time) {
+	keep := time.Duration(d.cfg.Tasks.KeepHours) * time.Hour
+	if !expired(d.tasks, keep, now) {
+		return
+	}
+	if _, err := d.st.PurgeDone(now.Add(-keep)); err != nil {
+		log.Printf("store: %v", err)
+	}
+	d.loadTasks()
+}
+
 func (d *daemon) publish() {
 	now := time.Now()
 	sessions, err := d.st.Since(startOfDay(now).AddDate(0, 0, -6))
@@ -340,7 +372,7 @@ func (d *daemon) publish() {
 		log.Printf("store: %v", err)
 	}
 	b, err := json.Marshal(Snapshot{
-		Config: d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh,
+		Config: d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh, Tasks: d.tasks,
 		Focus: buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now)),
 	})
 	if err != nil {
