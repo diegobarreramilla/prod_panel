@@ -19,6 +19,8 @@ Hecho en el escritorio, cada fase en su rama, sin subir y sin fusionar todavía:
 | 2 | `feat/phone-pairing` | `internal/remote`: QR, TLS fijado, sincronía; Ajustes → Teléfono |
 | 3 | `feat/android-app` | `internal/tasks`, `internal/mobile`, `cmd/prodcore`, `ui/mobile` y `ui/qml/mobile`: la app de Android con el panel |
 | 3b | `feat/android-widget` | `android/`: el widget de tareas de la pantalla de inicio |
+| 3 | `fix/task-time`, `feat/phone-github` | La hora de las tareas con un toque; la cuenta de GitHub propia del teléfono |
+| 5 | `feat/android-release` | El paquete para Play, licencias, copias de seguridad, CI (`docs/PUBLICAR_ANDROID.md`) |
 
 Se fusionan en ese orden, con commits de fusión (`docs/CONTRIBUIR.md`).
 
@@ -333,13 +335,38 @@ parecido en el teléfono a estar sobre el fondo de pantalla.
 - Un código Java/Kotlin mínimo en el paquete Android de Qt para las alarmas, el
   canal de notificaciones y las acciones. El resto, en QML y Go.
 
-## Fase 5 · Publicación (M)
+## Fase 5 · Publicación (M) — hecha en el código
 
-- `.github/workflows/android.yml`: compila Qt para Android y la biblioteca Go
-  (arm64-v8a y x86_64), firma y adjunta el APK a cada versión.
-- Distribución: GitHub Releases (instalable con Obtainium); F-Droid después.
-- Objetivo de tamaño: menos de 35 MB de APK, sin servicio en segundo plano
-  permanente: solo alarmas y `WorkManager`.
+Rama `feat/android-release`. Los pasos que quedan son de una persona (clave
+de subida, cuenta, prueba cerrada, formularios): `docs/PUBLICAR_ANDROID.md`.
+
+- **Tamaño:** de 79 a 56 MB de APK (26,6 MB el `.aab`, menos lo que descarga
+  cada teléfono). Qt buscaba los `import` en todo `ui/qml`, también en los
+  ajustes del escritorio, y metía siete estilos de Quick Controls, los
+  diálogos y más. `ui/CMakeLists.txt` limita la búsqueda al QML del módulo
+  móvil; `scripts/android-check.py` falla si vuelven. Más de la mitad de lo
+  que queda es Qt Core/Gui/Quick/Qml y el núcleo Go (12 MB).
+- **`make android-release`:** el `.aab` firmado con la clave de subida (las
+  variables `QT_ANDROID_KEYSTORE_*`); `ANDROID_VERSION=x.y.z` da el
+  `versionCode` (1.2.3 → 10203).
+- **Comprobaciones:** 16 KB de página en cada `.so`, sin Quick Controls, el
+  paquete firmado. Corren tras `make android` y `make android-release`.
+- **Permisos:** solo `INTERNET` y `ACCESS_NETWORK_STATE`, escritos en el
+  manifiesto; Qt añadía `WRITE_EXTERNAL_STORAGE` por su cuenta.
+- **Copias de seguridad:** las de Android guardan tareas y ajustes, nunca
+  `github.token`, `remote/` ni `pc.json` (`android/res/xml/`).
+- **Ajustes → Acerca de:** la versión y las licencias (`ui/mobile/NOTICE.txt`,
+  de `make android-notice`), en párrafos: un solo texto tan largo se dibujaba
+  con glifos rotos.
+- **Privacidad:** `docs/PRIVACIDAD.md`, la política que pide Play.
+- **CI:** `.github/workflows/android.yml` compila el APK en cada cambio que
+  toca la app y, con una etiqueta `android-v*`, el `.aab` firmado con los
+  secretos del repositorio. Comprueba que `NOTICE.txt` lista cada módulo Go
+  que enlaza el núcleo. No se ha ejecutado todavía: se estrena con el primer
+  push.
+- **Pruebas:** la lectura de horas (`23,20`, `11pm`, 午後…) y las vistas de
+  tareas, en `ui/tests/tst_tasktime.qml`, dentro de `make test`.
+- Distribución: Google Play; después GitHub Releases (Obtainium) y F-Droid.
 
 ## iPhone, más adelante
 
@@ -381,7 +408,7 @@ Una rama por fase, apiladas y fusionadas en orden:
    `feat/phone-github` encima.
 6. `feat/android-widget`: fase 3b (hecha, salvo completar desde el widget).
 7. `feat/android-notifications`: fase 4.
-8. `ci/android`: fase 5.
+8. `feat/android-release`: fase 5 (hecha en el código), adelantada a la 4.
 
 ## Riesgos
 
