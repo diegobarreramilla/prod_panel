@@ -69,7 +69,7 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 
 ### 5. Tareas, avisos y teléfono
 - [x] Mosaico de tareas, editor y `prodpanel task`
-- [ ] Avisos en el escritorio
+- [x] Avisos en el escritorio
 - [ ] Vincular el teléfono (sincronía directa o por Tailscale)
 - [ ] App de Android con avisos; iPhone después
 
