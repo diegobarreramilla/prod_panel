@@ -13,6 +13,13 @@ Column {
     }
     SRow {
         ui: page.ui; label: "GitHub"
+        PText { // the code to type on GitHub, while connecting
+            theme: page.ui.theme
+            readonly property var login: backend.snapshot.github?.login ?? null
+            visible: !!login
+            anchors.verticalCenter: parent.verticalCenter
+            text: login ? page.tr.t("problem.login_code", { code: login.user_code, url: login.url.replace("https://", "") }) : ""
+        }
         SButton { ui: page.ui; text: page.tr.t("set.connect"); onClicked: backend.connectGitHub() }
     }
     SRow {

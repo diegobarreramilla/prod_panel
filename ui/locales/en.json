@@ -26,7 +26,6 @@
   "repos.hidden": "Private",
   "problem.daemon": "The service is not responding. Run: {cmd}",
   "problem.config": "Error in config.toml: {detail}",
-  "problem.login": "To see your GitHub activity, run in a terminal: {cmd}",
   "error.unauthorized": "GitHub rejected the token. Run: {cmd}",
   "error.offline": "No connection to GitHub",
   "error.http": "GitHub replied: {detail}",
@@ -176,5 +175,10 @@
   "notify.github_many": {
     "one": "{n} update on GitHub",
     "other": "{n} updates on GitHub"
-  }
+  },
+  "problem.login_code": "Enter {code} at {url}. Click to open it and copy the code.",
+  "problem.reconnect": "GitHub rejected the token. Click to connect again.",
+  "error.login_denied": "GitHub was not authorized. Click to try again.",
+  "error.login_expired": "The code expired. Click to get a new one.",
+  "set.private_repos": "Include private repositories (when connecting)"
 }

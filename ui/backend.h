@@ -38,6 +38,7 @@ public:
     bool startsAtLogin() const;
     void setStartsAtLogin(bool on);
     Q_INVOKABLE void quitPanel();
+    // The daemon asks GitHub for a code, which arrives in github.login.
     Q_INVOKABLE void connectGitHub();
 
     // Translations: one JSON file per language, built into the binary.

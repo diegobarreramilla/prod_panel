@@ -26,7 +26,6 @@
   "repos.hidden": "已隐藏",
   "problem.daemon": "服务没有响应。请运行：{cmd}",
   "problem.config": "config.toml 有错误：{detail}",
-  "problem.login": "要查看 GitHub 动态，请在终端运行：{cmd}",
   "error.unauthorized": "GitHub 拒绝了令牌。请运行：{cmd}",
   "error.offline": "无法连接 GitHub",
   "error.http": "GitHub 返回：{detail}",
@@ -168,5 +167,10 @@
   },
   "notify.github_many": {
     "other": "GitHub 上有 {n} 条新动态"
-  }
+  },
+  "problem.login_code": "在 {url} 输入 {code}。点击打开该页面并复制代码。",
+  "problem.reconnect": "GitHub 拒绝了令牌。点击重新连接。",
+  "error.login_denied": "未在 GitHub 上授权。点击重试。",
+  "error.login_expired": "代码已过期。点击获取新代码。",
+  "set.private_repos": "包含私有仓库（连接时）"
 }

@@ -26,7 +26,6 @@
   "repos.hidden": "非公開",
   "problem.daemon": "サービスが応答しません。実行: {cmd}",
   "problem.config": "config.toml のエラー: {detail}",
-  "problem.login": "GitHubの活動を表示するにはターミナルで実行: {cmd}",
   "error.unauthorized": "GitHubがトークンを拒否しました。実行: {cmd}",
   "error.offline": "GitHubに接続できません",
   "error.http": "GitHubの応答: {detail}",
@@ -168,5 +167,10 @@
   },
   "notify.github_many": {
     "other": "GitHub に {n} 件の更新"
-  }
+  },
+  "problem.login_code": "{url} で {code} を入力してください。クリックでページを開き、コードをコピーします。",
+  "problem.reconnect": "GitHub がトークンを拒否しました。クリックして再接続。",
+  "error.login_denied": "GitHub で承認されませんでした。クリックして再試行。",
+  "error.login_expired": "コードの有効期限が切れました。クリックして新しいコードを取得。",
+  "set.private_repos": "プライベートリポジトリを含める（接続時）"
 }

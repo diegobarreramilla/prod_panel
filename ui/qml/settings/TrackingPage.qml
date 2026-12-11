@@ -6,12 +6,13 @@ Column {
     id: page
     required property var ui
     // Restored by the "Restore defaults" button.
-    readonly property var keys: ["tracking.daily_goal_hours", "tracking.idle_minutes", "tracking.editors", "tracking.roots", "github.poll_seconds"]
+    readonly property var keys: ["tracking.daily_goal_hours", "tracking.idle_minutes", "tracking.editors", "tracking.roots", "github.poll_seconds", "github.private"]
     readonly property var tr: ui.tr
     SSlider { ui: page.ui; label: page.tr.t("set.goal"); key: "tracking.daily_goal_hours"; from: 0.5; to: 12; step: 0.5; format: v => page.tr.duration(v * 3600) }
     SSlider { ui: page.ui; label: page.tr.t("set.idle"); key: "tracking.idle_minutes"; from: 1; to: 60; format: v => `${v} ${page.tr.t("unit.minute")}` }
     SSlider { ui: page.ui; label: page.tr.t("set.poll"); key: "github.poll_seconds"; from: 30; to: 900; step: 30; format: v => v < 60 ? `${v} ${page.tr.t("unit.second")}` : `${v / 60} ${page.tr.t("unit.minute")}` }
     SSwitch { ui: page.ui; label: page.tr.t("set.editors"); key: "tracking.editors" }
+    SSwitch { ui: page.ui; label: page.tr.t("set.private_repos"); key: "github.private" }
     SRow {
         ui: page.ui; label: page.tr.t("set.roots")
         SButton { ui: page.ui; text: page.tr.t("set.roots_add"); onClicked: picker.open() }
