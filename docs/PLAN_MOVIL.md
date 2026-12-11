@@ -18,6 +18,7 @@ Hecho en el escritorio, cada fase en su rama, sin subir y sin fusionar todavía:
 | 1b | `feat/device-login` | `internal/github/device.go`: GitHub con un código, sin token a mano |
 | 2 | `feat/phone-pairing` | `internal/remote`: QR, TLS fijado, sincronía; Ajustes → Teléfono |
 | 3 | `feat/android-app` | `internal/tasks`, `internal/mobile`, `cmd/prodcore`, `ui/mobile` y `ui/qml/mobile`: la app de Android con el panel |
+| 3b | `feat/android-widget` | `android/`: el widget de tareas de la pantalla de inicio |
 
 Se fusionan en ese orden, con commits de fusión (`docs/CONTRIBUIR.md`).
 
@@ -126,7 +127,7 @@ solo añade lo que únicamente él puede medir:
  │  tareas · sesiones · GitHub      │  TLS mutuo │  QML del panel (mismos temas)   │
  │  avisos (D-Bus / toast)          │◄──────────►│  núcleo Go: tareas, GitHub      │
  │  socket local ─► prodpanel-ui    │ Wi-Fi o    │  avisos locales (AlarmManager)  │
- │  puerto de sincronía (opcional)  │ Tailscale  │  widget de inicio (Kotlin)      │
+ │  puerto de sincronía (opcional)  │ Tailscale  │  widget de inicio (Java)        │
  └──────────────────────────────────┘ (opcional) └─────────────────────────────────┘
 ```
 
@@ -281,17 +282,25 @@ El detalle está en [PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md).
 Un recuadro en la pantalla de inicio, como el del reloj o el del tiempo: lo más
 parecido en el teléfono a estar sobre el fondo de pantalla.
 
-- **2×2:** las tareas del filtro elegido. **4×2:** además, el anillo de tiempo
-  (con PC vinculado) y el estado de la CI.
-- **Kotlin con Jetpack Glance**, no Qt: Android dibuja el widget dentro del
-  lanzador a partir de una plantilla, sin que la app esté en marcha. Cargar Qt
-  cada vez que pide redibujarlo sería lento y gastaría memoria.
+**Hecho** (`android/src/…/TasksWidget.java`), salvo completar desde el widget.
+
+- **2×2:** las tareas pendientes, con el punto de su prioridad y su fecha (las
+  vencidas en rojo) y un "● CI n" discreto si falla alguna. **Más ancho:** además,
+  el anillo de tiempo de hoy, solo si se sincronizó hoy con el PC.
+- **Sigue el tema de la app:** fondo, texto, acento, prioridades, esquinas,
+  transparencia e idioma los decide el QML (`widget.style`) y los guarda el
+  núcleo en `widget.json`; cambiar de tema en la app repinta el widget al
+  momento.
+- **Java con RemoteViews**, no Qt ni Jetpack Glance: Android dibuja el widget
+  dentro del lanzador a partir de una plantilla, sin que la app esté en marcha.
+  Cargar Qt cada vez sería lento y gastaría memoria, y Glance pediría Kotlin y
+  Compose en la compilación de Qt, que solo trae Java.
 - Lee `widget.json`, que el núcleo Go escribe en cada cambio (tareas,
   sincronía, GitHub) junto con los colores del tema. Android lo refresca además
   cada 30 minutos como mínimo.
-- **Se puede tocar:** el círculo completa la tarea (casillas nativas, Android 12
-  o posterior), el + abre el editor y el resto abre la app. Completar lanza una
-  tarea corta en segundo plano que carga solo la biblioteca Go, sin Qt.
+- **Al tocarlo abre la app.** Pendiente: que el círculo complete la tarea
+  (casillas nativas, Android 12 o posterior) con una tarea corta en segundo plano
+  que cargue solo la biblioteca Go, sin Qt.
 - Límites: sin animaciones (el tachado es instantáneo), fuentes del sistema y el
   anillo como imagen generada.
 
@@ -340,8 +349,8 @@ internal/mobile/        funciones que exporta la biblioteca Go para Android
 ui/qml/                 QML compartido: temas, mosaicos, editor
 ui/qml/mobile/          MobileMain.qml y las adaptaciones táctiles
 ui/locales/             los diez idiomas, para escritorio y móvil
-android/                proyecto Gradle: Kotlin (alarmas, avisos, widget de
-                        inicio), manifiesto e iconos
+android/                lo propio de Android: manifiesto, iconos, el widget
+                        de inicio en Java (y luego alarmas y avisos)
 .github/workflows/android.yml   solo si cambian android/, ui/ o internal/
 ```
 
@@ -359,7 +368,7 @@ Una rama por fase, apiladas y fusionadas en orden:
 3. `feat/device-login`: fase 1b (hecha).
 4. `feat/phone-pairing`: fase 2 (hecha).
 5. `feat/android-app`: fase 3 (hecha, salvo GitHub en el teléfono).
-6. `feat/android-widget`: fase 3b.
+6. `feat/android-widget`: fase 3b (hecha, salvo completar desde el widget).
 7. `feat/android-notifications`: fase 4.
 8. `ci/android`: fase 5.
 
