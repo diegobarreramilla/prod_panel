@@ -22,6 +22,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/notify"
 	"github.com/diegobarreramilla/prod_panel/internal/remote"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
+	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
 )
 
@@ -263,7 +264,7 @@ func Run(ctx context.Context) error {
 					remind()
 				}
 			default:
-				if handled, err := taskCommand(d.st, c, time.Now()); handled {
+				if handled, err := tasks.Command(d.st, c, time.Now()); handled {
 					if err != nil {
 						log.Printf("%v", err)
 					}
@@ -459,7 +460,7 @@ func (d *daemon) loadTasks() {
 		log.Printf("store: %v", err)
 		return
 	}
-	sortTasks(l)
+	tasks.Sort(l)
 	d.tasks = l
 }
 
@@ -473,7 +474,7 @@ func (d *daemon) purgeTasks(now time.Time) {
 		}
 	}
 	keep := time.Duration(d.cfg.Tasks.KeepHours) * time.Hour
-	if !expired(d.tasks, keep, now) {
+	if !tasks.Expired(d.tasks, keep, now) {
 		return
 	}
 	if _, err := d.st.PurgeDone(now.Add(-keep)); err != nil {

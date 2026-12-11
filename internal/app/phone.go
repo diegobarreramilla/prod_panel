@@ -15,6 +15,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/github"
 	"github.com/diegobarreramilla/prod_panel/internal/remote"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
+	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 )
 
 // Phone is what the settings show about phones; see docs/PROTOCOLO_MOVIL.md.
@@ -91,7 +92,7 @@ func (d *daemon) mergeFromPhone(l []store.Task) error {
 			return errors.New("task without a valid uid")
 		}
 		if !t.Deleted {
-			if err := CleanTask(t); err != nil {
+			if err := tasks.Clean(t); err != nil {
 				return err
 			}
 		}
