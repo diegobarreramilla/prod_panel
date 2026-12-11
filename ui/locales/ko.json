@@ -215,5 +215,16 @@
   "mobile.error.update_pc": "PC의 ProdPanel을 업데이트하세요.",
   "mobile.error.update_phone": "이 휴대폰의 ProdPanel을 업데이트하세요.",
   "mobile.error.bad_message": "PC가 예상치 못한 응답을 보냈습니다.",
-  "mobile.error.bad_link": "ProdPanel 연결 링크가 아닙니다."
+  "mobile.error.bad_link": "ProdPanel 연결 링크가 아닙니다.",
+  "touch.problem.connect": "여기를 탭하여 GitHub 연결",
+  "touch.problem.login_code": "{url}에서 {code}를 입력하세요. 탭하면 페이지를 열고 코드를 복사합니다.",
+  "touch.problem.reconnect": "GitHub가 토큰을 거부했습니다. 탭하여 다시 연결하세요.",
+  "touch.error.login_denied": "GitHub에서 승인되지 않았습니다. 탭하여 다시 시도하세요.",
+  "touch.error.login_expired": "코드가 만료되었습니다. 탭하여 새 코드를 받으세요.",
+  "mobile.github_hint": "계정을 연결하면 풀 리퀘스트, 리뷰, 활동을 볼 수 있습니다.",
+  "mobile.github_hint_pc": "PC가 보낸 GitHub 데이터를 보고 있습니다. 계정을 연결하면 PC 없이도 볼 수 있습니다.",
+  "mobile.connect": "GitHub 연결",
+  "mobile.disconnect": "연결 해제",
+  "mobile.login_code": "이 휴대폰을 연결하려면 GitHub에서 {code}를 입력하세요.",
+  "mobile.open_github": "복사하고 GitHub 열기"
 }

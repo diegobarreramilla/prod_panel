@@ -42,7 +42,6 @@ type pcFile struct {
 // Core is a running phone core.
 type Core struct {
 	cmds    chan string
-	results chan syncResult
 	done    chan struct{}
 	stopped chan struct{}
 }
@@ -71,6 +70,10 @@ type core struct {
 	widget    []byte // widget.json as last written
 	widgetRev int
 	results   chan syncResult
+
+	gh      ghState
+	fetched chan fetchResult
+	logins  chan loginEvent
 }
 
 // Start opens the phone's data in dir (the app's private storage) and calls
@@ -89,15 +92,18 @@ func Start(dir, name string, emit func([]byte)) (*Core, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &core{dir: dir, name: name, id: id, st: st, emit: emit, results: make(chan syncResult, 1), settings: loadSettings(dir)}
+	c := &core{dir: dir, name: name, id: id, st: st, emit: emit, settings: loadSettings(dir),
+		results: make(chan syncResult, 1), fetched: make(chan fetchResult, 1), logins: make(chan loginEvent, 1)}
 	c.pc = c.loadPC()
-	k := &Core{cmds: make(chan string, 16), results: c.results, done: make(chan struct{}), stopped: make(chan struct{})}
+	c.loadGitHub()
+	k := &Core{cmds: make(chan string, 16), done: make(chan struct{}), stopped: make(chan struct{})}
 	go c.run(k)
 	return k, nil
 }
 
-// Send queues a command line: "task <verb> <json>" and "set <key> <json>"
-// as on the desktop, "pair <uri>", "sync" or "unpair".
+// Send queues a command line: "task <verb> <json>", "set <key> <json>",
+// "login" and "login cancel" as on the desktop, and "logout", "pair <uri>",
+// "sync" (with the PC and GitHub) or "unpair".
 func (k *Core) Send(line string) {
 	select {
 	case k.cmds <- line:
@@ -121,10 +127,12 @@ func (c *core) run(k *Core) {
 	defer c.st.Close()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	defer c.gh.stopLogin()
 	c.publish()
 	if c.pc != nil {
 		c.startSync(ctx, "")
 	}
+	c.fetchGitHub(ctx)
 	tick := time.NewTicker(5 * time.Minute) // while the app is open
 	defer tick.Stop()
 	for {
@@ -138,9 +146,16 @@ func (c *core) run(k *Core) {
 			}
 		case r := <-c.results:
 			c.finishSync(ctx, r)
+		case r := <-c.fetched:
+			c.fetchDone(ctx, r)
+		case e := <-c.logins:
+			c.loginStep(ctx, e)
 		case <-tick.C:
 			if c.pc != nil {
 				c.startSync(ctx, "")
+			}
+			if time.Since(c.gh.last) >= githubEvery {
+				c.fetchGitHub(ctx)
 			}
 		}
 		c.publish()
@@ -148,12 +163,18 @@ func (c *core) run(k *Core) {
 }
 
 func (c *core) command(ctx context.Context, line string) error {
+	if ok, err := c.githubCommand(ctx, line); ok {
+		return err
+	}
 	switch {
 	case line == "sync":
-		if c.pc == nil {
-			return errors.New("no PC paired")
+		if c.pc == nil && c.gh.token == "" {
+			return errors.New("nothing to sync with")
 		}
-		c.startSync(ctx, "")
+		if c.pc != nil {
+			c.startSync(ctx, "")
+		}
+		c.fetchGitHub(ctx)
 		return nil
 	case strings.HasPrefix(line, "pair "):
 		if c.syncing {

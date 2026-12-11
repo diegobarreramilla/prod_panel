@@ -226,5 +226,16 @@
   "mobile.error.update_pc": "Update ProdPanel on the PC.",
   "mobile.error.update_phone": "Update ProdPanel on this phone.",
   "mobile.error.bad_message": "The PC answered something unexpected.",
-  "mobile.error.bad_link": "That is not a ProdPanel pairing link."
+  "mobile.error.bad_link": "That is not a ProdPanel pairing link.",
+  "touch.problem.connect": "Tap here to connect GitHub",
+  "touch.problem.login_code": "Enter {code} at {url}. Tap to open it and copy the code.",
+  "touch.problem.reconnect": "GitHub rejected the token. Tap to connect again.",
+  "touch.error.login_denied": "GitHub was not authorized. Tap to try again.",
+  "touch.error.login_expired": "The code expired. Tap to get a new one.",
+  "mobile.github_hint": "Connect your account to see your pull requests, reviews and activity.",
+  "mobile.github_hint_pc": "You are seeing the GitHub data your PC sends. Connect your account to have it without the PC too.",
+  "mobile.connect": "Connect GitHub",
+  "mobile.disconnect": "Disconnect",
+  "mobile.login_code": "Enter {code} on GitHub to connect this phone.",
+  "mobile.open_github": "Copy and open GitHub"
 }

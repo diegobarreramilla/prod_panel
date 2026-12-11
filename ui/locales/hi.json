@@ -226,5 +226,16 @@
   "mobile.error.update_pc": "PC पर ProdPanel अपडेट करें।",
   "mobile.error.update_phone": "इस फ़ोन पर ProdPanel अपडेट करें।",
   "mobile.error.bad_message": "PC ने अप्रत्याशित उत्तर दिया।",
-  "mobile.error.bad_link": "यह ProdPanel का जोड़ने वाला लिंक नहीं है।"
+  "mobile.error.bad_link": "यह ProdPanel का जोड़ने वाला लिंक नहीं है।",
+  "touch.problem.connect": "GitHub जोड़ने के लिए यहाँ टैप करें",
+  "touch.problem.login_code": "{url} पर {code} दर्ज करें। खोलने और कोड कॉपी करने के लिए टैप करें।",
+  "touch.problem.reconnect": "GitHub ने टोकन अस्वीकार कर दिया। फिर से जोड़ने के लिए टैप करें।",
+  "touch.error.login_denied": "GitHub पर अनुमति नहीं मिली। फिर से कोशिश करने के लिए टैप करें।",
+  "touch.error.login_expired": "कोड की समय-सीमा खत्म हो गई। नया कोड पाने के लिए टैप करें।",
+  "mobile.github_hint": "अपने पुल रिक्वेस्ट, रिव्यू और गतिविधि देखने के लिए अपना खाता जोड़ें।",
+  "mobile.github_hint_pc": "आप PC से भेजा गया GitHub डेटा देख रहे हैं। PC के बिना भी देखने के लिए अपना खाता जोड़ें।",
+  "mobile.connect": "GitHub जोड़ें",
+  "mobile.disconnect": "हटाएँ",
+  "mobile.login_code": "इस फ़ोन को जोड़ने के लिए GitHub पर {code} दर्ज करें।",
+  "mobile.open_github": "कॉपी करें और GitHub खोलें"
 }

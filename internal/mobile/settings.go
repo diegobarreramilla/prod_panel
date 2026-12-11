@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+
+	"github.com/diegobarreramilla/prod_panel/internal/github"
 )
 
 // Settings are the phone's own options, in settings.json. The UI changes them
@@ -20,6 +22,8 @@ type Settings struct {
 	Stats     []string `json:"stats"`
 	Private   bool     `json:"private"`
 	TasksView string   `json:"tasks_view"`
+	// Also private repositories, asked for when connecting GitHub.
+	PrivateRepos bool `json:"private_repos"`
 	// Colors and texts of the home screen widget, from the app, which knows
 	// the themes and the languages. Passed on in widget.json as they are.
 	WidgetStyle json.RawMessage `json:"widget_style,omitempty"`
@@ -87,6 +91,8 @@ func (s *Settings) set(key string, value []byte) error {
 		s.Stats, err = ids()
 	case "panel.private":
 		err = json.Unmarshal(value, &s.Private)
+	case "github.private":
+		err = json.Unmarshal(value, &s.PrivateRepos)
 	case "tasks.view":
 		s.TasksView, err = str(func(v string) bool { return slices.Contains(taskViews, v) })
 	case "widget.style":
@@ -123,6 +129,9 @@ type Config struct {
 	Tasks struct {
 		View string `json:"view"`
 	} `json:"tasks"`
+	GitHub struct {
+		Private bool `json:"private"`
+	} `json:"github"`
 	// What the phone's settings show: the theme as chosen ("pc" included).
 	Phone struct {
 		Theme string `json:"theme"`
@@ -137,6 +146,13 @@ type Look struct {
 	Text       string `json:"text"`
 	Radius     int    `json:"radius"`
 	Border     bool   `json:"border"`
+}
+
+func (s Settings) githubScope() string {
+	if s.PrivateRepos {
+		return github.ScopePrivate
+	}
+	return github.ScopePublic
 }
 
 // config resolves the settings: following the PC takes its look, if known.
@@ -155,6 +171,7 @@ func (s Settings) config(pc *Look) Config {
 	p.Opacity, p.Density = 1, "normal"
 	p.Widgets, p.Stats, p.Private = s.Widgets, s.Stats, s.Private
 	c.Tasks.View = s.TasksView
+	c.GitHub.Private = s.PrivateRepos
 	c.Phone.Theme = s.Theme
 	return c
 }

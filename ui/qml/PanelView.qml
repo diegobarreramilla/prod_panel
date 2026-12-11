@@ -38,15 +38,17 @@ Item {
     readonly property var login: gh.login ?? null
     readonly property bool canConnect: connected && !snap.config_error && !login
         && (gh.status === "disconnected" || gh.error_code === "unauthorized" || /^login_/.test(gh.error_code ?? ""))
+    // Texts that say "click" have a "touch." version that says "tap".
+    readonly property string tap: touch ? "touch." : ""
     readonly property string problem: {
         if (!connected && backend.standalone) return tr.t("problem.starting")
         if (!connected) return tr.t("problem.daemon", { cmd: "systemctl --user start prodpanel" })
         if (snap.config_error) return tr.t("problem.config", { detail: snap.config_error })
         // The code is all GitHub sends: letters, digits and a dash.
-        if (login) return tr.t("problem.login_code", { code: `<b>${login.user_code.replace(/[^\w-]/g, "")}</b>`, url: login.url.replace("https://", "") })
-        if (canConnect && /^login_/.test(gh.error_code ?? "")) return tr.t("error." + gh.error_code)
-        if (canConnect && gh.error_code === "unauthorized") return tr.t("problem.reconnect")
-        if (canConnect) return tr.t("problem.connect")
+        if (login) return tr.t(tap + "problem.login_code", { code: `<b>${login.user_code.replace(/[^\w-]/g, "")}</b>`, url: login.url.replace("https://", "") })
+        if (canConnect && /^login_/.test(gh.error_code ?? "")) return tr.t(tap + "error." + gh.error_code)
+        if (canConnect && gh.error_code === "unauthorized") return tr.t(tap + "problem.reconnect")
+        if (canConnect) return tr.t(tap + "problem.connect")
         if (gh.status === "error") return gh.error_code ? tr.t("error." + gh.error_code, { detail: gh.error, cmd: "prodpanel login" }) : gh.error
         return ""
     }

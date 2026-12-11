@@ -215,5 +215,16 @@
   "mobile.error.update_pc": "请更新电脑上的 ProdPanel。",
   "mobile.error.update_phone": "请更新这部手机上的 ProdPanel。",
   "mobile.error.bad_message": "电脑返回了意外的响应。",
-  "mobile.error.bad_link": "这不是 ProdPanel 配对链接。"
+  "mobile.error.bad_link": "这不是 ProdPanel 配对链接。",
+  "touch.problem.connect": "轻点此处连接 GitHub",
+  "touch.problem.login_code": "在 {url} 输入 {code}。轻点即可打开页面并复制代码。",
+  "touch.problem.reconnect": "GitHub 拒绝了令牌。轻点以重新连接。",
+  "touch.error.login_denied": "未在 GitHub 上授权。轻点重试。",
+  "touch.error.login_expired": "代码已过期。轻点获取新代码。",
+  "mobile.github_hint": "连接你的账号，查看你的拉取请求、审查和动态。",
+  "mobile.github_hint_pc": "你看到的是电脑发来的 GitHub 数据。连接你的账号，没有电脑时也能看到。",
+  "mobile.connect": "连接 GitHub",
+  "mobile.disconnect": "断开连接",
+  "mobile.login_code": "在 GitHub 上输入 {code} 以连接此手机。",
+  "mobile.open_github": "复制并打开 GitHub"
 }

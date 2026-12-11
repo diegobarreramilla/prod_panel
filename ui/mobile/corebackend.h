@@ -35,7 +35,10 @@ public:
     Q_INVOKABLE void pair(const QString &uri);
     Q_INVOKABLE void sync();
     Q_INVOKABLE void unpair();
-    Q_INVOKABLE void connectGitHub() {} // the phone uses the PC's GitHub for now
+    // GitHub's device login; the panel then shows the code. Cancel stops it.
+    Q_INVOKABLE void connectGitHub() { send("login"); }
+    Q_INVOKABLE void cancelGitHub() { send("login cancel"); }
+    Q_INVOKABLE void disconnectGitHub() { send("logout"); }
     Q_INVOKABLE void openSettings() { Q_EMIT settingsRequested(); }
 
     // Translations, as on the desktop.

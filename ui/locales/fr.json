@@ -226,5 +226,16 @@
   "mobile.error.update_pc": "Mettez à jour ProdPanel sur le PC.",
   "mobile.error.update_phone": "Mettez à jour ProdPanel sur ce téléphone.",
   "mobile.error.bad_message": "Le PC a répondu quelque chose d'inattendu.",
-  "mobile.error.bad_link": "Ce n'est pas un lien d'association ProdPanel."
+  "mobile.error.bad_link": "Ce n'est pas un lien d'association ProdPanel.",
+  "touch.problem.connect": "Touchez ici pour connecter GitHub",
+  "touch.problem.login_code": "Saisissez {code} sur {url}. Touchez pour l'ouvrir et copier le code.",
+  "touch.problem.reconnect": "GitHub a refusé le jeton. Touchez pour vous reconnecter.",
+  "touch.error.login_denied": "GitHub n'a pas été autorisé. Touchez pour réessayer.",
+  "touch.error.login_expired": "Le code a expiré. Touchez pour en obtenir un autre.",
+  "mobile.github_hint": "Connectez votre compte pour voir vos pull requests, revues et activité.",
+  "mobile.github_hint_pc": "Vous voyez les données GitHub envoyées par le PC. Connectez votre compte pour les avoir aussi sans lui.",
+  "mobile.connect": "Connecter GitHub",
+  "mobile.disconnect": "Déconnecter",
+  "mobile.login_code": "Saisissez {code} sur GitHub pour connecter ce téléphone.",
+  "mobile.open_github": "Copier et ouvrir GitHub"
 }
