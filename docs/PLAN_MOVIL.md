@@ -50,6 +50,9 @@ Hoy una tarea tiene un `id` entero, que solo es único en un equipo.
   días. Un dispositivo que lleve más tiempo sin sincronizar recibe una copia completa.
 - Migración automática en `store.Open`; prueba con una base de datos de la versión
   actual.
+- **Versión de protocolo** en el estado (`"protocol": 1`). El PC y el teléfono no
+  siempre tendrán la misma versión instalada: el que vea una versión mayor que la
+  suya pide actualizar, en lugar de fallar sin explicar por qué.
 
 ## Fase 1 · Avisos en el escritorio (M)
 
@@ -171,6 +174,27 @@ El mismo QML y el mismo núcleo Go (como `c-archive`). Cambia lo nativo:
 `UNUserNotificationCenter` para los avisos locales y `BGAppRefreshTask` para la
 sincronía en segundo plano, que iOS ejecuta cuando quiere: los avisos de GitHub
 serían menos fiables que en Android sin un servicio de push.
+
+## Repositorio
+
+**El mismo repositorio**, no uno aparte: la app comparte el QML, los idiomas (y su
+prueba), el código Go y el protocolo. Así un cambio que toca daemon, escritorio y
+móvil va en una sola rama y un solo PR, y las pruebas lo cubren todo a la vez.
+
+```
+internal/mobile/        funciones que exporta la biblioteca Go para Android
+ui/qml/                 QML compartido: temas, mosaicos, editor
+ui/qml/mobile/          MobileMain.qml y las adaptaciones táctiles
+ui/locales/             los diez idiomas, para escritorio y móvil
+android/                proyecto Gradle: Kotlin (alarmas, avisos, widget de
+                        inicio), manifiesto e iconos
+.github/workflows/android.yml   solo si cambian android/, ui/ o internal/
+```
+
+- Etiquetas de versión separadas: `v0.2.0` para el escritorio, `android-v0.1.0`
+  para la app, cada una a su ritmo.
+- Separarlo solo tendría sentido si otra persona llevara el móvil o dejara de
+  compartir código; dividir un repositorio después es fácil, juntar dos no.
 
 ## Orden de trabajo
 
