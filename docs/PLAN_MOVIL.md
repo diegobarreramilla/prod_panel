@@ -17,8 +17,7 @@ Hecho en el escritorio, cada fase en su rama, sin subir y sin fusionar todavía:
 | 1 | `feat/notifications` | `internal/notify`, `internal/i18n`, `internal/app/notices.go` |
 | 1b | `feat/device-login` | `internal/github/device.go`: GitHub con un código, sin token a mano |
 | 2 | `feat/phone-pairing` | `internal/remote`: QR, TLS fijado, sincronía; Ajustes → Teléfono |
-
-| 3 (en curso) | `feat/android-app` | `internal/tasks`, `internal/mobile` y `cmd/prodcore` y `ui/mobile`: el núcleo del teléfono dentro de una app Qt |
+| 3 | `feat/android-app` | `internal/tasks`, `internal/mobile`, `cmd/prodcore`, `ui/mobile` y `ui/qml/mobile`: la app de Android con el panel |
 
 Se fusionan en ese orden, con commits de fusión (`docs/CONTRIBUIR.md`).
 
@@ -37,13 +36,37 @@ emulador de Android 17 con la app para arm64.
   x86_64 ejecuta apps arm64 traduciéndolas, así que basta con arm64.
 - Ojo al probar: un programa lanzado con `adb shell` no lleva ese filtro; solo
   una app de verdad lo muestra.
-- `ui/mobile/qml/Probe.qml` es la pantalla provisional del prototipo; la
-  sustituye `MobileMain.qml`.
 
 La interfaz de la biblioteca (`cmd/prodcore`) es la del escritorio con otro
 transporte: `pp_start(dir, nombre, callback, ctx)` entrega cada estado completo
 en JSON al callback; `pp_send(línea)` acepta `task …` como el daemon, y además
-`pair <uri>`, `sync` y `unpair`; `pp_stop` lo cierra.
+`pair <uri>`, `sync`, `unpair` y `set <clave> <json>`; `pp_stop` lo cierra.
+
+**Fase 3, la app: hecha** (salvo lo que queda abajo). Es el panel del PC en el
+teléfono: los mismos mosaicos, temas, idiomas y editor de tareas, en una columna
+que se adapta al ancho.
+
+- El estado que recibe el QML tiene la forma del del escritorio
+  (`internal/mobile/snapshot.go`), así que `PanelView.qml` y los mosaicos se usan
+  tal cual. Los datos que solo tiene el PC (tiempo, racha, CI, revisiones) llegan
+  en la sincronía y se guardan en `pc.json`.
+- Ajustes propios del teléfono en `settings.json` (`internal/mobile/settings.go`):
+  idioma, tema, mosaicos, cifras, privado. El tema por defecto es **"Como el
+  PC"**: el aspecto del panel del escritorio (`PhoneLook`) viaja con la sincronía.
+- Vertical y horizontal: tantas columnas de mosaicos como quepan (2 en un móvil
+  en vertical, 4 en horizontal, hasta 6 en una tableta) y la escala ajusta el
+  ancho. De borde a borde, con los márgenes seguros de Android.
+- Hojas inferiores para los ajustes y para el editor (`TaskForm.qml`, el
+  formulario que también usa la ventana del escritorio), por encima del teclado
+  (`adjustResize`).
+- Atrás cierra la hoja abierta; tirar hacia abajo sincroniza; cada 5 minutos con
+  la app abierta también.
+- Vincular: el enlace `prodpanel://pair?…` del QR abre la app (la cámara del
+  teléfono lo lee) o se pega en Ajustes.
+- Se dibuja con el renderizador por software, como el escritorio: con la GPU del
+  emulador los rectángulos redondeados salían rayados.
+- Queda: GitHub propio del teléfono (inicio de sesión con código, fase 1b), los
+  detalles que en el PC salen al señalar, el tamaño del APK y la firma.
 
 ### Si dejara de poder cargarse
 
@@ -226,14 +249,15 @@ El detalle está en [PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md).
   prioridad), `I18n.qml` y `ui/locales/`, `PText`, `TaskTime.qml` y los mosaicos.
 - **Nuevo:** `MobileMain.qml`, una columna desplazable con los mosaicos en la
   disposición vertical (2 columnas de 168 dp caben en un móvil de 360 dp, a escala
-  del ancho). El tema sigue al del PC o al modo claro/oscuro del teléfono.
+  del ancho). El tema sigue al del PC, al modo claro/oscuro del teléfono o a uno
+  elegido.
 - **Adaptado a lo táctil** (no hay "señalar"):
 
 | Escritorio | Teléfono |
 |---|---|
-| Detalle al señalar | Detalle al tocar el mosaico |
+| Detalle al señalar | Pendiente; tocar abre el enlace, como un clic |
 | Círculo para completar | Igual, con la zona táctil a 44 dp |
-| × al señalar una tarea hecha | Deslizar a la izquierda |
+| × al señalar una tarea hecha | × siempre visible en las hechas |
 | Doble clic para editar | Tocar la tarea; el editor sale como hoja inferior |
 | Rueda | Desplazamiento táctil |
 | — | Tirar hacia abajo para sincronizar |
@@ -334,7 +358,7 @@ Una rama por fase, apiladas y fusionadas en orden:
 2. `feat/notifications`: fase 1 (hecha). Es útil por sí sola, aunque no exista el móvil.
 3. `feat/device-login`: fase 1b (hecha).
 4. `feat/phone-pairing`: fase 2 (hecha).
-5. `feat/android-app`: fase 3 (en curso: prototipo superado).
+5. `feat/android-app`: fase 3 (hecha, salvo GitHub en el teléfono).
 6. `feat/android-widget`: fase 3b.
 7. `feat/android-notifications`: fase 4.
 8. `ci/android`: fase 5.
