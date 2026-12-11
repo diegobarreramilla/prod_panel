@@ -18,15 +18,41 @@ Hecho en el escritorio, cada fase en su rama, sin subir y sin fusionar todavía:
 | 1b | `feat/device-login` | `internal/github/device.go`: GitHub con un código, sin token a mano |
 | 2 | `feat/phone-pairing` | `internal/remote`: QR, TLS fijado, sincronía; Ajustes → Teléfono |
 
+| 3 (en curso) | `feat/android-app` | `internal/tasks`, `internal/mobile` y `cmd/prodcore`: el núcleo del teléfono como biblioteca |
+
 Se fusionan en ese orden, con commits de fusión (`docs/CONTRIBUIR.md`).
 
-**Siguiente: fase 3, la app de Android.** Lo primero es el prototipo de riesgo:
-una app Qt para Android que cargue una biblioteca Go (`-buildmode=c-shared`,
-con el NDK) y llame a `remote.Sync` y a `store`. Si eso funciona, el resto es
-QML que ya existe. Lo que el núcleo Go del teléfono debe exponer ya está escrito
-y probado: `remote.LoadIdentity`, `remote.Pair`, `remote.Connect` y
-`remote.Sync`, `store.Open` / `Tasks` / `Merge` / `Changes`, y
-`github.StartLogin` / `FinishLogin`.
+**Fase 3, prototipo de riesgo: la mitad Go, superada.** `make android-core`
+compila el núcleo (`internal/mobile`) para arm64-v8a y x86_64 con el NDK, unos
+10 MB por arquitectura. En un emulador de Android 17, cargado con `dlopen`
+desde un programa en C, guarda tareas en SQLite, las conserva al reiniciar, se
+vincula con un PC por el QR y sincroniza en los dos sentidos sobre TLS.
+
+Falta la otra mitad: cargarlo desde una app Qt para Android. Hace falta Qt 6
+para Android (`android_arm64_v8a` y `android_x86_64`, de la misma versión que
+el Qt de escritorio) y un JDK 17 o 21 para Gradle.
+
+La interfaz de la biblioteca (`cmd/prodcore`) es la del escritorio con otro
+transporte: `pp_start(dir, nombre, callback, ctx)` entrega cada estado completo
+en JSON al callback; `pp_send(línea)` acepta `task …` como el daemon, y además
+`pair <uri>`, `sync` y `unpair`; `pp_stop` lo cierra.
+
+### Si Qt no puede cargar el núcleo Go
+
+El núcleo ya funciona en Android, así que lo que podría fallar es convivir en
+el mismo proceso que Qt y la máquina virtual de Android: las señales (Go y ART
+usan las dos `SIGSEGV`), los hilos o el orden de carga. Las alternativas, de
+menos a más trabajo:
+
+| Plan | Cómo | Coste |
+|---|---|---|
+| **B: el núcleo como proceso aparte** | El binario Go va en el APK como `libprodcored.so` (Android solo deja ejecutar desde `nativeLibraryDir`) y la app lo arranca como hijo y le habla por stdin/stdout con las mismas líneas JSON. Es lo que ya hace el escritorio con `daemon --with-parent` | S: el `Backend` cambia de transporte. Android puede matar el hijo aparte: la app lo vuelve a lanzar |
+| C: `gomobile bind` | El núcleo como `.aar` con API Java; Qt lo llama por JNI (`QJniObject`) | M: código de unión en Java y C++ |
+| D: núcleo en C++ | Reescribir almacén, mezcla, HLC y cliente TLS con Qt (`QSqlDatabase`, `QSslSocket`) | L: dos implementaciones de las reglas, con pruebas cruzadas contra la de Go |
+| E: app nativa en Kotlin | Compose para la interfaz y el núcleo con `gomobile` | L: se pierde el QML compartido (temas, mosaicos, idiomas) |
+
+El plan B conserva todo lo decidido y es el mismo modelo de dos procesos del
+escritorio, así que es el primero que se prueba si falla la carga directa.
 
 Para comprobar la fase 2 sin teléfono: `go test -race ./internal/remote` simula
 PC y teléfono con almacenes reales. Con el daemon de verdad, en Ajustes →
@@ -300,7 +326,7 @@ Una rama por fase, apiladas y fusionadas en orden:
 2. `feat/notifications`: fase 1 (hecha). Es útil por sí sola, aunque no exista el móvil.
 3. `feat/device-login`: fase 1b (hecha).
 4. `feat/phone-pairing`: fase 2 (hecha).
-5. `feat/android-app`: fase 3.
+5. `feat/android-app`: fase 3 (en curso: el núcleo Go ya funciona en Android).
 6. `feat/android-widget`: fase 3b.
 7. `feat/android-notifications`: fase 4.
 8. `ci/android`: fase 5.
