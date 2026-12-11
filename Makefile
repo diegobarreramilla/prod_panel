@@ -69,7 +69,7 @@ android-core:
 	  go build -trimpath -buildvcs=false -ldflags="-s -w -extldflags=-Wl,-soname,libprodcore.so" \
 	  -buildmode=c-shared -o build/android/arm64-v8a/libprodcore.so ./cmd/prodcore
 android: android-core
-	$(QT_ANDROID)/bin/qt-cmake -S ui/mobile -B build/mobile -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=/usr \
+	$(QT_ANDROID)/bin/qt-cmake -S ui -B build/mobile -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=/usr \
 	  -DANDROID_SDK_ROOT=$(ANDROID_SDK) -DANDROID_NDK_ROOT=$(ANDROID_NDK)
 	cmake --build build/mobile --parallel --target apk
 	@echo "APK sin firmar: build/mobile/android-build/prodpanel-mobile.apk"

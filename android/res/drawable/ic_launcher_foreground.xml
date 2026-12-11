@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The time ring of the panel: a track and three quarters of the day's goal. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,33 a21,21 0 1,1 0,42 a21,21 0 1,1 0,-42"
+        android:strokeWidth="6"
+        android:strokeColor="#26f5f5f7" />
+    <path
+        android:pathData="M54,33 A21,21 0 1,1 33,54"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeColor="#409cff" />
+</vector>

@@ -215,5 +215,25 @@
     "one": "{n} день назад",
     "few": "{n} дня назад",
     "many": "{n} дней назад"
-  }
+  },
+  "mobile.settings": "Настройки",
+  "mobile.done": "Готово",
+  "mobile.theme_pc": "Как на ПК",
+  "mobile.computer": "Компьютер",
+  "mobile.pair_hint": "На ПК откройте Настройки → Телефон → Связать и отсканируйте код камерой этого телефона.",
+  "mobile.paste": "или вставьте сюда ссылку из кода",
+  "mobile.pairing": "Связывание…",
+  "mobile.synced": "синхронизировано {when}",
+  "mobile.syncing": "синхронизация…",
+  "mobile.sync": "Синхронизировать",
+  "mobile.pull": "Отпустите для синхронизации",
+  "mobile.never": "ещё не синхронизировано",
+  "mobile.date": "dddd, d MMMM",
+  "mobile.error.offline": "нет связи с ПК",
+  "mobile.error.unpaired": "ПК больше не знает этот телефон: свяжите его снова.",
+  "mobile.error.bad_secret": "Код неверный или устарел: получите новый на ПК.",
+  "mobile.error.update_pc": "Обновите ProdPanel на ПК.",
+  "mobile.error.update_phone": "Обновите ProdPanel на этом телефоне.",
+  "mobile.error.bad_message": "ПК ответил неожиданно.",
+  "mobile.error.bad_link": "Это не ссылка для связи ProdPanel."
 }

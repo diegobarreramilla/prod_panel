@@ -204,5 +204,25 @@
   "phone.days_ago": {
     "one": "{n} दिन पहले",
     "other": "{n} दिन पहले"
-  }
+  },
+  "mobile.settings": "सेटिंग्स",
+  "mobile.done": "हो गया",
+  "mobile.theme_pc": "PC जैसा",
+  "mobile.computer": "कंप्यूटर",
+  "mobile.pair_hint": "PC पर सेटिंग्स → फ़ोन → जोड़ें खोलें और इस फ़ोन के कैमरे से कोड स्कैन करें।",
+  "mobile.paste": "या कोड का लिंक यहाँ चिपकाएँ",
+  "mobile.pairing": "जोड़ा जा रहा है…",
+  "mobile.synced": "{when} सिंक हुआ",
+  "mobile.syncing": "सिंक हो रहा है…",
+  "mobile.sync": "सिंक करें",
+  "mobile.pull": "सिंक के लिए छोड़ें",
+  "mobile.never": "अभी सिंक नहीं हुआ",
+  "mobile.date": "dddd, d MMMM",
+  "mobile.error.offline": "PC से संपर्क नहीं",
+  "mobile.error.unpaired": "PC अब इस फ़ोन को नहीं पहचानता: फिर से जोड़ें।",
+  "mobile.error.bad_secret": "कोड गलत है या समाप्त हो गया: PC पर नया कोड लें।",
+  "mobile.error.update_pc": "PC पर ProdPanel अपडेट करें।",
+  "mobile.error.update_phone": "इस फ़ोन पर ProdPanel अपडेट करें।",
+  "mobile.error.bad_message": "PC ने अप्रत्याशित उत्तर दिया।",
+  "mobile.error.bad_link": "यह ProdPanel का जोड़ने वाला लिंक नहीं है।"
 }

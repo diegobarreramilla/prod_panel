@@ -1,15 +1,19 @@
 #pragma once
 #include <QObject>
+#include <QUrl>
 #include <QVariantMap>
 
-// The phone's Backend: the same snapshot and commands as the desktop one,
-// but the core (internal/mobile, built as libprodcore.so) runs inside the
-// app instead of behind a socket.
+// The phone's Backend: the same snapshot and commands as the desktop one
+// (ui/backend.h), but the core (internal/mobile, built as libprodcore.so)
+// runs inside the app instead of behind a socket.
 class CoreBackend : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantMap snapshot READ snapshot NOTIFY snapshotChanged)
     Q_PROPERTY(QString startError READ startError CONSTANT)
+    // As on the desktop, for the shared QML: the core is always there.
+    Q_PROPERTY(bool connected READ connected CONSTANT)
+    Q_PROPERTY(bool standalone READ standalone CONSTANT)
 
 public:
     // dir: the app's private storage; name: this phone, as the PC lists it.
@@ -18,17 +22,39 @@ public:
 
     QVariantMap snapshot() const { return m_snapshot; }
     QString startError() const { return m_startError; }
+    bool connected() const { return true; }
+    bool standalone() const { return false; }
 
     // As on the desktop: "add" or "edit" with {id, text, priority, due};
     // "done", "undo" or "delete" with an id. The core validates them.
     Q_INVOKABLE void task(const QString &verb, const QVariant &payload);
+    // Changes an option such as "panel.theme"; the core validates and saves it.
+    Q_INVOKABLE void set(const QString &key, const QVariant &value);
+    Q_INVOKABLE void reset(const QStringList &) {}
     // The URI from the PC's QR code.
     Q_INVOKABLE void pair(const QString &uri);
     Q_INVOKABLE void sync();
     Q_INVOKABLE void unpair();
+    Q_INVOKABLE void connectGitHub() {} // the phone uses the PC's GitHub for now
+    Q_INVOKABLE void openSettings() { Q_EMIT settingsRequested(); }
+
+    // Translations, as on the desktop.
+    Q_INVOKABLE QVariantMap locale(const QString &code) const;
+    Q_INVOKABLE QVariantList locales() const; // [{code, name}]
+    Q_INVOKABLE QString resolveLanguage(const QString &setting) const;
+
+    // Dark icons on the system bars for a light theme, and the reverse.
+    Q_INVOKABLE void setLightBars(bool light);
+
+public Q_SLOTS:
+    // prodpanel://pair?... opened from the camera or a browser.
+    void openUrl(const QUrl &url);
 
 Q_SIGNALS:
     void snapshotChanged();
+    void settingsRequested();
+    // A pairing link arrived: the app shows that it is pairing.
+    void pairingStarted();
 
 private:
     static void emitSnapshot(const char *json, void *ctx); // from the core's thread

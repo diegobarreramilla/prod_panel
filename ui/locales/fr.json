@@ -204,5 +204,25 @@
   "phone.days_ago": {
     "one": "il y a {n} jour",
     "other": "il y a {n} jours"
-  }
+  },
+  "mobile.settings": "Réglages",
+  "mobile.done": "OK",
+  "mobile.theme_pc": "Comme le PC",
+  "mobile.computer": "Ordinateur",
+  "mobile.pair_hint": "Sur le PC, ouvrez Réglages → Téléphone → Associer et scannez le code avec l'appareil photo de ce téléphone.",
+  "mobile.paste": "ou collez ici le lien du code",
+  "mobile.pairing": "Association…",
+  "mobile.synced": "synchronisé {when}",
+  "mobile.syncing": "synchronisation…",
+  "mobile.sync": "Synchroniser",
+  "mobile.pull": "Relâchez pour synchroniser",
+  "mobile.never": "pas encore synchronisé",
+  "mobile.date": "dddd d MMMM",
+  "mobile.error.offline": "PC injoignable",
+  "mobile.error.unpaired": "Le PC ne connaît plus ce téléphone : associez-le à nouveau.",
+  "mobile.error.bad_secret": "Le code est faux ou expiré : demandez-en un nouveau sur le PC.",
+  "mobile.error.update_pc": "Mettez à jour ProdPanel sur le PC.",
+  "mobile.error.update_phone": "Mettez à jour ProdPanel sur ce téléphone.",
+  "mobile.error.bad_message": "Le PC a répondu quelque chose d'inattendu.",
+  "mobile.error.bad_link": "Ce n'est pas un lien d'association ProdPanel."
 }
