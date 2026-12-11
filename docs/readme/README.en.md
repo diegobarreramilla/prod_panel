@@ -64,6 +64,9 @@ Each tile tells one thing, and the details appear when you point at it:
 - **Pending:** what needs you, most urgent first: your PRs with broken CI, reviews
   waiting for you, work not pushed yet and the rest of your PRs.
 - **Repositories:** the most recent ones.
+- **Tasks:** your to-dos, by priority and due date. The circle crosses one out,
+  a double click edits it, the wheel shows the rest and the title filters today, week or month.
+  Also from a terminal: `prodpanel task add "Call the bank" -p high -d tomorrow`.
 
 Almost everything opens in the browser with one click.
 

@@ -64,6 +64,9 @@ Chaque tuile raconte une seule chose, et les détails apparaissent au survol :
 - **À traiter :** ce qui vous attend, par urgence : vos PR à la CI cassée, les
   reviews qui vous attendent, le travail non poussé et le reste de vos PR.
 - **Dépôts :** les plus récents.
+- **Tâches :** vos choses à faire, par priorité et échéance. Le cercle en barre une,
+  un double clic la modifie, la molette montre le reste et le titre filtre jour, semaine ou mois.
+  Aussi depuis un terminal : `prodpanel task add "Appeler la banque" -p high -d tomorrow`.
 
 Presque tout s’ouvre dans le navigateur d’un clic.
 

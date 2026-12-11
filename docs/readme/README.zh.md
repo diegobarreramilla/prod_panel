@@ -63,6 +63,9 @@ systemctl --user enable --now prodpanel prodpanel-ui
 - **待处理：** 需要你处理的事项，按紧急程度排列：CI 失败的 PR、等待你审查的 PR、
   尚未推送的工作，以及你的其他 PR。
 - **仓库：** 最近活跃的仓库。
+- **任务：** 按优先级和截止时间排列的待办。点圆圈划掉，双击编辑，
+  滚轮查看其余，点标题筛选今天、本周或本月。
+  也可在终端中：`prodpanel task add "给银行打电话" -p high -d tomorrow`。
 
 几乎所有内容都可以一键在浏览器中打开。
 
