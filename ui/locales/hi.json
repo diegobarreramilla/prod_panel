@@ -129,6 +129,8 @@
   "tasks.due.none": "कोई तारीख नहीं",
   "tasks.pick": "तारीख…",
   "tasks.time": "समय",
+  "tasks.anytime": "कोई समय नहीं",
+  "tasks.pick_time": "समय…",
   "tasks.save": "सहेजें",
   "tasks.cancel": "रद्द करें",
   "tasks.delete": "हटाएँ",

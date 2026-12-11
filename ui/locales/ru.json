@@ -132,6 +132,8 @@
   "tasks.due.none": "Без даты",
   "tasks.pick": "Дата…",
   "tasks.time": "Время",
+  "tasks.anytime": "Без времени",
+  "tasks.pick_time": "Время…",
   "tasks.save": "Сохранить",
   "tasks.cancel": "Отмена",
   "tasks.delete": "Удалить",

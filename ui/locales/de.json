@@ -129,6 +129,8 @@
   "tasks.due.none": "Kein Datum",
   "tasks.pick": "Datum…",
   "tasks.time": "Uhrzeit",
+  "tasks.anytime": "Ohne Uhrzeit",
+  "tasks.pick_time": "Uhrzeit…",
   "tasks.save": "Speichern",
   "tasks.cancel": "Abbrechen",
   "tasks.delete": "Löschen",

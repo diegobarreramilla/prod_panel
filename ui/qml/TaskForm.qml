@@ -20,7 +20,12 @@ Item {
     property date month: new Date() // shown in the calendar
     readonly property string today: when.iso(new Date())
     readonly property string tomorrow: { const d = new Date(); d.setDate(d.getDate() + 1); return when.iso(d) }
-    readonly property bool timeOk: time === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+    // What the time field holds, as the user types it ("" when a chip chose).
+    property string typed: ""
+    readonly property bool timeOk: typed === "" || parseTime(typed) !== ""
+    // Times people pick most; for today, only those still ahead.
+    readonly property var presets: ["09:00", "12:00", "15:00", "18:00", "21:00"]
+        .filter(t => day !== today || t > new Date().toTimeString().slice(0, 5))
     readonly property bool valid: field.text.trim() !== "" && timeOk && backend.connected
     readonly property string due: day === "" ? "" : time === "" ? day : day + "T" + time
     readonly property bool changed: field.text.trim() !== (task?.text ?? "")
@@ -34,7 +39,9 @@ Item {
         priority = t?.priority ?? 0
         day = t?.due ? t.due.slice(0, 10) : ""
         time = t?.due && when.timed(t.due) ? t.due.slice(11) : ""
-        hour.text = time
+        hour.text = time !== "" && presets.indexOf(time) < 0 ? showTime(time) : ""
+        typed = ""
+        hour.focus = false // a sheet opens again where it was left
         calendar = false
         if (day) month = when.end(day)
         // Ready to retype on the desktop; on a phone, a selection would only get in the way.
@@ -44,7 +51,38 @@ Item {
     function focusText() { field.forceActiveFocus() }
     function pick(d) {
         day = d
-        if (d === "") { time = ""; hour.text = ""; calendar = false }
+        if (d === "") { time = ""; hour.text = ""; typed = ""; calendar = false }
+    }
+    // "23:20", "2320", "9", "9.30", "11pm", "11:20 p.m." or the locale's own
+    // AM/PM words → "23:20"; "" if it is not a time.
+    function parseTime(s) {
+        let t = s.trim().toLowerCase()
+        let half = ""
+        const pm = [tr.locale.pmText.toLowerCase(), "午後", "오후", "下午", "pm", "p.m.", "p.m", "p"]
+        const am = [tr.locale.amText.toLowerCase(), "午前", "오전", "上午", "am", "a.m.", "a.m", "a"]
+        for (const [list, mark] of [[pm, "p"], [am, "a"]]) {
+            const w = list.find(x => x !== "" && (t.endsWith(x) || t.startsWith(x)))
+            if (w && !half) {
+                half = mark
+                t = (t.startsWith(w) ? t.slice(w.length) : t.slice(0, -w.length)).trim()
+            }
+        }
+        // Any separator a number pad has: Android's has no ':'.
+        const m = t.match(/^(\d{1,2})(?:\s*[:.,h\-]?\s*(\d{2}))?$/)
+        if (!m) return ""
+        let h = Number(m[1]); const min = Number(m[2] ?? 0)
+        if (half && (h < 1 || h > 12)) return ""
+        if (half === "p" && h < 12) h += 12
+        if (half === "a" && h === 12) h = 0
+        if (h > 23 || min > 59) return ""
+        return String(h).padStart(2, "0") + ":" + String(min).padStart(2, "0")
+    }
+    // Whether the locale writes times with AM/PM.
+    readonly property bool halfDay: /[ap]/i.test(tr.locale.timeFormat(Locale.ShortFormat))
+    // "23:20" as the locale writes it: "23:20" or "11:20 PM".
+    function showTime(hm) {
+        const d = new Date(2000, 0, 1, Number(hm.slice(0, 2)), Number(hm.slice(3)))
+        return d.toLocaleTimeString(tr.locale, Locale.ShortFormat)
     }
     function save() {
         if (!valid) return
@@ -246,48 +284,73 @@ Item {
             }
         }
 
-        Row { // time, once there is a date
+        Flow { // time, once there is a date
             visible: form.day !== ""
-            spacing: 12
-            height: form.chipHeight
-            PText {
-                theme: form.theme; secondary: true
-                anchors.verticalCenter: parent.verticalCenter
-                text: form.tr.t("tasks.time")
+            width: parent.width
+            spacing: 6
+            Chip { text: form.tr.t("tasks.anytime"); selected: form.time === ""; onPicked: { form.time = ""; hour.text = ""; form.typed = "" } }
+            Repeater {
+                model: form.presets
+                Chip {
+                    required property string modelData
+                    // "9 AM" rather than "9:00 AM"; "9:00" stays, it reads as a time.
+                    text: form.halfDay
+                        ? form.showTime(modelData).replace(/[:.]00(?=\D)/, "") : form.showTime(modelData)
+                    selected: form.time === modelData && form.typed === "" && hour.text === ""
+                    onPicked: { form.time = modelData; hour.text = ""; form.typed = ""; hour.focus = false }
+                }
             }
-            Rectangle {
-                width: form.touch ? 88 : 74; height: form.chipHeight
-                radius: form.theme.corner(6)
+            Rectangle { // any other time, typed
+                readonly property bool chosen: hour.text !== "" && form.timeOk
+                width: Math.max(hint.implicitWidth, hour.contentWidth + 2) + (form.touch ? 28 : 22)
+                height: form.chipHeight
+                radius: form.theme.corner(14)
                 antialiasing: radius > 0
-                color: form.theme.track
+                color: chosen && !hour.activeFocus ? form.theme.alpha(form.theme.accent, 0.24)
+                     : form.theme.alpha(form.theme.ink, hourHover.hovered ? 0.13 : 0.07)
                 border { width: hour.activeFocus || !form.timeOk ? 1.5 : 0; color: form.timeOk ? form.theme.accent : form.theme.high }
                 TextInput {
                     id: hour
-                    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-                    verticalAlignment: TextInput.AlignVCenter
+                    anchors.centerIn: parent
+                    width: parent.width - (form.touch ? 28 : 22)
                     horizontalAlignment: TextInput.AlignHCenter
                     color: form.theme.ink
                     selectionColor: form.theme.accent
-                    font.family: form.theme.family; font.pixelSize: 13
+                    selectedTextColor: form.theme.surface
+                    font.family: form.theme.family; font.pixelSize: form.touch ? 14 : 12
+                    font.weight: parent.chosen ? Font.DemiBold : Font.Normal
                     font.features: ({ "tnum": 1 })
-                    maximumLength: 5
-                    inputMethodHints: Qt.ImhTime
-                    validator: RegularExpressionValidator { regularExpression: /[0-9:]*/ }
-                    // "9", "930" and "9:30" all mean 09:30.
-                    onTextEdited: {
-                        const m = text.match(/^(\d{1,2}):?(\d{2})?$/)
-                        form.time = text === "" ? "" : m ? String(m[1]).padStart(2, "0") + ":" + (m[2] ?? "00") : text
+                    maximumLength: 12
+                    // A number pad, or letters too where "pm" is needed; no
+                    // suggestions, so each key arrives at once.
+                    inputMethodHints: (form.halfDay ? Qt.ImhPreferNumbers : Qt.ImhDigitsOnly | Qt.ImhFormattedNumbersOnly)
+                                      | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                    // displayText includes what an Android keyboard has not committed yet.
+                    onDisplayTextChanged: {
+                        if (!activeFocus) return
+                        form.typed = displayText
+                        const t = form.parseTime(displayText)
+                        if (t !== "" || displayText.trim() === "") form.time = t
+                    }
+                    onEditingFinished: { // tidy it up: "2320" → "23:20", "11pm" → "11:00 PM"
+                        form.typed = ""
+                        if (form.time !== "" && form.parseTime(text) !== "") text = form.showTime(form.time)
+                        else if (form.parseTime(text) === "") text = ""
                     }
                     Keys.onReturnPressed: form.save()
                     Keys.onEnterPressed: form.save()
                     Accessible.name: form.tr.t("tasks.time")
                 }
                 PText {
-                    theme: form.theme; secondary: true
+                    id: hint
+                    theme: form.theme
                     anchors.centerIn: parent
-                    visible: hour.text === "" && !hour.activeFocus
-                    text: "--:--"
+                    visible: hour.displayText === "" && !hour.activeFocus
+                    text: form.tr.t("tasks.pick_time")
+                    font.pixelSize: form.touch ? 14 : 12; tabular: false
                 }
+                HoverHandler { id: hourHover; cursorShape: Qt.IBeamCursor }
+                TapHandler { onTapped: hour.forceActiveFocus() }
             }
         }
 

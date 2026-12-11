@@ -129,6 +129,8 @@
   "tasks.due.none": "Sin fecha",
   "tasks.pick": "Fecha…",
   "tasks.time": "Hora",
+  "tasks.anytime": "Sin hora",
+  "tasks.pick_time": "Hora…",
   "tasks.save": "Guardar",
   "tasks.cancel": "Cancelar",
   "tasks.delete": "Eliminar",
