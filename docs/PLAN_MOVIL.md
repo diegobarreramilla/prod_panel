@@ -11,33 +11,45 @@ mosaicos.
 |---|---|---|
 | Plataforma | **Android primero**; iPhone después | Un APK basta; iOS pide un Mac y 99 USD al año |
 | Sincronía | **Directa con el PC**, emparejada con un QR; fuera de casa, por **Tailscale** | Sin servidor que mantener ni datos en terceros |
-| App | **Panel completo**: tareas para leer y editar; tiempo, cifras, contribuciones y pendientes en solo lectura | Lo mismo que ves en el escritorio |
+| App | **Funciona sola**: tareas, avisos y GitHub sin necesitar el PC; vincular el PC es un extra | No todo el mundo tiene el PC encendido o Tailscale |
+| Contenido | **Panel completo**: tareas para leer y editar; GitHub consultado por el propio teléfono; tiempo y trabajo sin subir, del PC si está vinculado | Lo mismo que ves en el escritorio |
+| GitHub en el teléfono | **Inicio de sesión propio** con el navegador (Device Flow); copiar el token del PC al vincular, opcional | Ningún secreto viaja entre dispositivos y cada token se revoca por separado |
+| Pantalla de inicio | **Widget** de tareas (2×2) y de tareas con el anillo (4×2) | Es lo que en el PC es estar sobre el fondo |
 | Avisos | Tareas por vencer, resumen del día y GitHub | La meta diaria y los descansos quedan como ideas |
 | Tecnología móvil | **Qt 6 para Android** con el mismo QML y el **núcleo en Go** compilado como biblioteca | Se reutilizan los temas, los idiomas, los mosaicos y las reglas de las tareas |
 
-Lo que esto implica: con el PC apagado o sin Tailscale, el teléfono sigue
-funcionando con su copia y sus propios avisos, y se pone al día cuando vuelve a
-ver el PC. Los datos de GitHub llegan desde el PC, así que se refrescan cuando
-el PC está accesible.
+Lo que esto implica: el teléfono es un ProdPanel completo por sí mismo. El PC
+solo añade lo que únicamente él puede medir:
+
+| | Sin PC | Con el PC vinculado |
+|---|---|---|
+| Tareas, editor y widget | Locales | Sincronizadas en los dos sentidos |
+| Avisos de tareas | Locales | Sin duplicarse |
+| GitHub: contribuciones, PR, CI, reviews | El teléfono consulta GitHub | Igual |
+| Avisos de GitHub y resumen del día | Los calcula el teléfono | Igual |
+| Tiempo programando, trabajo sin subir | No aparecen | Llegan del PC, en solo lectura |
 
 ## Arquitectura
 
 ```
+                          GitHub (GraphQL)
+                  ┌──────────────┴──────────────┐
+                  ▼   su propio token            ▼   su propio token
                  PC                                         Teléfono (Android)
  ┌──────────────────────────────────┐            ┌─────────────────────────────────┐
  │ prodpanel daemon                 │            │ app Qt                          │
  │  tareas · sesiones · GitHub      │  TLS mutuo │  QML del panel (mismos temas)   │
- │  avisos (D-Bus / toast)          │◄──────────►│  núcleo Go: tareas, copia local │
+ │  avisos (D-Bus / toast)          │◄──────────►│  núcleo Go: tareas, GitHub      │
  │  socket local ─► prodpanel-ui    │ Wi-Fi o    │  avisos locales (AlarmManager)  │
- │  puerto de sincronía (opcional)  │ Tailscale  │  sincronía cada 15 min          │
- └──────────────────────────────────┘            └─────────────────────────────────┘
+ │  puerto de sincronía (opcional)  │ Tailscale  │  widget de inicio (Kotlin)      │
+ └──────────────────────────────────┘ (opcional) └─────────────────────────────────┘
 ```
 
 La pieza clave: **el teléfono habla el mismo protocolo que `prodpanel-ui`**, una
 línea JSON por mensaje (estado completo + órdenes `task …`), pero sobre TLS en
 lugar de un socket local. El `Backend` del móvil es casi el del escritorio.
 
-## Fase 0 · Tareas preparadas para sincronizar (S)
+## Fase 0 · Tareas preparadas para sincronizar (S) — hecha
 
 Hoy una tarea tiene un `id` entero, que solo es único en un equipo.
 
@@ -62,8 +74,12 @@ En el **daemon**, que siempre está en marcha (la UI puede no estarlo).
   - **Linux:** `org.freedesktop.Notifications` por D-Bus (`godbus/dbus`, Go puro,
     sin CGO). Botones **Hecha** y **Posponer 15 min**, que llegan con
     `ActionInvoked`. El "No molestar" de KDE y GNOME se respeta solo.
-  - **Windows:** notificación *toast* con el AppUserModelID que ya registra el
-    instalador. Los botones, en una segunda iteración.
+  - **Windows:** notificación *toast*. Windows solo la atribuye a ProdPanel si el
+    acceso directo del menú Inicio lleva un AppUserModelID: hay que añadirlo en
+    `[Icons]` del instalador (`AppUserModelID: "ProdPanel"`). Los botones, en una
+    segunda iteración.
+  - **Textos:** el daemon lee los mismos `ui/locales/*.json` que la interfaz
+    (incrustados en el binario), con las mismas reglas de plural.
 - **Programación sin sondeo:** un solo temporizador apunta al próximo aviso
   (fecha límite − antelación, fecha límite, resumen de la mañana, de la tarde) y
   se recalcula cuando cambian las tareas o la configuración.
@@ -72,9 +88,9 @@ En el **daemon**, que siempre está en marcha (la UI puede no estarlo).
 - **Agrupar:** si coinciden más de tres, un único aviso ("4 tareas vencen hoy").
 - **GitHub:** se compara cada sincronización con la anterior: una CI que pasa a
   fallar en tus PR, una review nueva que te piden, un PR aceptado. La primera
-  sincronización tras arrancar solo sirve de referencia. Para los aceptados hay
-  que añadir la lista de PR fusionados recientes a la consulta GraphQL (hoy solo
-  llega el número).
+  sincronización sin caché solo sirve de referencia. Un PR aceptado se detecta sin
+  cambiar la consulta: deja de estar entre tus PR abiertos y sube el número de
+  aceptados.
 - Configuración y página **Avisos** en los ajustes:
 
 ```toml
@@ -87,15 +103,30 @@ morning = "09:00"
 evening = "18:30"
 github_ci = true
 github_reviews = true
-github_merged = false
-# Dónde avisar de las tareas: desktop, phone o both.
-tasks_on = "both"
+github_merged = true
 ```
+
+  `tasks_on` (escritorio, teléfono o ambos) llega con la fase 4, cuando exista
+  el teléfono.
 
 - Textos `notify.*` en los diez idiomas. Pruebas: el cálculo del próximo aviso, la
   deduplicación y las diferencias de GitHub, con reloj falso. El envío por D-Bus,
   con un servidor de notificaciones falso en un bus privado (nunca en el de la
   sesión real).
+
+## Fase 1b · Iniciar sesión con el navegador (S)
+
+Para escritorio y teléfono, con el *Device Flow* de OAuth de GitHub: la app
+muestra un código, se abre `github.com/login/device`, lo escribes y autorizas.
+
+- Sustituye a pegar un token clásico en `prodpanel login` y en el aviso del panel;
+  el token clásico queda como alternativa.
+- Ámbitos: `read:user`, y `repo` solo si se piden repos privados.
+- El token se guarda donde hoy: llavero del sistema en el PC; **Android
+  Keystore** en el teléfono.
+- **Lo hace el autor una vez:** registrar una *OAuth App* en GitHub (Settings →
+  Developer settings → OAuth Apps) con el Device Flow activado. Solo se usa su
+  *client ID*, que es público y va en el código; no hay secreto que guardar.
 
 ## Fase 2 · El PC acepta al teléfono (M)
 
@@ -113,6 +144,9 @@ tasks_on = "both"
   - `sync <cursor> <cambios>`: el teléfono envía lo que cambió sin conexión y
     recibe lo que cambió en el PC desde su cursor.
   - `ack <cursor>`.
+- **Copiar el token de GitHub del PC:** casilla opcional y desactivada al
+  vincular. Cómodo, pero el mismo token queda en dos sitios y revocarlo apaga
+  ambos; por eso lo normal es que el teléfono inicie sesión por su cuenta.
 - Escucha en la LAN y en la interfaz de Tailscale. Hay que documentar cómo abrir
   el puerto en firewalld/ufw y en el cortafuegos de Windows.
 
@@ -135,13 +169,37 @@ tasks_on = "both"
 | — | Tirar hacia abajo para sincronizar |
 
 - **Núcleo en Go en el teléfono:** `store`, las reglas de las tareas (`CleanTask`,
-  `sortTasks`) y el cliente de sincronía, compilados con el NDK como biblioteca
+  `sortTasks`), `github` (el teléfono consulta GitHub por sí mismo) y el cliente
+  de sincronía, compilados con el NDK como biblioteca
   compartida (`-buildmode=c-shared`, que en el móvil sí necesita CGO). Expone el
   mismo protocolo de líneas, así que el `Backend` cambia el transporte y nada más.
   Una sola implementación de las reglas en todas las plataformas.
-- Funciona sin conexión: sus cambios se acumulan y se envían al volver a ver el PC.
+- **Funciona sola desde el primer arranque:** tareas y GitHub sin vincular nada.
+  Los mosaicos de tiempo y de trabajo sin subir solo aparecen con un PC vinculado
+  (el mismo `ready` del registro que ya usa el escritorio). Al vincular, puede
+  tomar la caché de GitHub del PC para no empezar en blanco.
+- Sin conexión, sus cambios se acumulan y se envían al volver a ver el PC.
 - Muestra cuándo se sincronizó por última vez ("hace 12 min") en lugar de fingir
   que los datos son en vivo.
+
+## Fase 3b · Widget de la pantalla de inicio (M)
+
+Un recuadro en la pantalla de inicio, como el del reloj o el del tiempo: lo más
+parecido en el teléfono a estar sobre el fondo de pantalla.
+
+- **2×2:** las tareas del filtro elegido. **4×2:** además, el anillo de tiempo
+  (con PC vinculado) y el estado de la CI.
+- **Kotlin con Jetpack Glance**, no Qt: Android dibuja el widget dentro del
+  lanzador a partir de una plantilla, sin que la app esté en marcha. Cargar Qt
+  cada vez que pide redibujarlo sería lento y gastaría memoria.
+- Lee `widget.json`, que el núcleo Go escribe en cada cambio (tareas,
+  sincronía, GitHub) junto con los colores del tema. Android lo refresca además
+  cada 30 minutos como mínimo.
+- **Se puede tocar:** el círculo completa la tarea (casillas nativas, Android 12
+  o posterior), el + abre el editor y el resto abre la app. Completar lanza una
+  tarea corta en segundo plano que carga solo la biblioteca Go, sin Qt.
+- Límites: sin animaciones (el tachado es instantáneo), fuentes del sistema y el
+  anillo como imagen generada.
 
 ## Fase 4 · Avisos en Android (M)
 
@@ -152,10 +210,12 @@ tasks_on = "both"
   sincroniza después.
 - Si una tarea se completa en el PC, la siguiente sincronización cancela su aviso
   en el teléfono. `tasks_on` evita avisar dos veces.
-- **Resumen del día y GitHub:** `WorkManager` sincroniza cada 15 minutos (el
-  mínimo de Android) cuando hay red. El PC le entrega los eventos pendientes y el
-  teléfono los muestra. Esto supone hasta 15 minutos de retraso, sin servidor de
-  push. Si más adelante hace falta inmediatez, se puede usar **ntfy**, que se
+- **Resumen del día y GitHub:** el teléfono los calcula por sí mismo, con la misma
+  lógica que el daemon. `WorkManager` consulta GitHub (y sincroniza con el PC, si
+  lo hay) cada 15 minutos, el mínimo de Android, cuando hay red. Esto supone hasta
+  15 minutos de retraso, sin servidor de push.
+- `tasks_on` decide si los avisos de tareas suenan en el escritorio, en el
+  teléfono o en ambos. Si más adelante hace falta inmediatez, se puede usar **ntfy**, que se
   aloja a mano y es libre, sin pasar por Firebase.
 - Un código Java/Kotlin mínimo en el paquete Android de Qt para las alarmas, el
   canal de notificaciones y las acciones. El resto, en QML y Go.
@@ -200,12 +260,14 @@ android/                proyecto Gradle: Kotlin (alarmas, avisos, widget de
 
 Una rama por fase, apiladas y fusionadas en orden:
 
-1. `feat/task-sync-model`: fase 0.
+1. `feat/task-sync-model`: fase 0 (hecha).
 2. `feat/notifications`: fase 1. Es útil por sí sola, aunque no exista el móvil.
-3. `feat/phone-pairing`: fase 2.
-4. `feat/android-app`: fase 3.
-5. `feat/android-notifications`: fase 4.
-6. `ci/android`: fase 5.
+3. `feat/device-login`: fase 1b.
+4. `feat/phone-pairing`: fase 2.
+5. `feat/android-app`: fase 3.
+6. `feat/android-widget`: fase 3b.
+7. `feat/android-notifications`: fase 4.
+8. `ci/android`: fase 5.
 
 ## Riesgos
 
@@ -213,12 +275,14 @@ Una rama por fase, apiladas y fusionadas en orden:
 |---|---|
 | Abrir un puerto en el PC | Desactivado por defecto; TLS mutuo con certificados fijados; solo dispositivos vinculados |
 | Fabricantes que matan las apps en segundo plano (Xiaomi, Huawei…) | Las alarmas exactas sobreviven mejor que `WorkManager`; una guía para quitar la optimización de batería |
-| Sin Tailscale, fuera de casa no hay sincronía | El teléfono sigue con su copia y sus avisos; se dice claro en la vinculación |
+| Sin Tailscale, fuera de casa no hay sincronía | La app funciona sola; solo se retrasa lo que viene del PC |
+| Dos dispositivos consultando GitHub | Cada token tiene su propio límite (5000 consultas por hora); de sobra |
 | Integrar Qt Android con una biblioteca Go | Prototipo de una tarde al empezar la fase 3, antes de comprometer el diseño |
 | Tamaño de Qt en Android | Solo los módulos Quick y Network; sin Quick Controls en el panel |
 
 ## Cómo sabremos que funciona
 
+- Recién instalada, sin PC, la app muestra tus tareas y tu GitHub y avisa.
 - Una tarea creada en el teléfono en modo avión aparece en el PC al volver a casa,
   y al revés.
 - Completarla en un lado cancela su aviso en el otro.
