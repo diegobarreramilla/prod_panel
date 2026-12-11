@@ -1,4 +1,3 @@
-// Package locales only holds the check that every translation is complete.
 package locales
 
 import (
@@ -88,13 +87,15 @@ func TestLocales(t *testing.T) {
 	}
 }
 
-// Every key the interface asks for must exist.
+// Every key the interface asks for must exist, and so must the ones the
+// daemon uses (tr.T and tr.N in Go).
 func TestKeysUsedByUI(t *testing.T) {
 	en := load(t, "en.json")
-	call := regexp.MustCompile(`\btr\.[tn]\("([\w.]+)"`)
+	call := regexp.MustCompile(`\btr\.[tnTN]\("([\w.]+)"`)
 	files, _ := filepath.Glob("../qml/*.qml")
 	sub, _ := filepath.Glob("../qml/*/*.qml")
-	for _, f := range append(files, sub...) {
+	daemon, _ := filepath.Glob("../../internal/*/*.go")
+	for _, f := range slices.Concat(files, sub, daemon) {
 		b, _ := os.ReadFile(f)
 		for _, m := range call.FindAllSubmatch(b, -1) {
 			key := string(m[1])

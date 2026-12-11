@@ -17,7 +17,9 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/config"
 	"github.com/diegobarreramilla/prod_panel/internal/github"
 	"github.com/diegobarreramilla/prod_panel/internal/gitlocal"
+	"github.com/diegobarreramilla/prod_panel/internal/i18n"
 	"github.com/diegobarreramilla/prod_panel/internal/ipc"
+	"github.com/diegobarreramilla/prod_panel/internal/notify"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
 )
@@ -55,6 +57,9 @@ type daemon struct {
 	unpushed     unpushedTracker
 	tasks        []store.Task // sorted, as published
 	gcAt         time.Time    // of the last cleanup of deleted tasks
+	notifier     notify.Notifier
+	notes        noticeState
+	tr           *i18n.Texts // for notifications
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -102,6 +107,16 @@ func Run(ctx context.Context) error {
 	}
 	d.loadTasks()
 	d.purgeTasks(time.Now())
+	d.loadNotices()
+	d.tr = i18n.Load(d.cfg.General.Language)
+	// Buttons pressed on a notification come back as commands.
+	d.notifier = notify.New(func(key, action string) {
+		select {
+		case cmds <- "notice " + action + " " + key:
+		case <-ctx.Done():
+		}
+	})
+	defer d.notifier.Close()
 	if b := d.st.Get(cacheKey); b != nil {
 		var c github.Data
 		if json.Unmarshal(b, &c) == nil {
@@ -149,6 +164,10 @@ func Run(ctx context.Context) error {
 		}
 	}
 	poll := time.NewTimer(0)
+	reminder := time.NewTimer(0)
+	defer reminder.Stop()
+	// After anything that may change what to remind, or when.
+	remind := func() { reminder.Reset(d.remind(time.Now())) }
 	minute := time.NewTicker(time.Minute)
 	defer minute.Stop()
 
@@ -159,6 +178,7 @@ func Run(ctx context.Context) error {
 		} else {
 			old := d.cfg
 			d.cfg, d.cfgErr = c, ""
+			d.tr = i18n.Load(c.General.Language)
 			d.sess.SetIdle(d.idle())
 			editors.Store(c.Tracking.Editors)
 			a, b := old.Tracking.ProjectRoots(), c.Tracking.ProjectRoots()
@@ -209,6 +229,13 @@ func Run(ctx context.Context) error {
 				again = true // the fetch in flight may hold the old token
 			case c == "reload-token", c == "refresh" && time.Since(lastFetch) > minFetchGap:
 				fetch()
+			case strings.HasPrefix(c, "notice "):
+				f := strings.Fields(c)
+				if len(f) == 3 {
+					d.noticeAction(f[1], f[2], time.Now())
+					d.publish()
+					remind()
+				}
 			default:
 				if handled, err := taskCommand(d.st, c, time.Now()); handled {
 					if err != nil {
@@ -216,14 +243,19 @@ func Run(ctx context.Context) error {
 					}
 					d.loadTasks()
 					d.publish()
+					remind()
 				} else if handled, err := configCommand(d.cfgPath, c); err != nil {
 					log.Printf("%v", err)
 				} else if handled {
 					reload()
+					remind()
 				}
 			}
 		case <-cfgChanged:
 			reload()
+			remind()
+		case <-reminder.C:
+			remind()
 		}
 	}
 }
@@ -299,8 +331,12 @@ func (d *daemon) apply(r fetchResult, now time.Time) {
 		}
 	default:
 		d.failures = 0
+		prev := d.gh.Data
 		d.gh = GitHub{Status: statusOK}
 		d.setData(r.data)
+		if d.notifier != nil {
+			d.send(githubNotices(prev, r.data, d.cfg.Notify, d.tr))
+		}
 		if b, err := json.Marshal(r.data); err == nil {
 			d.st.Set(cacheKey, b)
 		}

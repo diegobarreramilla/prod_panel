@@ -136,5 +136,45 @@
   "tasks.keep_forever": "हटाने तक",
   "set.tasks_keep": "पूरे कार्य रखें",
   "time.tomorrow": "कल",
-  "date.short": "d MMM"
+  "date.short": "d MMM",
+  "notify.done": "हो गया",
+  "notify.snooze": "15 मिनट में",
+  "notify.task_due": "अभी देय",
+  "notify.task_late": "{time} पर देय था",
+  "notify.task_soon": "{time} पर देय",
+  "notify.task_snoozed": "फिर से याद दिला रहे हैं",
+  "notify.morning": "आपका दिन",
+  "notify.ci_failed": "CI विफल",
+  "notify.review": "{author} आपसे समीक्षा माँग रहे हैं",
+  "notify.merged": "PR मर्ज हुआ",
+  "page.notifications": "सूचनाएँ",
+  "set.notify": "सूचनाएँ दिखाएँ",
+  "set.notify_lead": "कार्य से पहले बताएँ",
+  "set.notify_morning": "सुबह का सार",
+  "set.notify_evening": "शाम का सार",
+  "set.notify_ci": "मेरे PR की CI विफल",
+  "set.notify_reviews": "मुझसे समीक्षा माँगी जाए",
+  "set.notify_merged": "मेरा PR मर्ज हो",
+  "set.notify_at_due": "देय समय पर",
+  "common.off": "बंद",
+  "notify.morning_today": {
+    "one": "आज के लिए {n}",
+    "other": "आज के लिए {n}"
+  },
+  "notify.morning_overdue": {
+    "one": "{n} देर से",
+    "other": "{n} देर से"
+  },
+  "notify.evening": {
+    "one": "{n} प्रोजेक्ट पुश नहीं हुआ",
+    "other": "{n} प्रोजेक्ट पुश नहीं हुए"
+  },
+  "notify.tasks_many": {
+    "one": "{n} कार्य आपका इंतज़ार कर रहा है",
+    "other": "{n} कार्य आपका इंतज़ार कर रहे हैं"
+  },
+  "notify.github_many": {
+    "one": "GitHub पर {n} नई बात",
+    "other": "GitHub पर {n} नई बातें"
+  }
 }

@@ -133,5 +133,40 @@
   "tasks.keep_forever": "삭제할 때까지",
   "set.tasks_keep": "완료한 할 일 유지",
   "time.tomorrow": "내일",
-  "date.short": "M월 d일"
+  "date.short": "M월 d일",
+  "notify.done": "완료",
+  "notify.snooze": "15분 후",
+  "notify.task_due": "지금 마감",
+  "notify.task_late": "{time}에 마감됨",
+  "notify.task_soon": "{time} 마감",
+  "notify.task_snoozed": "다시 알려 드려요",
+  "notify.morning": "오늘 하루",
+  "notify.ci_failed": "CI 실패",
+  "notify.review": "{author} 님이 리뷰를 요청함",
+  "notify.merged": "PR 병합됨",
+  "page.notifications": "알림",
+  "set.notify": "알림 표시",
+  "set.notify_lead": "할 일 전에 알림",
+  "set.notify_morning": "아침 요약",
+  "set.notify_evening": "저녁 요약",
+  "set.notify_ci": "내 PR의 CI 실패",
+  "set.notify_reviews": "리뷰 요청을 받음",
+  "set.notify_merged": "내 PR이 병합됨",
+  "set.notify_at_due": "마감 시",
+  "common.off": "끔",
+  "notify.morning_today": {
+    "other": "오늘 {n}개"
+  },
+  "notify.morning_overdue": {
+    "other": "{n}개 마감 지남"
+  },
+  "notify.evening": {
+    "other": "푸시하지 않은 프로젝트 {n}개"
+  },
+  "notify.tasks_many": {
+    "other": "할 일 {n}개가 기다려요"
+  },
+  "notify.github_many": {
+    "other": "GitHub 새 소식 {n}개"
+  }
 }

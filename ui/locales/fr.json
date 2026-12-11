@@ -136,5 +136,45 @@
   "tasks.keep_forever": "Jusqu’à suppression",
   "set.tasks_keep": "Garder les tâches terminées",
   "time.tomorrow": "demain",
-  "date.short": "d MMM"
+  "date.short": "d MMM",
+  "notify.done": "Faite",
+  "notify.snooze": "Dans 15 min",
+  "notify.task_due": "À faire maintenant",
+  "notify.task_late": "Échéance passée à {time}",
+  "notify.task_soon": "Échéance à {time}",
+  "notify.task_snoozed": "Nouveau rappel",
+  "notify.morning": "Votre journée",
+  "notify.ci_failed": "La CI a échoué",
+  "notify.review": "{author} vous demande une revue",
+  "notify.merged": "Pull request fusionnée",
+  "page.notifications": "Notifications",
+  "set.notify": "Afficher les notifications",
+  "set.notify_lead": "Prévenir avant une tâche",
+  "set.notify_morning": "Résumé du matin",
+  "set.notify_evening": "Résumé du soir",
+  "set.notify_ci": "La CI d’une de mes PR échoue",
+  "set.notify_reviews": "On me demande une revue",
+  "set.notify_merged": "Une de mes PR est fusionnée",
+  "set.notify_at_due": "À l’échéance",
+  "common.off": "Non",
+  "notify.morning_today": {
+    "one": "{n} pour aujourd’hui",
+    "other": "{n} pour aujourd’hui"
+  },
+  "notify.morning_overdue": {
+    "one": "{n} en retard",
+    "other": "{n} en retard"
+  },
+  "notify.evening": {
+    "one": "{n} projet non envoyé",
+    "other": "{n} projets non envoyés"
+  },
+  "notify.tasks_many": {
+    "one": "{n} tâche vous attend",
+    "other": "{n} tâches vous attendent"
+  },
+  "notify.github_many": {
+    "one": "{n} nouveauté sur GitHub",
+    "other": "{n} nouveautés sur GitHub"
+  }
 }
