@@ -53,7 +53,9 @@ Name: "startup"; Description: "{cm:Startup}"
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\ProdPanel"; Filename: "{app}\prodpanel-ui.exe"
+; AppUserModelID: Windows only shows notifications from an app it knows; it
+; must match notify.AppID in the daemon.
+Name: "{autoprograms}\ProdPanel"; Filename: "{app}\prodpanel-ui.exe"; AppUserModelID: "ProdPanel"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ProdPanel"; ValueData: """{app}\prodpanel-ui.exe"""; Tasks: startup; Flags: uninsdeletevalue
