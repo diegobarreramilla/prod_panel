@@ -5,6 +5,34 @@ romper la promesa del proyecto: **tus datos no pasan por ningún servidor ajeno 
 no hay cuentas.** El teléfono es otro panel, con los mismos temas, textos y
 mosaicos.
 
+## Dónde estamos (diciembre de 2026)
+
+Hecho en el escritorio, cada fase en su rama, sin subir y sin fusionar todavía:
+
+| Fase | Rama | Qué dejó |
+|---|---|---|
+| Tareas | `feat/tasks` | El mosaico, el editor y `prodpanel task` |
+| Plan | `docs/mobile-plan` | Este documento |
+| 0 | `feat/task-sync-model` | `uid`, reloj híbrido (`internal/hlc`), lápidas y `store.Merge` |
+| 1 | `feat/notifications` | `internal/notify`, `internal/i18n`, `internal/app/notices.go` |
+| 1b | `feat/device-login` | `internal/github/device.go`: GitHub con un código, sin token a mano |
+| 2 | `feat/phone-pairing` | `internal/remote`: QR, TLS fijado, sincronía; Ajustes → Teléfono |
+
+Se fusionan en ese orden, con commits de fusión (`docs/CONTRIBUIR.md`).
+
+**Siguiente: fase 3, la app de Android.** Lo primero es el prototipo de riesgo:
+una app Qt para Android que cargue una biblioteca Go (`-buildmode=c-shared`,
+con el NDK) y llame a `remote.Sync` y a `store`. Si eso funciona, el resto es
+QML que ya existe. Lo que el núcleo Go del teléfono debe exponer ya está escrito
+y probado: `remote.LoadIdentity`, `remote.Pair`, `remote.Connect` y
+`remote.Sync`, `store.Open` / `Tasks` / `Merge` / `Changes`, y
+`github.StartLogin` / `FinishLogin`.
+
+Para comprobar la fase 2 sin teléfono: `go test -race ./internal/remote` simula
+PC y teléfono con almacenes reales. Con el daemon de verdad, en Ajustes →
+Teléfono → Vincular; la URI del QR también está en `prodpanel status --json`
+(`.phone.pairing.uri`).
+
 ## Decisiones
 
 | Pregunta | Decisión | Por qué |
@@ -130,27 +158,33 @@ muestra un código, se abre `github.com/login/device`, lo escribes y autorizas.
   Developer settings → OAuth Apps) con el Device Flow activado. Solo se usa su
   *client ID*, que es público y va en el código; no hay secreto que guardar.
 
-## Fase 2 · El PC acepta al teléfono (M)
+## Fase 2 · El PC acepta al teléfono (M) — hecha
 
-- **Desactivado por defecto.** Ajustes → Teléfono → "Vincular" lo activa y muestra
-  un **QR** con: direcciones (IP de la LAN y nombre MagicDNS de Tailscale, si
-  existe), puerto, huella del certificado del PC y un código de un solo uso
-  (válido 5 minutos).
-- **TLS mutuo con certificados fijados:** el PC y el teléfono generan cada uno su
-  par de claves Ed25519. En la vinculación intercambian huellas y, desde entonces,
-  solo aceptan esa pareja. Sin autoridad certificadora ni contraseñas.
-- El QR se genera en Go y llega en el estado como una matriz de módulos; QML la
-  dibuja con rectángulos (vale con el renderizador por software).
-- Lista de dispositivos vinculados, con "Desvincular", y la fecha de su última conexión.
-- Protocolo: el de `internal/ipc` sobre TLS, más dos órdenes:
-  - `sync <cursor> <cambios>`: el teléfono envía lo que cambió sin conexión y
-    recibe lo que cambió en el PC desde su cursor.
-  - `ack <cursor>`.
-- **Copiar el token de GitHub del PC:** casilla opcional y desactivada al
-  vincular. Cómodo, pero el mismo token queda en dos sitios y revocarlo apaga
-  ambos; por eso lo normal es que el teléfono inicie sesión por su cuenta.
-- Escucha en la LAN y en la interfaz de Tailscale. Hay que documentar cómo abrir
-  el puerto en firewalld/ufw y en el cortafuegos de Windows.
+El detalle está en [PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md).
+
+- **Cerrado por defecto.** Ajustes → Teléfono → **Vincular** abre el puerto
+  (`[phone] port`, 7381) y muestra un **QR** con las direcciones (LAN, IP y nombre
+  MagicDNS de Tailscale), el puerto, la huella del certificado del PC y un código
+  de un solo uso que caduca a los 5 minutos. El puerto se vuelve a cerrar al
+  desvincular el último teléfono.
+- **TLS 1.3 mutuo con certificados fijados:** cada lado tiene su par Ed25519 y,
+  desde la vinculación, solo acepta a su pareja. Sin autoridad ni contraseñas.
+- El QR se genera en Go (`rsc.io/qr`) y llega en el estado como filas de `0` y
+  `1`; `PhonePage.qml` lo dibuja con rectángulos.
+- Lista de vinculados con la última conexión y **Desvincular**, que corta su
+  conexión en el acto.
+- **Protocolo propio** de líneas JSON sobre TLS (`pair`, `hello`, `push`,
+  `changes`, `state`, `synced`, `ack`), en lugar de reutilizar el de `internal/ipc`:
+  ese envía el estado completo del panel, y el teléfono necesita cambios
+  incrementales con cursores.
+- **El cliente del teléfono ya existe en Go** (`remote.Pair`, `remote.Connect`,
+  `remote.Sync`) y está probado contra el servidor real; la fase 3 lo compila para
+  Android en lugar de escribirlo de nuevo.
+- **Pendiente para más adelante:**
+  - Copiar el token de GitHub del PC al vincular (era opcional): el teléfono
+    inicia sesión por su cuenta (fase 1b), que es lo recomendado.
+  - Una regla para el cortafuegos de Windows en el instalador. Hoy Windows
+    pregunta la primera vez que ProdPanel abre el puerto.
 
 ## Fase 3 · App de Android (L)
 
@@ -263,9 +297,9 @@ android/                proyecto Gradle: Kotlin (alarmas, avisos, widget de
 Una rama por fase, apiladas y fusionadas en orden:
 
 1. `feat/task-sync-model`: fase 0 (hecha).
-2. `feat/notifications`: fase 1. Es útil por sí sola, aunque no exista el móvil.
-3. `feat/device-login`: fase 1b.
-4. `feat/phone-pairing`: fase 2.
+2. `feat/notifications`: fase 1 (hecha). Es útil por sí sola, aunque no exista el móvil.
+3. `feat/device-login`: fase 1b (hecha).
+4. `feat/phone-pairing`: fase 2 (hecha).
 5. `feat/android-app`: fase 3.
 6. `feat/android-widget`: fase 3b.
 7. `feat/android-notifications`: fase 4.
