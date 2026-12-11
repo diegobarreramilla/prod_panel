@@ -33,6 +33,7 @@ const usage = `Uso: prodpanel <orden>
   status [--json] Muestra los datos actuales
   set <clave> <v> Cambia una opción, p. ej. set panel.theme nord
   refresh         Consulta GitHub ahora
+  task [orden]    Tareas: ls, add, done, undo, rm (prodpanel task help)
   demo            Imprime datos de ejemplo en JSON
 `
 
@@ -82,6 +83,8 @@ func main() {
 			os.Exit(2)
 		}
 		err = set(os.Args[2], os.Args[3])
+	case "task", "tasks":
+		err = task(os.Args[2:])
 	case "demo":
 		err = json.NewEncoder(os.Stdout).Encode(app.Demo(time.Now()))
 	case "help", "-h", "--help":
