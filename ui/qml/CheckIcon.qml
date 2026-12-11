@@ -14,10 +14,21 @@ Rectangle {
     PText {
         theme: icon.theme
         anchors.centerIn: parent
-        visible: icon.solid
-        text: icon.ci === "success" ? "✓" : "✕"
+        visible: icon.ci === "success"
+        text: "✓"
         color: "white"
         font.pixelSize: 11; font.weight: Font.Bold
+    }
+    Repeater { // drawn: not every font has a cross (Android's have none)
+        model: icon.ci === "failure" ? [45, -45] : []
+        Rectangle {
+            required property int modelData
+            anchors.centerIn: parent
+            width: 7.5; height: 1.6; radius: 0.8
+            rotation: modelData
+            antialiasing: true
+            color: "white"
+        }
     }
     Rectangle { anchors.centerIn: parent; visible: icon.ci === "pending"; width: 6; height: 6; radius: 3; antialiasing: true; color: icon.tint }
 }
