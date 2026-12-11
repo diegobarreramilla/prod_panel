@@ -67,6 +67,13 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 - [ ] Windows
 - [ ] GNOME (extensión) e idiomas de derecha a izquierda
 
-Detalle: [instalación](PLAN_INSTALACION.md), [distribución](DISTRIBUCION.md) e [integraciones](INTEGRACIONES.md).
+### 5. Tareas, avisos y teléfono
+- [x] Mosaico de tareas, editor y `prodpanel task`
+- [ ] Avisos en el escritorio
+- [ ] Vincular el teléfono (sincronía directa o por Tailscale)
+- [ ] App de Android con avisos; iPhone después
 
-Fuera de alcance: tareas, chat, calendario, rankings y cuentas en la nube.
+Detalle: [instalación](PLAN_INSTALACION.md), [distribución](DISTRIBUCION.md),
+[integraciones e ideas](INTEGRACIONES.md) y [avisos y teléfono](PLAN_MOVIL.md).
+
+Fuera de alcance: chat, rankings y cuentas en la nube.
