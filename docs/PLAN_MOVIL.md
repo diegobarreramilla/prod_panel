@@ -18,31 +18,39 @@ Hecho en el escritorio, cada fase en su rama, sin subir y sin fusionar todavía:
 | 1b | `feat/device-login` | `internal/github/device.go`: GitHub con un código, sin token a mano |
 | 2 | `feat/phone-pairing` | `internal/remote`: QR, TLS fijado, sincronía; Ajustes → Teléfono |
 
-| 3 (en curso) | `feat/android-app` | `internal/tasks`, `internal/mobile` y `cmd/prodcore`: el núcleo del teléfono como biblioteca |
+| 3 (en curso) | `feat/android-app` | `internal/tasks`, `internal/mobile` y `cmd/prodcore` y `ui/mobile`: el núcleo del teléfono dentro de una app Qt |
 
 Se fusionan en ese orden, con commits de fusión (`docs/CONTRIBUIR.md`).
 
-**Fase 3, prototipo de riesgo: la mitad Go, superada.** `make android-core`
-compila el núcleo (`internal/mobile`) para arm64-v8a y x86_64 con el NDK, unos
-10 MB por arquitectura. En un emulador de Android 17, cargado con `dlopen`
-desde un programa en C, guarda tareas en SQLite, las conserva al reiniciar, se
-vincula con un PC por el QR y sincroniza en los dos sentidos sobre TLS.
+**Fase 3, prototipo de riesgo: superado.** El núcleo Go (`internal/mobile`)
+se carga dentro de una app Qt para Android (`ui/mobile/`) y funciona: crea y
+completa tareas en SQLite, las conserva al reiniciar, se vincula con un PC por
+la URI del QR y sincroniza en los dos sentidos sobre TLS. Comprobado en un
+emulador de Android 17 con la app para arm64.
 
-Falta la otra mitad: cargarlo desde una app Qt para Android. Hace falta Qt 6
-para Android (`android_arm64_v8a` y `android_x86_64`, de la misma versión que
-el Qt de escritorio) y un JDK 17 o 21 para Gradle.
+- `make android` compila el núcleo con el NDK y la app con Qt 6 para Android
+  (en `~/Qt`, con `aqtinstall`) y un JDK 21. El APK sale sin firmar: unos
+  50 MB sin comprimir, que habrá que recortar hacia el objetivo de 35 MB.
+- **Solo arm64-v8a.** En x86_64 el controlador de SQLite (`modernc.org/libc`)
+  llama a `lstat`, que el filtro seccomp de Android prohíbe a las apps, y la
+  app muere al abrir la base de datos. Ningún teléfono es x86_64, y el emulador
+  x86_64 ejecuta apps arm64 traduciéndolas, así que basta con arm64.
+- Ojo al probar: un programa lanzado con `adb shell` no lleva ese filtro; solo
+  una app de verdad lo muestra.
+- `ui/mobile/qml/Probe.qml` es la pantalla provisional del prototipo; la
+  sustituye `MobileMain.qml`.
 
 La interfaz de la biblioteca (`cmd/prodcore`) es la del escritorio con otro
 transporte: `pp_start(dir, nombre, callback, ctx)` entrega cada estado completo
 en JSON al callback; `pp_send(línea)` acepta `task …` como el daemon, y además
 `pair <uri>`, `sync` y `unpair`; `pp_stop` lo cierra.
 
-### Si Qt no puede cargar el núcleo Go
+### Si dejara de poder cargarse
 
-El núcleo ya funciona en Android, así que lo que podría fallar es convivir en
-el mismo proceso que Qt y la máquina virtual de Android: las señales (Go y ART
-usan las dos `SIGSEGV`), los hilos o el orden de carga. Las alternativas, de
-menos a más trabajo:
+No ha hecho falta, pero queda escrito por si una versión de Android, de Qt o
+de Go rompe la convivencia en el mismo proceso (las señales: Go y ART usan las
+dos `SIGSEGV`; los hilos; el orden de carga). Las alternativas, de menos a
+más trabajo:
 
 | Plan | Cómo | Coste |
 |---|---|---|
@@ -326,7 +334,7 @@ Una rama por fase, apiladas y fusionadas en orden:
 2. `feat/notifications`: fase 1 (hecha). Es útil por sí sola, aunque no exista el móvil.
 3. `feat/device-login`: fase 1b (hecha).
 4. `feat/phone-pairing`: fase 2 (hecha).
-5. `feat/android-app`: fase 3 (en curso: el núcleo Go ya funciona en Android).
+5. `feat/android-app`: fase 3 (en curso: prototipo superado).
 6. `feat/android-widget`: fase 3b.
 7. `feat/android-notifications`: fase 4.
 8. `ci/android`: fase 5.
