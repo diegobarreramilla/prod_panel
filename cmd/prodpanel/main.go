@@ -12,7 +12,9 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"os/exec"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -28,7 +30,8 @@ import (
 const usage = `Uso: prodpanel <orden>
 
   daemon          Ejecuta el servicio en primer plano
-  login           Conecta GitHub (pide un token y lo guarda en el llavero)
+  login           Conecta GitHub con el navegador (--private: también repos
+                  privados; --token: pega un token en su lugar)
   logout          Borra el token
   status [--json] Muestra los datos actuales
   set <clave> <v> Cambia una opción, p. ej. set panel.theme nord
@@ -57,8 +60,8 @@ func main() {
 		}
 		err = app.Run(ctx)
 	case "login":
-		err = login()
-		if len(os.Args) > 2 && os.Args[2] == "--pause" {
+		err = login(os.Args[2:])
+		if slices.Contains(os.Args[2:], "--pause") {
 			// In a window of its own, which closes when we end.
 			if err != nil {
 				fmt.Printf("prodpanel: %v\n", err)
@@ -69,7 +72,7 @@ func main() {
 	case "logout":
 		if err = github.DeleteToken(); err == nil {
 			ipc.Send(ipc.SocketPath(), "reload-token")
-			fmt.Println("Token borrado de este equipo. Puedes revocarlo en https://github.com/settings/tokens")
+			fmt.Println("Desconectado de este equipo. Para revocar el acceso: https://github.com/settings/applications")
 		}
 	case "status":
 		err = status(len(os.Args) > 2 && os.Args[2] == "--json")
@@ -109,9 +112,16 @@ var errNotRunning = func() error {
 	return errors.New("el servicio no está en marcha (systemctl --user start prodpanel)")
 }()
 
-func login() error {
+// login connects GitHub. In a terminal, through the browser: GitHub shows the
+// code typed there and hands this program a token. With --token, or a token
+// piped in, it keeps one created by hand.
+func login(args []string) error {
+	fd := int(os.Stdin.Fd())
+	if !slices.Contains(args, "--token") && term.IsTerminal(fd) {
+		return deviceLogin(slices.Contains(args, "--private"))
+	}
 	var tok string
-	if fd := int(os.Stdin.Fd()); term.IsTerminal(fd) {
+	if term.IsTerminal(fd) {
 		fmt.Println("Crea un token (classic) en https://github.com/settings/tokens/new")
 		fmt.Println("  · read:user  para actividad pública")
 		fmt.Println("  · repo       solo si quieres ver también repos privados (incluye escritura)")
@@ -132,12 +142,63 @@ func login() error {
 	if err != nil {
 		return err
 	}
+	return saveLogin(tok, d.Login)
+}
+
+func saveLogin(tok, user string) error {
 	if err := github.SaveToken(tok); err != nil {
 		return fmt.Errorf("no se pudo guardar en el llavero: %w", err)
 	}
 	ipc.Send(ipc.SocketPath(), "reload-token") // fine if the daemon is stopped
-	fmt.Printf("Conectado como %s\n", d.Login)
+	fmt.Printf("Conectado como %s\n", user)
 	return nil
+}
+
+func deviceLogin(private bool) error {
+	if dir, err := config.Dir(); err == nil {
+		if c, err := config.Load(filepath.Join(dir, "config.toml")); err == nil {
+			private = private || c.GitHub.Private
+		}
+	}
+	scope := github.ScopePublic
+	if private {
+		scope = github.ScopePrivate
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	dc, err := github.StartLogin(ctx, github.GitHubDevice, scope, time.Now())
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Abre %s y escribe este código:\n\n    %s\n\n", dc.URL, dc.UserCode)
+	openURL(dc.URL)
+	fmt.Println("Esperando a que lo autorices en GitHub… (Ctrl+C para cancelar)")
+	tok, err := github.FinishLogin(ctx, github.GitHubDevice, dc)
+	switch {
+	case errors.Is(err, github.ErrDenied):
+		return errors.New("no se autorizó en GitHub")
+	case errors.Is(err, github.ErrExpired):
+		return errors.New("el código caducó; vuelve a ejecutar prodpanel login")
+	case err != nil:
+		return err
+	}
+	d, err := github.Fetch(ctx, github.Endpoint, tok, time.Now())
+	if err != nil {
+		return err
+	}
+	return saveLogin(tok, d.Login)
+}
+
+// openURL tries the browser; the address is printed anyway.
+func openURL(u string) {
+	switch runtime.GOOS {
+	case "windows":
+		exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start()
+	case "darwin":
+		exec.Command("open", u).Start()
+	default:
+		exec.Command("xdg-open", u).Start()
+	}
 }
 
 // set accepts JSON (4, true, ["a"]) or, failing that, plain text.

@@ -163,6 +163,9 @@ func Run(ctx context.Context) error {
 			go func() { checked <- checkRepos(ctx, repos) }()
 		}
 	}
+	logins := make(chan loginEvent, 1)
+	loginGen, stopLogin := 0, context.CancelFunc(func() {})
+	defer func() { stopLogin() }()
 	poll := time.NewTimer(0)
 	reminder := time.NewTimer(0)
 	defer reminder.Stop()
@@ -229,6 +232,16 @@ func Run(ctx context.Context) error {
 				again = true // the fetch in flight may hold the old token
 			case c == "reload-token", c == "refresh" && time.Since(lastFetch) > minFetchGap:
 				fetch()
+			case c == "login", c == "login cancel":
+				stopLogin()
+				loginGen++
+				d.gh.Login = nil
+				if c == "login" {
+					lctx, cancel := context.WithCancel(ctx)
+					stopLogin = cancel
+					go runLogin(lctx, loginGen, loginScope(d.cfg.GitHub.Private), logins)
+				}
+				d.publish()
 			case strings.HasPrefix(c, "notice "):
 				f := strings.Fields(c)
 				if len(f) == 3 {
@@ -256,6 +269,23 @@ func Run(ctx context.Context) error {
 			remind()
 		case <-reminder.C:
 			remind()
+		case e := <-logins:
+			if e.gen != loginGen {
+				continue // replaced or cancelled
+			}
+			if e.code != nil {
+				d.gh.Login = e.code
+			}
+			if e.done {
+				d.gh.Login = nil
+				d.finishLogin(e)
+				if e.err == nil && fetching {
+					again = true
+				} else if e.err == nil {
+					fetch()
+				}
+			}
+			d.publish()
 		}
 	}
 }
@@ -304,7 +334,29 @@ func fetchGitHub(ctx context.Context, prev *github.Data) fetchResult {
 	return fetchResult{data: data, err: err}
 }
 
+// finishLogin keeps the token of a finished login, or says why there is none.
+func (d *daemon) finishLogin(e loginEvent) {
+	err := e.err
+	if err == nil {
+		if err = github.SaveToken(e.token); err != nil {
+			err = &github.Error{Code: "keyring", Detail: err.Error()}
+		}
+	}
+	if err == nil {
+		return
+	}
+	log.Printf("github login: %v", err)
+	var ge *github.Error
+	if errors.As(err, &ge) {
+		d.gh.ErrorCode, d.gh.Error = ge.Code, ge.Detail
+	} else {
+		d.gh.ErrorCode, d.gh.Error = "", err.Error()
+	}
+}
+
 func (d *daemon) apply(r fetchResult, now time.Time) {
+	// A login in progress outlives the sync.
+	defer func(login *github.DeviceCode) { d.gh.Login = login }(d.gh.Login)
 	var ge *github.Error
 	offline := r.err != nil && errors.As(r.err, &ge) && ge.Code == "offline"
 	if !offline {

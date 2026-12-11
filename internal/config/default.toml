@@ -10,6 +10,9 @@ language = "auto"
 [github]
 # Seconds between GitHub queries (minimum 30).
 poll_seconds = 120
+# Also private repositories. Takes effect when connecting: GitHub then asks for
+# the "repo" permission, which also allows writing.
+private = false
 
 [tracking]
 # Extra folders searched for git repositories, besides the usual ones
