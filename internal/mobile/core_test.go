@@ -5,10 +5,13 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/diegobarreramilla/prod_panel/internal/mdns"
 	"github.com/diegobarreramilla/prod_panel/internal/remote"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 )
@@ -81,6 +84,7 @@ func startPC(t *testing.T) *pc {
 	}
 	p := &pc{st: st}
 	p.srv, err = remote.NewServer(remote.Config{Identity: id, Name: "Desk", Dir: t.TempDir(), Tasks: st,
+		Hosts: func() []string { return []string{"127.0.0.1", "192.0.2.7"} }, // as if on two networks
 		Push: func(l []store.Task) error {
 			p.mu.Lock()
 			defer p.mu.Unlock()
@@ -245,4 +249,94 @@ func TestFromPCAndWidget(t *testing.T) {
 	// Choosing a theme overrides the PC's.
 	ph.Send(`set panel.theme "light"`)
 	ph.until(t, "own theme", func(s Snapshot) bool { return s.Config.Panel.Theme == "light" && s.Config.Panel.Accent == "" })
+}
+
+// readPC is what the phone keeps about its PC.
+func readPC(t *testing.T, dir string) pcFile {
+	t.Helper()
+	var f pcFile
+	b, err := os.ReadFile(filepath.Join(dir, "pc.json"))
+	if err != nil || json.Unmarshal(b, &f) != nil {
+		t.Fatal("pc.json:", err)
+	}
+	return f
+}
+
+// The phone learns where the PC is at every sync, and scanning the same PC
+// again (it moved to another address) keeps what it knew.
+func TestFollowsThePC(t *testing.T) {
+	dir := t.TempDir()
+	ph := startPhone(t, dir)
+	pcSide := startPC(t)
+	inv := pcSide.srv.StartPairing([]string{"localhost"}, time.Now())
+	ph.Send("pair " + inv.URI())
+	ph.until(t, "synced", func(s Snapshot) bool { return s.PC != nil && s.PC.LastSync > 0 })
+	if h := readPC(t, dir).PC.Hosts; !slices.Equal(h, []string{"localhost", "127.0.0.1", "192.0.2.7"}) {
+		t.Fatal("the address that answered, then the PC's:", h)
+	}
+
+	ph.Send(`task add {"text":"keep me"}`)
+	ph.until(t, "sent", func(s Snapshot) bool { return len(s.Tasks) == 1 && s.PC != nil && !s.PC.Syncing })
+	before := readPC(t, dir)
+	if before.Cursors.Sent == 0 {
+		t.Fatal("nothing sent yet")
+	}
+	inv = pcSide.srv.StartPairing([]string{"127.0.0.1"}, time.Now())
+	ph.Send("pair " + inv.URI())
+	ph.until(t, "scanned again", func(s Snapshot) bool { return s.PC != nil && s.PC.LastSync >= before.LastSync && !s.PC.Syncing })
+	after := readPC(t, dir)
+	if after.Cursors.Sent < before.Cursors.Sent || after.PC.Hosts[0] != "127.0.0.1" || !slices.Contains(after.PC.Hosts, "localhost") {
+		t.Fatalf("before %+v\nafter %+v", before, after)
+	}
+}
+
+func TestRepaired(t *testing.T) {
+	old := &pcFile{PC: remote.PC{Name: "Desk", Hosts: []string{"192.168.1.20"}, Port: 7381, Fingerprint: "fp1"},
+		Cursors: remote.Cursors{Received: 5, Sent: 7}, LastSync: 9}
+	same := repaired(old, remote.PC{Name: "Desk 2", Hosts: []string{"192.168.1.30"}, Port: 7382, Fingerprint: "fp1"})
+	if same.Cursors != old.Cursors || same.LastSync != 9 || same.PC.Name != "Desk 2" || same.PC.Port != 7382 ||
+		!slices.Equal(same.PC.Hosts, []string{"192.168.1.30", "192.168.1.20"}) {
+		t.Fatalf("%+v", same)
+	}
+	if old.PC.Hosts[0] != "192.168.1.20" {
+		t.Fatal("the old one must not change")
+	}
+	other := repaired(old, remote.PC{Name: "Laptop", Hosts: []string{"10.0.0.2"}, Fingerprint: "fp2"})
+	if other.Cursors != (remote.Cursors{}) || other.PC.Name != "Laptop" {
+		t.Fatalf("another PC starts from scratch: %+v", other)
+	}
+	if repaired(nil, remote.PC{Fingerprint: "fp1"}).PC.Fingerprint != "fp1" {
+		t.Fatal("first pairing")
+	}
+}
+
+// A PC announced on the local network with the paired PC's fingerprint is
+// tried at once; another PC is ignored.
+func TestFoundOnTheNetwork(t *testing.T) {
+	dir := t.TempDir()
+	ph := startPhone(t, dir)
+	pcSide := startPC(t)
+	inv := pcSide.srv.StartPairing([]string{"127.0.0.1"}, time.Now())
+	ph.Send("pair " + inv.URI())
+	ph.until(t, "synced", func(s Snapshot) bool { return s.PC != nil && s.PC.LastSync > 0 && !s.PC.Syncing })
+	f := readPC(t, dir)
+	fp := f.PC.Fingerprint[:announcedFP]
+
+	ph.Send("found " + strings.Repeat("x", announcedFP) + " 192.0.2.50 7381")
+	ph.Send("found " + fp + " localhost " + strconv.Itoa(f.PC.Port))
+	ph.until(t, "a round through the new address", func(s Snapshot) bool {
+		got := readPC(t, dir)
+		return s.PC != nil && !s.PC.Syncing && len(got.PC.Hosts) > 0 && got.PC.Hosts[0] == "localhost"
+	})
+	if got := readPC(t, dir).PC.Hosts; slices.Contains(got, "192.0.2.50") || !slices.Contains(got, "127.0.0.1") {
+		t.Fatal("another PC's address, or the old one lost:", got)
+	}
+	ph.Send("found " + fp + " localhost 0")
+	ph.until(t, "a bad port refused", func(s Snapshot) bool { return s.Error != "" })
+}
+
+func TestAnnouncedFP(t *testing.T) {
+	if announcedFP != mdns.FingerprintLen {
+		t.Fatal("the phone must match what the PC announces")
+	}
 }

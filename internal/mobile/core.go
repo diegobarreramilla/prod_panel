@@ -13,6 +13,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -50,6 +51,7 @@ type syncResult struct {
 	pc    *pcFile // paired PC, after pairing
 	cur   remote.Cursors
 	state json.RawMessage
+	hosts []string // where the PC is now, if it said
 	err   error
 }
 
@@ -191,6 +193,8 @@ func (c *core) command(ctx context.Context, line string) error {
 		}
 		c.settings = next
 		return c.settings.save(c.dir)
+	case strings.HasPrefix(line, "found "):
+		return c.found(ctx, strings.Fields(strings.TrimPrefix(line, "found ")))
 	case line == "unpair":
 		c.pc = nil
 		c.errCode = ""
@@ -234,9 +238,11 @@ func (c *core) startSync(ctx context.Context, uri string) {
 				out <- syncResult{err: err}
 				return
 			}
-			pc, r.pc = &pcFile{PC: p}, &pcFile{PC: p}
+			pc = repaired(pc, p)
+			r.pc = pc
 		}
-		r.cur, r.state, r.err = remote.Sync(ctx, pc.PC, id, name, st, pc.Cursors)
+		round, err := remote.Sync(ctx, pc.PC, id, name, st, pc.Cursors)
+		r.cur, r.state, r.hosts, r.err = round.Cursors, round.State, round.Hosts, err
 		out <- r
 	}()
 }
@@ -256,6 +262,8 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 		if r.state != nil {
 			c.pc.State = r.state
 		}
+		// Follow the PC if its address changed (a new lease, another network).
+		c.pc.PC.Hosts = remote.MergeHosts(r.hosts, c.pc.PC.Hosts)
 	}
 	if r.err == nil || r.pc != nil {
 		if err := c.savePC(); err != nil {
@@ -265,6 +273,51 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 	if c.again {
 		c.startSync(ctx, "")
 	}
+}
+
+// announcedFP is how much of its fingerprint a PC announces on the local
+// network (internal/mdns.FingerprintLen).
+const announcedFP = 16
+
+// found takes a PC announced on the local network, "<fingerprint> <host>
+// <port>" as the app's discovery reports it (Native.java). If it is the
+// paired PC at an address the phone did not try first, the phone tries it
+// now. The fingerprint is only a hint: the connection checks the whole one.
+func (c *core) found(ctx context.Context, f []string) error {
+	if len(f) != 3 {
+		return errors.New("found: want <fingerprint> <host> <port>")
+	}
+	port, err := strconv.Atoi(f[2])
+	if err != nil || port <= 0 || port > 65535 {
+		return errors.New("found: bad port")
+	}
+	if c.pc == nil || len(f[0]) < announcedFP || !strings.HasPrefix(c.pc.PC.Fingerprint, f[0]) {
+		return nil // another PC on the network
+	}
+	hosts := remote.MergeHosts([]string{f[1]}, c.pc.PC.Hosts)
+	if len(hosts) == 0 || (len(c.pc.PC.Hosts) > 0 && hosts[0] == c.pc.PC.Hosts[0] && port == c.pc.PC.Port) {
+		return nil // nothing new
+	}
+	c.pc.PC.Hosts, c.pc.PC.Port = hosts, port
+	if err := c.savePC(); err != nil {
+		return err
+	}
+	c.startSync(ctx, "")
+	return nil
+}
+
+// repaired is the PC after scanning its code: a new one starts from scratch,
+// but the same PC (same certificate) scanned again, typically because it
+// moved to another address, keeps what the phone knew and only learns where
+// it is now.
+func repaired(old *pcFile, p remote.PC) *pcFile {
+	if old == nil || old.PC.Fingerprint != p.Fingerprint {
+		return &pcFile{PC: p}
+	}
+	next := *old
+	next.PC.Name, next.PC.Port = p.Name, p.Port
+	next.PC.Hosts = remote.MergeHosts(p.Hosts, old.PC.Hosts)
+	return &next
 }
 
 // errCode turns a round's error into what the UI explains: a protocol code,

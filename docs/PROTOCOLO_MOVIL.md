@@ -16,7 +16,7 @@ de uso más completo.
                                   ◄───────── paired {name}
  más tarde, cada vez:
    hello {protocol, name, cursor} ─────────►
-                                  ◄───────── welcome {protocol, name}
+                                  ◄───────── welcome {protocol, name, hosts}
    push {tasks} (si hay cambios)  ─────────►
                                   ◄───────── changes {tasks, cursor}   (si hay)
                                   ◄───────── state {state}
@@ -49,7 +49,7 @@ prodpanel://pair?v=1&h=192.168.1.20,100.101.102.103,desk.tail1234.ts.net&p=7381&
 
 | Campo | Qué es |
 |---|---|
-| `v` | Versión del protocolo. Si es mayor que la del teléfono: `update_phone` |
+| `v` | Versión del formato del QR (`inviteVersion`, 1), no del protocolo. Si es mayor que la del teléfono: `update_phone` |
 | `h` | Direcciones donde probar, en orden: LAN, IP de Tailscale, nombre MagicDNS |
 | `p` | Puerto (`[phone] port`, 7381 por defecto) |
 | `fp` | Huella del certificado del PC |
@@ -60,8 +60,30 @@ El código caduca a los **5 minutos**, sirve para **un** teléfono y se anula tr
 que descarta las interfaces virtuales (Docker, libvirt, VirtualBox…) y pregunta
 a `tailscale status` por el nombre MagicDNS si Tailscale está instalado.
 
-El teléfono prueba las direcciones en orden, 3 s cada una, y guarda las de la
-última vinculación (`PC{Name, Hosts, Port, Fingerprint}`) para conectar después.
+El teléfono prueba las direcciones en orden, 3 s cada una, y las guarda
+(`PC{Name, Hosts, Port, Fingerprint}`) para conectar después.
+
+## Cuando el PC cambia de dirección
+
+Una IP de la LAN cambia con el DHCP. El teléfono sigue al PC de tres formas:
+
+1. **`welcome` trae `hosts`** (protocolo 2): las direcciones actuales del PC
+   (`remote.Hosts`, recalculadas cada minuto como mucho). Tras cada ronda, el
+   teléfono guarda primero la que respondió y luego esas (`MergeHosts`, 8 como
+   mucho). Así aprende la nueva IP mientras aún llega por otra (Tailscale) o
+   antes de que caduque la vieja.
+2. **Escanear de nuevo el QR del mismo PC** (misma huella) solo actualiza
+   nombre, puerto y direcciones: conserva los cursores y la última
+   sincronización (`repaired` en `internal/mobile/core.go`). No se pierde nada.
+3. **Búsqueda en la red local (mDNS / DNS-SD).** Mientras escucha, el PC se
+   anuncia como `_prodpanel._tcp` con el TXT `v=1` y `fp=<16 primeros
+   caracteres de la huella>` (`internal/mdns`: Avahi por D-Bus en Linux,
+   `DnsServiceRegister` en Windows 10 1903+). Cuando una ronda falla con
+   `offline` o `no_answer`, la app busca 10 s con `NsdManager` (como mucho cada
+   2 minutos) y pasa al núcleo `found <fp> <host> <puerto>`. Si `fp` es el
+   principio de la huella del PC vinculado, el núcleo pone esa dirección la
+   primera y reintenta. El anuncio no es de confianza: la conexión sigue
+   comprobando la huella completa del certificado.
 
 ## Mensajes
 
@@ -151,7 +173,17 @@ con su propio inicio de sesión. Puede ser `null`.
 
 ## Cambiar el protocolo
 
-Sube `remote.Protocol` cuando un lado antiguo ya no entendería al nuevo. Un campo
-nuevo y opcional no lo necesita: el JSON desconocido se ignora. El PC rechaza un
-`hello` de otra versión con `update_pc` o `update_phone`, y el teléfono rechaza un
-QR de una versión mayor con `update_phone`.
+Sube `remote.Protocol` cuando un lado necesite saber si el otro entiende algo
+nuevo. Un campo nuevo y opcional no lo necesita: el JSON desconocido se ignora.
+
+| Versión | Qué añade |
+|---|---|
+| 1 | La primera |
+| 2 | `hosts` en `welcome` |
+
+- El PC atiende cualquier `hello` desde `remote.MinProtocol` (1) hasta el suyo,
+  y solo envía a cada teléfono lo que su versión entiende. Uno más nuevo recibe
+  `update_pc`; uno más antiguo que `MinProtocol`, `update_phone`.
+- Si un PC más antiguo responde `update_pc`, el teléfono repite el saludo con
+  `MinProtocol`. Así se pueden actualizar en días distintos.
+- El QR lleva su propia versión (`inviteVersion`): no cambia con el protocolo.

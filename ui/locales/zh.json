@@ -201,6 +201,7 @@
   "mobile.theme_pc": "与电脑相同",
   "mobile.computer": "电脑",
   "mobile.pair_hint": "在电脑上打开 设置 → 手机 → 配对，然后用这部手机的相机扫描二维码。",
+  "mobile.rescan_hint": "电脑换了网络？我会在这个 Wi-Fi 中寻找它。如果没有出现，请重新扫描它的二维码，不会丢失任何内容。",
   "mobile.paste": "或在此粘贴二维码的链接",
   "mobile.pairing": "正在配对…",
   "mobile.synced": "{when}已同步",

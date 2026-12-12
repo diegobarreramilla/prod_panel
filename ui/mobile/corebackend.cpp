@@ -35,6 +35,8 @@ CoreBackend::CoreBackend(const QString &dir, const QString &name, QObject *paren
         return;
     }
     m_started = true;
+    m_discoveryPoll.setInterval(1000);
+    connect(&m_discoveryPoll, &QTimer::timeout, this, &CoreBackend::takeFound);
 }
 
 CoreBackend::~CoreBackend()
@@ -61,6 +63,7 @@ void CoreBackend::emitSnapshot(const char *json, void *ctx)
             self->m_widgetRev = rev;
             self->refreshWidget();
         }
+        self->maybeDiscover();
     }, Qt::QueuedConnection);
 }
 
@@ -167,6 +170,41 @@ void CoreBackend::refreshWidget()
                                        "(Landroid/content/Context;)V",
                                        QNativeInterface::QAndroidApplication::context().object());
 #endif
+}
+
+// The last round could not reach the PC: maybe it has a new address. Ask
+// Android to look for it (Native.discover), at most every two minutes, and
+// hand what it finds to the core, which tries it if it is the paired PC.
+void CoreBackend::maybeDiscover()
+{
+#ifdef Q_OS_ANDROID
+    const QVariantMap pc = m_snapshot.value(u"pc"_s).toMap();
+    const QString code = pc.value(u"error_code"_s).toString();
+    if (pc.isEmpty() || (code != "offline"_L1 && code != "no_answer"_L1))
+        return;
+    if (m_lastDiscovery.isValid() && m_lastDiscovery.elapsed() < 120000)
+        return;
+    m_lastDiscovery.start();
+    QJniObject::callStaticMethod<void>("io/github/diegobarreramilla/prodpanel/Native", "discover",
+                                       "(Landroid/content/Context;)V",
+                                       QNativeInterface::QAndroidApplication::context().object());
+    m_polls = 0;
+    m_discoveryPoll.start();
+#endif
+}
+
+void CoreBackend::takeFound()
+{
+#ifdef Q_OS_ANDROID
+    const QString found = QJniObject::callStaticMethod<jstring>("io/github/diegobarreramilla/prodpanel/Native", "takeFound").toString();
+    // "<fp> <host> <port>" per line; anything else would split the command.
+    static const QRegularExpression line(u"^[A-Za-z0-9_-]{8,64} [0-9A-Za-z.:%_-]{1,253} [0-9]{1,5}$"_s);
+    for (const QString &l : found.split(u'\n', Qt::SkipEmptyParts))
+        if (line.match(l).hasMatch())
+            send("found " + l.toUtf8());
+#endif
+    if (++m_polls >= 12) // the search lasts ten seconds
+        m_discoveryPoll.stop();
 }
 
 QStringList CoreBackend::notice() const

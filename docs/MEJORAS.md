@@ -14,8 +14,8 @@ Esfuerzo: **S** = una tarde, **M** = unos días, **L** = más de una semana.
 
 | # | Idea | Tipo | Por qué ahora | Esfuerzo |
 |---|---|---|---|---|
-| 1 | Pruebas de Linux en la CI | Técnica | Hoy solo Windows ejecuta `go test`; un PR puede romper Linux sin aviso | S |
-| 2 | El teléfono sigue al PC aunque cambie de IP | Técnica | Si el router da otra IP al PC, la sincronía se rompe hasta volver a vincular | M |
+| 1 | ~~Pruebas de Linux en la CI~~ **hecho** | Técnica | Hoy solo Windows ejecuta `go test`; un PR puede romper Linux sin aviso | S |
+| 2 | ~~El teléfono sigue al PC aunque cambie de IP~~ **hecho** | Técnica | Si el router da otra IP al PC, la sincronía se rompe hasta volver a vincular | M |
 | 3 | «Dónde lo dejaste» | Mecánica nueva | Lo que más cuesta tras una interrupción es retomar; nadie lo resuelve bien | M |
 | 4 | Respetar `.gitignore` y separar al agente de IA | Técnica | Las horas son el dato central; hoy cuentan archivos generados y el trabajo de agentes | M |
 | 5 | Avisos en Android y completar desde el widget | Feature | Es lo que falta para que la app sustituya a una de recordatorios | M |
@@ -25,15 +25,34 @@ Esfuerzo: **S** = una tarde, **M** = unos días, **L** = más de una semana.
 | 9 | Compartir con ProdPanel desde cualquier app | Feature | Capturar un enlace o un texto como tarea en dos toques | S |
 | 10 | APK de 55 a menos de 35 MB | Técnica | Play y los usuarios castigan las apps pesadas | M |
 
+## Estado
+
+Lo que está hecho, en curso y pendiente de este documento. Cada punto es una
+rama (`docs/CONTRIBUIR.md`); hasta que se fusiona en `main` no llega a nadie.
+
+| Punto | Rama | Estado |
+|---|---|---|
+| Pruebas de Linux en la CI (1.1) | `ci/linux-tests` | Hecho. Trabajo `test` en `linux.yml`, en Ubuntu 26.04: `make test`, `go test -race` y `go vet` del núcleo para Android. Comprobado en local con el mismo contenedor. Arregló de paso `TaskTime.qml`, que no cargaba con Qt 6.10 (`short` y `long` son palabras reservadas) |
+| Seguir al PC aunque cambie de IP (1.3) | `fix/phone-pc-address` | Hecho: protocolo 2 con `hosts` en `welcome`, volver a escanear conserva los datos, anuncio mDNS del PC y búsqueda con `NsdManager` en el teléfono ([PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md#cuando-el-pc-cambia-de-dirección)) |
+| Mismo tema y colores en el PC y el teléfono (1.3) | `feat/look-sync` | En curso |
+
+Pendiente de esas ramas:
+
+- Probar la búsqueda mDNS con el teléfono y el PC reales en la misma Wi-Fi (las
+  pruebas automáticas cubren el núcleo y el anuncio por Avahi, no `NsdManager`).
+- Probar el anuncio en Windows real: `DnsServiceRegister` solo se ha compilado.
+- Redes que bloquean el multicast entre equipos (algunas Wi-Fi de invitados o
+  de empresa): ahí solo sirven `hosts` y volver a escanear el código.
+
 ---
 
 ## 1. Mejoras técnicas
 
 ### 1.1 Calidad y CI
 
-- **Pruebas de Linux en la CI** (**nuevo**, S). `linux.yml` solo construye
-  paquetes y `android.yml` el APK; solo `windows.yml` ejecuta `go vet` y
-  `go test`. Falta un trabajo que ejecute `make test` (Go, ctest y la prueba de
+- **Pruebas de Linux en la CI** (**hecho**, S). `linux.yml` solo construía
+  paquetes y `android.yml` el APK; solo `windows.yml` ejecutaba `go vet` y
+  `go test`. Ahora un trabajo ejecuta `make test` (Go, ctest y la prueba de
   idiomas) en cada PR, en Ubuntu, y `GOOS=android go vet ./internal/mobile/...`.
 - **Capturas de referencia** (**nuevo**, M). El modo `--snapshot … --screenshot`
   ya permite renderizar sin pantalla. Guardar unas pocas capturas (panel
@@ -45,9 +64,10 @@ Esfuerzo: **S** = una tarde, **M** = unos días, **L** = más de una semana.
   (`internal/firewall`) solo se ha compilado. Un paso en `windows.yml` que
   ejecute el script de comprobación de `winCheckScript` en el runner (que tiene
   PowerShell y Defender) validaría que los cmdlets responden como se espera.
-- **Pruebas de QML** (**nuevo**, M). La lógica que vive en QML (`flow()` de
-  `PanelView`, `TaskTime`, el orden del buzón) no tiene pruebas. `qmltestrunner`
-  con el renderizador por software corre en la CI sin pantalla.
+- **Más pruebas de QML** (**nuevo**, M). `ui/tests/tst_qml` ya prueba
+  `TaskTime` (`tst_tasktime.qml`), pero el resto de la lógica que vive en QML
+  (`flow()` de `PanelView`, el orden del buzón) no tiene pruebas. Se añaden
+  igual, con el renderizador por software, y ya corren en la CI.
 
 ### 1.2 Fiabilidad del registro de horas
 
@@ -82,9 +102,9 @@ confianza a todo lo demás.
 
 ### 1.3 Sincronía con el teléfono
 
-- **Seguir al PC aunque cambie de dirección** (**nuevo**, M). El teléfono
-  guarda las direcciones del QR (`PC.Hosts` en `internal/remote/client.go`) y
-  no las actualiza nunca. Si el router reparte otra IP al PC (algo normal con
+- **Seguir al PC aunque cambie de dirección** (**hecho**, M; ver
+  [Estado](#estado)). El teléfono guardaba las direcciones del QR (`PC.Hosts`
+  en `internal/remote/client.go`) y no las actualizaba nunca. Si el router reparte otra IP al PC (algo normal con
   DHCP), el teléfono deja de sincronizar y hay que volver a vincular. Dos
   arreglos que se complementan:
   1. En cada sincronía, el PC envía sus direcciones actuales y el teléfono las
@@ -92,8 +112,13 @@ confianza a todo lo demás.
      el saludo TLS.
   2. Descubrimiento local por mDNS (`_prodpanel._tcp`): el PC lo anuncia
      mientras escucha y el teléfono lo busca cuando fallan las direcciones
-     guardadas. Android lo trae (`NsdManager`) y en Go hay bibliotecas sin
-     CGO.
+     guardadas. Android lo trae (`NsdManager`); en el PC se anuncia por Avahi
+     (Linux) y por la API de DNS-SD de Windows, sin bibliotecas nuevas.
+  3. Volver a escanear el código del mismo PC conserva los datos.
+- **Mismo tema y colores en los dos** (**en curso**, M). Cambiar el tema o el
+  color de acento en el PC o en el teléfono lo cambia en el otro al
+  sincronizar. Gana el último cambio, campo a campo. Se puede desactivar en el
+  teléfono para tener un tema propio.
 - **Sincronía en segundo plano** (*ya en el plan, fase 4*, M). Hoy solo se
   sincroniza con la app abierta o al tirar hacia abajo.
 - **Diagnóstico de la conexión** (**nuevo**, S). Un botón «Probar conexión» en
@@ -302,8 +327,8 @@ Coherente con [INTEGRACIONES.md](INTEGRACIONES.md#no):
 
 Una rama por punto, como siempre (`docs/CONTRIBUIR.md`):
 
-1. **Base sólida (1–2 semanas):** pruebas de Linux en la CI, direcciones del PC
-   actualizadas, `.gitignore`, versiones del esquema.
+1. **Base sólida (1–2 semanas):** ~~pruebas de Linux en la CI, direcciones del
+   PC actualizadas~~ (hechas), `.gitignore`, versiones del esquema.
 2. **Teléfono completo (2–3 semanas):** avisos de Android (fase 4), completar
    desde el widget, compartir con ProdPanel, diagnóstico de conexión, tamaño
    del APK.
