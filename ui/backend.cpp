@@ -1,6 +1,7 @@
 #include "backend.h"
 #include "standalone.h"
 #include <QCoreApplication>
+#include <QRegularExpression>
 #include <QDir>
 #include <QFile>
 #include <QJSValue>
@@ -51,6 +52,10 @@ Backend::~Backend()
 {
     // Closing the socket would call back into members already destroyed.
     m_socket.disconnect(this);
+    // A window that sends a command and closes, such as the task editor, ends
+    // the process: deliver the command first.
+    if (m_socket.state() == QLocalSocket::ConnectedState)
+        m_socket.waitForBytesWritten(1000);
 }
 
 void Backend::connectToDaemon(bool manage)
@@ -69,13 +74,24 @@ bool Backend::loadFile(const QString &path)
     return true;
 }
 
-void Backend::set(const QString &key, const QVariant &value)
+// A value from QML as compact JSON.
+static QByteArray toJson(const QVariant &value)
 {
-    // Arrays arrive from QML wrapped in a QJSValue, which JSON would turn to null.
+    // Arrays and objects arrive wrapped in a QJSValue, which JSON would turn to null.
     const QVariant plain = value.metaType() == QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toVariant() : value;
     // JSON documents cannot be bare values: wrap it in an array and unwrap.
     const auto wrapped = QJsonDocument(QJsonArray{QJsonValue::fromVariant(plain)}).toJson(QJsonDocument::Compact);
-    send("set " + key.toUtf8() + ' ' + wrapped.sliced(1, wrapped.size() - 2));
+    return wrapped.sliced(1, wrapped.size() - 2);
+}
+
+void Backend::set(const QString &key, const QVariant &value)
+{
+    send("set " + key.toUtf8() + ' ' + toJson(value));
+}
+
+void Backend::task(const QString &verb, const QVariant &payload)
+{
+    send("task " + verb.toUtf8() + ' ' + toJson(payload));
 }
 
 void Backend::reset(const QStringList &keys)
@@ -101,7 +117,19 @@ void Backend::setStartsAtLogin(bool on)
 
 void Backend::quitPanel() { Standalone::tell("quit"); }
 
-void Backend::connectGitHub() { Standalone::connectGitHub(); }
+void Backend::connectGitHub() { send("login"); }
+
+void Backend::pair(bool start) { send(start ? "pair start" : "pair cancel"); }
+
+void Backend::unpair(const QString &id)
+{
+    // Device ids are base64url; anything else would split the command.
+    static const QRegularExpression valid(QStringLiteral("^[A-Za-z0-9_-]{1,64}$"));
+    if (valid.match(id).hasMatch())
+        send("unpair " + id.toUtf8());
+}
+
+void Backend::allowFirewall() { send("firewall allow"); }
 
 void Backend::send(const QByteArray &command)
 {

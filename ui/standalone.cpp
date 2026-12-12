@@ -98,4 +98,3 @@ bool Standalone::quit()
 
 bool Standalone::startsAtLogin() { return Platform::startsAtLogin(); }
 void Standalone::setStartsAtLogin(bool on) { Platform::setStartsAtLogin(on); }
-void Standalone::connectGitHub() { Platform::connectGitHub(); }

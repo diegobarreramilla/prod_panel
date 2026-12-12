@@ -17,8 +17,12 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/config"
 	"github.com/diegobarreramilla/prod_panel/internal/github"
 	"github.com/diegobarreramilla/prod_panel/internal/gitlocal"
+	"github.com/diegobarreramilla/prod_panel/internal/i18n"
 	"github.com/diegobarreramilla/prod_panel/internal/ipc"
+	"github.com/diegobarreramilla/prod_panel/internal/notify"
+	"github.com/diegobarreramilla/prod_panel/internal/remote"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
+	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
 )
 
@@ -33,6 +37,8 @@ const (
 	// have lasted offlineGrace.
 	offlineRetry = 5 * time.Second
 	offlineGrace = 90 * time.Second
+	// Deleted tasks are remembered this long, for devices that sync late.
+	tombstoneTTL = 30 * 24 * time.Hour
 )
 
 // daemon state is owned by the goroutine in Run.
@@ -51,6 +57,15 @@ type daemon struct {
 	reposAt      time.Time
 	commits      int
 	unpushed     unpushedTracker
+	tasks        []store.Task // sorted, as published
+	gcAt         time.Time    // of the last cleanup of deleted tasks
+	notifier     notify.Notifier
+	notes        noticeState
+	tr           *i18n.Texts // for notifications
+	phone        *remote.Server
+	look         lookState // the shared look's stamps (look.go)
+	pairQR       []string  // of the pairing in progress
+	fw           fwState
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -95,6 +110,25 @@ func Run(ctx context.Context) error {
 	defer d.st.Close()
 	if d.sess, err = tracker.NewSessions(d.st, d.idle()); err != nil {
 		return err
+	}
+	d.loadTasks()
+	d.purgeTasks(time.Now())
+	d.loadNotices()
+	d.tr = i18n.Load(d.cfg.General.Language)
+	// Buttons pressed on a notification come back as commands.
+	d.notifier = notify.New(func(key, action string) {
+		select {
+		case cmds <- "notice " + action + " " + key:
+		case <-ctx.Done():
+		}
+	})
+	defer d.notifier.Close()
+	pushes, looks, phoneChanged := make(chan pushRequest), make(chan lookRequest), make(chan struct{}, 1)
+	d.loadLook()
+	d.fw = newFwState()
+	d.startPhone(pushes, looks, phoneChanged)
+	if d.phone != nil {
+		defer d.phone.Close()
 	}
 	if b := d.st.Get(cacheKey); b != nil {
 		var c github.Data
@@ -142,7 +176,14 @@ func Run(ctx context.Context) error {
 			go func() { checked <- checkRepos(ctx, repos) }()
 		}
 	}
+	logins := make(chan loginEvent, 1)
+	loginGen, stopLogin := 0, context.CancelFunc(func() {})
+	defer func() { stopLogin() }()
 	poll := time.NewTimer(0)
+	reminder := time.NewTimer(0)
+	defer reminder.Stop()
+	// After anything that may change what to remind, or when.
+	remind := func() { reminder.Reset(d.remind(time.Now())) }
 	minute := time.NewTicker(time.Minute)
 	defer minute.Stop()
 
@@ -153,6 +194,8 @@ func Run(ctx context.Context) error {
 		} else {
 			old := d.cfg
 			d.cfg, d.cfgErr = c, ""
+			d.restampLook(time.Now())
+			d.tr = i18n.Load(c.General.Language)
 			d.sess.SetIdle(d.idle())
 			editors.Store(c.Tracking.Editors)
 			a, b := old.Tracking.ProjectRoots(), c.Tracking.ProjectRoots()
@@ -181,6 +224,14 @@ func Run(ctx context.Context) error {
 		case <-minute.C:
 			d.countCommits() // also rolls over at midnight
 			check()
+			d.purgeTasks(time.Now())
+			if d.phone != nil {
+				d.phone.Expire(time.Now())
+				// Opened by hand, or Windows' own prompt answered.
+				if on, _ := d.phone.Status(); on && d.fw.st.Blocked {
+					d.checkFirewall()
+				}
+			}
 			d.publish()
 		case r := <-checked:
 			d.unpushed.finish(r)
@@ -202,15 +253,78 @@ func Run(ctx context.Context) error {
 				again = true // the fetch in flight may hold the old token
 			case c == "reload-token", c == "refresh" && time.Since(lastFetch) > minFetchGap:
 				fetch()
+			case c == "login", c == "login cancel":
+				stopLogin()
+				loginGen++
+				d.gh.Login = nil
+				if c == "login" {
+					lctx, cancel := context.WithCancel(ctx)
+					stopLogin = cancel
+					go runLogin(lctx, loginGen, loginScope(d.cfg.GitHub.Private), logins)
+				}
+				d.publish()
+			case d.phoneCommand(c, time.Now()):
+				d.publish()
+			case strings.HasPrefix(c, "notice "):
+				f := strings.Fields(c)
+				if len(f) == 3 {
+					d.noticeAction(f[1], f[2], time.Now())
+					d.publish()
+					remind()
+				}
 			default:
-				if handled, err := configCommand(d.cfgPath, c); err != nil {
+				if handled, err := tasks.Command(d.st, c, time.Now()); handled {
+					if err != nil {
+						log.Printf("%v", err)
+					}
+					d.loadTasks()
+					d.publish()
+					remind()
+				} else if handled, err := configCommand(d.cfgPath, c); err != nil {
 					log.Printf("%v", err)
 				} else if handled {
 					reload()
+					remind()
 				}
 			}
 		case <-cfgChanged:
 			reload()
+			remind()
+		case <-reminder.C:
+			remind()
+		case r := <-pushes:
+			r.reply <- d.mergeFromPhone(r.tasks)
+			d.publish()
+			remind()
+		case r := <-looks:
+			changed, err := d.applyLook(r.change)
+			if changed {
+				reload()
+			}
+			b, _ := json.Marshal(d.phoneLook())
+			r.reply <- lookReply{b, err}
+		case <-phoneChanged:
+			d.publish()
+		case e := <-d.fw.done:
+			d.firewallEvent(e)
+			d.publish()
+		case e := <-logins:
+			if e.gen != loginGen {
+				continue // replaced or cancelled
+			}
+			if e.code != nil {
+				d.gh.Login = e.code
+			}
+			if e.done {
+				d.gh.Login = nil
+				d.finishLogin(e)
+				if e.err == nil && fetching {
+					again = true
+				} else if e.err == nil {
+					fetch()
+				}
+			}
+			d.publish()
 		}
 	}
 }
@@ -259,7 +373,29 @@ func fetchGitHub(ctx context.Context, prev *github.Data) fetchResult {
 	return fetchResult{data: data, err: err}
 }
 
+// finishLogin keeps the token of a finished login, or says why there is none.
+func (d *daemon) finishLogin(e loginEvent) {
+	err := e.err
+	if err == nil {
+		if err = github.SaveToken(e.token); err != nil {
+			err = &github.Error{Code: "keyring", Detail: err.Error()}
+		}
+	}
+	if err == nil {
+		return
+	}
+	log.Printf("github login: %v", err)
+	var ge *github.Error
+	if errors.As(err, &ge) {
+		d.gh.ErrorCode, d.gh.Error = ge.Code, ge.Detail
+	} else {
+		d.gh.ErrorCode, d.gh.Error = "", err.Error()
+	}
+}
+
 func (d *daemon) apply(r fetchResult, now time.Time) {
+	// A login in progress outlives the sync.
+	defer func(login *github.DeviceCode) { d.gh.Login = login }(d.gh.Login)
 	var ge *github.Error
 	offline := r.err != nil && errors.As(r.err, &ge) && ge.Code == "offline"
 	if !offline {
@@ -286,8 +422,12 @@ func (d *daemon) apply(r fetchResult, now time.Time) {
 		}
 	default:
 		d.failures = 0
+		prev := d.gh.Data
 		d.gh = GitHub{Status: statusOK}
 		d.setData(r.data)
+		if d.notifier != nil {
+			d.send(githubNotices(prev, r.data, d.cfg.Notify, d.tr))
+		}
 		if b, err := json.Marshal(r.data); err == nil {
 			d.st.Set(cacheKey, b)
 		}
@@ -333,15 +473,46 @@ func usualRoots() []string {
 	return out
 }
 
+func (d *daemon) loadTasks() {
+	l, err := d.st.Tasks()
+	if err != nil {
+		log.Printf("store: %v", err)
+		return
+	}
+	tasks.Sort(l)
+	d.tasks = l
+}
+
+// purgeTasks deletes the tasks completed longer ago than the user keeps them
+// and, once a day, forgets old deletions.
+func (d *daemon) purgeTasks(now time.Time) {
+	if now.Sub(d.gcAt) >= 24*time.Hour {
+		d.gcAt = now
+		if err := d.st.GCTombstones(now.Add(-tombstoneTTL)); err != nil {
+			log.Printf("store: %v", err)
+		}
+	}
+	keep := time.Duration(d.cfg.Tasks.KeepHours) * time.Hour
+	if !tasks.Expired(d.tasks, keep, now) {
+		return
+	}
+	if _, err := d.st.PurgeDone(now.Add(-keep)); err != nil {
+		log.Printf("store: %v", err)
+	}
+	d.loadTasks()
+}
+
 func (d *daemon) publish() {
 	now := time.Now()
 	sessions, err := d.st.Since(startOfDay(now).AddDate(0, 0, -6))
 	if err != nil {
 		log.Printf("store: %v", err)
 	}
+	focus := buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now))
 	b, err := json.Marshal(Snapshot{
-		Config: d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh,
-		Focus: buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now)),
+		Protocol: Protocol,
+		Config:   d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh, Tasks: d.tasks,
+		Focus: focus, Phone: d.phoneSnapshot(focus),
 	})
 	if err != nil {
 		log.Printf("snapshot: %v", err)

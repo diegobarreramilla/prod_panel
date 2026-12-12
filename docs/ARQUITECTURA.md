@@ -4,6 +4,8 @@
  archivos, .git (inotify) ─┐
  estado de VS Code (30 s) ─┼─► prodpanel daemon ──socket Unix──► prodpanel-ui
  GitHub GraphQL (2 min) ───┘     (Go, SQLite)       (JSON)      (Qt Quick)
+                                      │
+                                      └──TLS, puerto 7381──► teléfonos vinculados
 ```
 
 | Paquete | Responsabilidad |
@@ -11,7 +13,11 @@
 | `internal/tracker` | Convierte actividad en sesiones de trabajo |
 | `internal/gitlocal` | Encuentra repos, cuenta commits (reflog) y busca trabajo sin subir (`git status`) |
 | `internal/github` | Consulta GraphQL y token |
-| `internal/store` | SQLite: sesiones y caché |
+| `internal/store` | SQLite: sesiones, tareas y caché |
+| `internal/hlc` | Reloj lógico híbrido: ordena los cambios entre dispositivos |
+| `internal/notify` | Avisos: D-Bus en Linux, *toasts* en Windows |
+| `internal/i18n` | Los textos de `ui/locales` para lo que dice el daemon |
+| `internal/remote` | Teléfonos: vinculación por QR, TLS fijado y sincronía ([PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md)) |
 | `internal/ipc` | Socket |
 | `internal/app` | Une todo; un único bucle es dueño del estado |
 | `ui/` | Ventana, conexión y QML |
@@ -28,6 +34,27 @@ se desincroniza. El cliente puede enviar:
 | `refresh` | Consulta GitHub ahora |
 | `set panel.theme "nord"` | Cambia una opción (valor en JSON) |
 | `reset panel.theme panel.accent` | Restaura opciones |
+| `task add {"text":"…","priority":3,"due":"2026-12-24T17:00"}` | Añade una tarea (`priority` 0–3; `due` vacío, fecha o fecha y hora locales) |
+| `task edit {"id":4,…}` | Cambia texto, prioridad y fecha |
+| `task done 4`, `task undo 4`, `task delete 4` | La completa, la reabre o la borra |
+| `notice done task:<uid>`, `notice snooze task:<uid>` | Lo que llega de los botones de un aviso |
+| `login`, `login cancel` | Conecta GitHub: el código a escribir en github.com llega en `github.login` |
+| `pair start`, `pair cancel` | Abre o cierra una vinculación; el QR llega en `phone.pairing` |
+| `unpair <id>` | Olvida un teléfono y corta su conexión |
+
+El estado lleva `protocol` (hoy 1), que sube cuando un cliente antiguo ya no
+lo entendería; así el teléfono y el PC pueden pedir que se actualice el otro.
+
+Cada tarea tiene un `id` local y un `uid` común a todos los dispositivos, y
+`updated`, la marca del reloj híbrido de su último cambio. Al sincronizar gana el
+último cambio de cada tarea (`store.Merge`). Borrar deja una lápida sin texto
+durante 30 días, para que el borrado llegue a los demás dispositivos.
+
+Las tareas llegan en `tasks`, ya ordenadas: pendientes por prioridad, fecha límite
+y antigüedad; después las hechas, que se borran solas a las `tasks.keep_hours`.
+El panel no recibe teclado (está debajo de las ventanas), así que se escriben en
+una ventana aparte, `TaskEditor.qml`, que también abre `prodpanel-ui --new-task`:
+útil como atajo de teclado del escritorio.
 
 ## Decisiones
 

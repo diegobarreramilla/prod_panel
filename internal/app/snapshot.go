@@ -12,16 +12,24 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
 )
 
+// Protocol is the version of the snapshot and of the commands. It goes up when
+// an older client could no longer understand them, so that a phone and a PC
+// with different versions can tell the person to update instead of failing.
+const Protocol = 1
+
 // Snapshot is everything the UI needs; see docs/ARQUITECTURA.md.
 type Snapshot struct {
+	Protocol    int           `json:"protocol"`
 	Config      config.Config `json:"config"`
 	ConfigError string        `json:"config_error"`
 	// UsualRoots are the project folders found without configuring, as "~/...".
-	UsualRoots   []string   `json:"usual_roots"`
-	Focus        Focus      `json:"focus"`
-	CommitsToday int        `json:"commits_today"`
-	Unpushed     []Unpushed `json:"unpushed"`
-	GitHub       GitHub     `json:"github"`
+	UsualRoots   []string     `json:"usual_roots"`
+	Focus        Focus        `json:"focus"`
+	CommitsToday int          `json:"commits_today"`
+	Unpushed     []Unpushed   `json:"unpushed"`
+	GitHub       GitHub       `json:"github"`
+	Tasks        []store.Task `json:"tasks"` // pending first; see tasks.Sort
+	Phone        *Phone       `json:"phone"` // null if phones cannot be served
 }
 
 // Unpushed is a repository with work that only exists on this machine.
@@ -65,6 +73,8 @@ type GitHub struct {
 	Error     string       `json:"error"`
 	Streak    int          `json:"streak"`
 	Data      *github.Data `json:"data"` // may be cached; null before the first sync
+	// While connecting: the code to type on GitHub.
+	Login *github.DeviceCode `json:"login"`
 }
 
 func startOfDay(t time.Time) time.Time {

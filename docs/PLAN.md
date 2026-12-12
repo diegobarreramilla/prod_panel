@@ -56,7 +56,7 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 - [ ] Detector de foco opcional
 
 ### 3. Publicación en Linux
-- [ ] Inicio de sesión con el navegador (OAuth Device Flow)
+- [x] Inicio de sesión con el navegador (OAuth Device Flow)
 - [ ] Código en `main`, CI y `v0.1.0`
 - [ ] Inglés en README y línea de órdenes; revisión nativa de las traducciones
 - [ ] AUR, después AppImage
@@ -67,6 +67,13 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 - [ ] Windows
 - [ ] GNOME (extensión) e idiomas de derecha a izquierda
 
-Detalle: [instalación](PLAN_INSTALACION.md), [distribución](DISTRIBUCION.md) e [integraciones](INTEGRACIONES.md).
+### 5. Tareas, avisos y teléfono
+- [x] Mosaico de tareas, editor y `prodpanel task`
+- [x] Avisos en el escritorio
+- [x] Vincular el teléfono (sincronía directa o por Tailscale)
+- [ ] App de Android con avisos; iPhone después
 
-Fuera de alcance: tareas, chat, calendario, rankings y cuentas en la nube.
+Detalle: [instalación](PLAN_INSTALACION.md), [distribución](DISTRIBUCION.md),
+[integraciones e ideas](INTEGRACIONES.md), [avisos y teléfono](PLAN_MOVIL.md) y [mejoras propuestas](MEJORAS.md).
+
+Fuera de alcance: chat, rankings y cuentas en la nube.

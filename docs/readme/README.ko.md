@@ -48,10 +48,12 @@ systemctl --user enable --now prodpanel prodpanel-ui
 
 ### GitHub 연결
 
-`prodpanel login`은 [classic 토큰](https://github.com/settings/tokens/new)을 요청합니다.
-공개 활동에는 `read:user`면 충분합니다. 비공개 저장소에 대해 GitHub는 `repo`만
-제공하는데, 이 권한은 **쓰기도 허용합니다**. ProdPanel은 절대 쓰지 않습니다.
-`gh`를 쓰고 이미 로그인했다면 토큰이 필요 없습니다.
+패널의 알림을 클릭하거나 `prodpanel login`을 실행하면 코드가 표시됩니다.
+github.com/login/device에서 입력하면 끝이며, 토큰을 만들 필요가 없습니다. 기본적으로
+공개 활동용 `read:user`만 요청합니다. 비공개 저장소(설정 → 추적 또는
+`prodpanel login --private`)에 대해 GitHub는 `repo`만 제공하는데, 이 권한은
+**쓰기도 허용합니다**. ProdPanel은 절대 쓰지 않습니다. `gh`로 이미 로그인했다면 아무것도
+필요 없으며, `prodpanel login --token`은 직접 만든 토큰을 받습니다.
 
 ### 보는 법
 
@@ -63,6 +65,9 @@ systemctl --user enable --now prodpanel prodpanel-ui
 - **할 일:** 내가 처리해야 할 것을 급한 순서로: CI가 깨진 내 PR, 나를 기다리는
   리뷰, 아직 푸시하지 않은 작업, 나머지 내 PR.
 - **저장소:** 가장 최근 것.
+- **할 일:** 우선순위와 마감 순으로 정리됩니다. 원을 누르면 줄이 그어지고,
+  더블 클릭으로 편집하며, 휠로 나머지를 보고, 제목으로 오늘·이번 주·이번 달을 거릅니다.
+  터미널에서도: `prodpanel task add "은행에 전화" -p high -d tomorrow`.
 
 거의 모든 항목을 클릭 한 번으로 브라우저에서 열 수 있습니다.
 

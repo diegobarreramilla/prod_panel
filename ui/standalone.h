@@ -21,8 +21,6 @@ bool quit();
 
 bool startsAtLogin();
 void setStartsAtLogin(bool on);
-// Opens a terminal that asks for the GitHub token.
-void connectGitHub();
 }
 
 // Per system: standalone_unix.cpp, standalone_windows.cpp.
@@ -34,5 +32,4 @@ QString logPath();
 bool systemdManaged();
 bool startsAtLogin();
 void setStartsAtLogin(bool on);
-void connectGitHub();
 }

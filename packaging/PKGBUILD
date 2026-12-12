@@ -10,7 +10,8 @@ depends=('git' 'qt6-base' 'qt6-declarative' 'qt6-wayland' 'layer-shell-qt' 'kwin
 makedepends=('go' 'cmake')
 optdepends=('kwallet: guardar el token'
             'gnome-keyring: guardar el token'
-            'github-cli: reutilizar su sesión')
+            'github-cli: reutilizar su sesión'
+            'polkit: abrir el cortafuegos al teléfono desde los ajustes')
 provides=('prodpanel')
 conflicts=('prodpanel')
 source=("$pkgname::git+$url.git")
@@ -27,4 +28,6 @@ check() { make -C "$pkgname" test; }
 package() {
   make -C "$pkgname" DESTDIR="$pkgdir" PREFIX=/usr UNITDIR=/usr/lib/systemd/user install
   install -Dm644 "$pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$pkgname/packaging/linux/prodpanel.ufw" "$pkgdir/etc/ufw/applications.d/prodpanel"
+  install -Dm644 "$pkgname/packaging/linux/prodpanel-firewalld.xml" "$pkgdir/usr/lib/firewalld/services/prodpanel.xml"
 }

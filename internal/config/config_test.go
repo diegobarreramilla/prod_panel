@@ -131,15 +131,17 @@ func TestProjectRoots(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	for _, d := range []string{"code", "work/client"} {
+	// "src" has one spelling: "code" would also match "Code", the same folder
+	// on Windows and macOS.
+	for _, d := range []string{"src", "work/client"} {
 		os.MkdirAll(filepath.Join(home, d), 0o755)
 	}
-	if got, want := UsualRoots(), []string{filepath.Join(home, "code")}; !reflect.DeepEqual(got, want) {
+	if got, want := UsualRoots(), []string{filepath.Join(home, "src")}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("usual: %v, want %v", got, want)
 	}
 	// Added folders extend the usual ones; missing and repeated ones are dropped.
-	tr := Tracking{Roots: []string{"~/work/client", "~/missing", filepath.Join(home, "code")}}
-	if got, want := tr.ProjectRoots(), []string{filepath.Join(home, "code"), filepath.Join(home, "work", "client")}; !reflect.DeepEqual(got, want) {
+	tr := Tracking{Roots: []string{"~/work/client", "~/missing", filepath.Join(home, "src")}}
+	if got, want := tr.ProjectRoots(), []string{filepath.Join(home, "src"), filepath.Join(home, "work", "client")}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("roots: %v, want %v", got, want)
 	}
 	if got, want := ShortPath(filepath.Join(home, "work", "client")), filepath.Join("~", "work", "client"); got != want {

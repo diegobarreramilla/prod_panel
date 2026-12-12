@@ -49,10 +49,12 @@ systemctl --user enable --now prodpanel prodpanel-ui
 
 ### GitHub に接続する
 
-`prodpanel login` は [classic トークン](https://github.com/settings/tokens/new) を求めます。
-公開アクティビティには `read:user` で十分です。プライベートリポジトリには GitHub が
-`repo` しか用意しておらず、これは**書き込みも許可します**。ProdPanel が書き込むことはありません。
-`gh` を使っていてすでにログイン済みなら、トークンは不要です。
+パネルの通知をクリックするか `prodpanel login` を実行すると、コードが表示されます。
+github.com/login/device で入力すれば完了で、トークンを作る必要はありません。既定では
+公開アクティビティ用の `read:user` だけを求めます。プライベートリポジトリ（設定 → 記録、
+または `prodpanel login --private`）には GitHub が `repo` しか用意しておらず、これは
+**書き込みも許可します**。ProdPanel が書き込むことはありません。`gh` でログイン済みなら
+何も不要です。`prodpanel login --token` は手動で作ったトークンを受け付けます。
 
 ### 見かた
 
@@ -64,6 +66,9 @@ systemctl --user enable --now prodpanel prodpanel-ui
 - **要対応：** あなたの対応が必要なものを緊急度順に：CI が失敗している PR、
   あなたを待っているレビュー、未プッシュの作業、その他の PR。
 - **リポジトリ：** 最近のもの。
+- **タスク：** 優先度と期限の順に並ぶ ToDo。円をクリックで取り消し線、
+  ダブルクリックで編集、ホイールで残りを表示、タイトルで今日・今週・今月に絞り込み。
+  ターミナルからも：`prodpanel task add "銀行に電話" -p high -d tomorrow`。
 
 ほとんどの項目はワンクリックでブラウザーで開けます。
 

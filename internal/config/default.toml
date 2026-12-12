@@ -3,13 +3,16 @@
 
 [general]
 # Format of this file; ProdPanel updates it.
-version = 4
+version = 5
 # auto, or a file name from ui/locales: en, es, pt, zh, hi, fr, de, ru, ja, ko
 language = "auto"
 
 [github]
 # Seconds between GitHub queries (minimum 30).
 poll_seconds = 120
+# Also private repositories. Takes effect when connecting: GitHub then asks for
+# the "repo" permission, which also allows writing.
+private = false
 
 [tracking]
 # Extra folders searched for git repositories, besides the usual ones
@@ -51,10 +54,35 @@ border = true
 # The first installed font is used. The omarchy theme uses a monospaced one.
 font = "Inter, Adwaita Sans, Noto Sans"
 
-# Tiles and their order: focus, stats, activity, inbox, repos, week
-widgets = ["focus", "stats", "activity", "inbox", "repos"]
+# Tiles and their order: focus, stats, activity, tasks, inbox, repos, week
+widgets = ["focus", "stats", "activity", "tasks", "inbox", "repos"]
 # Up to four figures: commits_today, commits_30d, merged, open, review, streak,
 # year_total
 stats = ["commits_today", "streak", "merged", "open"]
 # Hide project names, e.g. while sharing the screen.
 private = false
+
+[tasks]
+# Hours a completed task stays visible, crossed out. 0 = until deleted.
+keep_hours = 3
+# Tasks shown: today, week, month (due by the end of it, or overdue) or all.
+view = "all"
+
+[notifications]
+enabled = true
+# Minutes of warning before a task with a time is due. 0 = only when due.
+task_lead_minutes = 15
+# Summaries: in the morning, the tasks for today; in the evening, the work not
+# pushed yet. As "HH:MM"; "" = none.
+morning = "09:00"
+evening = "18:30"
+# GitHub: a check failing on your pull request, a review requested from you,
+# a pull request of yours merged.
+github_ci = true
+github_reviews = true
+github_merged = true
+
+[phone]
+# TCP port where paired phones connect. ProdPanel only listens while a phone
+# is paired or being paired. Changing it takes effect after a restart.
+port = 7381

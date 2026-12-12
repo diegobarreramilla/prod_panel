@@ -48,10 +48,11 @@ systemctl --user enable --now prodpanel prodpanel-ui
 
 ### 连接 GitHub
 
-`prodpanel login` 会要求输入一个 [classic 令牌](https://github.com/settings/tokens/new)。
-公开活动只需 `read:user`。对于私有仓库，GitHub 只提供 `repo` 权限，
-它**同时允许写入**；ProdPanel 从不写入。
-如果你使用 `gh` 并且已经登录，则无需令牌。
+点击面板上的提示或运行 `prodpanel login`：它会显示一个代码，在
+github.com/login/device 输入即可，无需创建令牌。默认只请求 `read:user`（公开活动）。
+对于私有仓库（设置 → 跟踪，或 `prodpanel login --private`），GitHub 只提供 `repo`
+权限，它**同时允许写入**；ProdPanel 从不写入。如果你使用 `gh` 并已登录，则无需任何操作；
+`prodpanel login --token` 可使用手动创建的令牌。
 
 ### 如何阅读
 
@@ -63,6 +64,9 @@ systemctl --user enable --now prodpanel prodpanel-ui
 - **待处理：** 需要你处理的事项，按紧急程度排列：CI 失败的 PR、等待你审查的 PR、
   尚未推送的工作，以及你的其他 PR。
 - **仓库：** 最近活跃的仓库。
+- **任务：** 按优先级和截止时间排列的待办。点圆圈划掉，双击编辑，
+  滚轮查看其余，点标题筛选今天、本周或本月。
+  也可在终端中：`prodpanel task add "给银行打电话" -p high -d tomorrow`。
 
 几乎所有内容都可以一键在浏览器中打开。
 

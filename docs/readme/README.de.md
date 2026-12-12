@@ -50,10 +50,13 @@ Vorher mit erfundenen Daten ansehen: `make demo`. Entfernen: `make uninstall`.
 
 ### GitHub verbinden
 
-`prodpanel login` fragt nach einem [Classic-Token](https://github.com/settings/tokens/new).
-Für öffentliche Aktivität reicht `read:user`. Für private Repositories bietet
-GitHub nur `repo` an, das **auch Schreiben erlaubt**; ProdPanel schreibt nie.
-Wenn du `gh` nutzt und schon angemeldet bist, brauchst du kein Token.
+Klicke auf den Hinweis im Panel oder führe `prodpanel login` aus: Es zeigt einen
+Code, den du auf github.com/login/device eingibst – fertig, ohne Token anzulegen.
+Standardmäßig fragt es nur `read:user` an, öffentliche Aktivität. Für private
+Repositories (Einstellungen → Erfassung oder `prodpanel login --private`) bietet
+GitHub nur `repo` an, das **auch Schreiben erlaubt**; ProdPanel schreibt nie. Wenn
+du `gh` nutzt und angemeldet bist, ist nichts nötig; `prodpanel login --token`
+nimmt ein selbst erstelltes Token.
 
 ### So liest man es
 
@@ -65,6 +68,9 @@ Jede Kachel erzählt genau eine Sache, die Details erscheinen beim Darüberfahre
 - **Offen:** was dich braucht, nach Dringlichkeit: deine PRs mit kaputter CI,
   Reviews, die auf dich warten, nicht gepushte Arbeit und deine übrigen PRs.
 - **Repositories:** die zuletzt genutzten.
+- **Aufgaben:** deine To-dos nach Priorität und Fälligkeit. Der Kreis streicht eine durch,
+  ein Doppelklick bearbeitet sie, das Mausrad zeigt den Rest, der Titel filtert Heute, Woche oder Monat.
+  Auch im Terminal: `prodpanel task add "Bank anrufen" -p high -d tomorrow`.
 
 Fast alles öffnet sich mit einem Klick im Browser.
 

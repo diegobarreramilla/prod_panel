@@ -41,6 +41,27 @@ static int runSettings(QGuiApplication &app, Backend &backend, const QCommandLin
     return app.exec();
 }
 
+// The task editor alone, e.g. bound to a keyboard shortcut.
+static int runTaskEditor(QGuiApplication &app, Backend &backend, const QCommandLineParser &args)
+{
+    if (!args.isSet(u"snapshot"_s))
+        backend.connectToDaemon();
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(u"backend"_s, &backend);
+    if (args.isSet(u"edit-task"_s))
+        engine.setInitialProperties({{u"taskId"_s, args.value(u"edit-task"_s).toInt()}});
+    engine.loadFromModule("ProdPanel", "TaskEditor");
+    if (engine.rootObjects().isEmpty())
+        return 1;
+    if (args.isSet(u"screenshot"_s)) {
+        auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        QTimer::singleShot(800, w, [&app, &args, w] {
+            app.exit(w->grabWindow().save(args.value(u"screenshot"_s)) ? 0 : 1);
+        });
+    }
+    return app.exec();
+}
+
 int main(int argc, char *argv[])
 {
 #ifdef Q_OS_LINUX
@@ -77,13 +98,16 @@ int main(int argc, char *argv[])
         {u"quit"_s, u"Cierra el panel"_s},
         {u"autostart"_s, u"Al iniciar sesión: no hace nada si ya está abierto"_s},
         {u"page"_s, u"Página inicial de los ajustes"_s, u"n"_s},
+        {u"new-task"_s, u"Abre la ventana para añadir una tarea"_s},
+        {u"edit-task"_s, u"Abre la ventana para editar una tarea"_s, u"id"_s},
         {u"screenshot"_s, u"Guarda una captura y termina"_s, u"png"_s},
     });
     args.process(app);
 
     if (args.isSet(u"quit"_s))
         return Standalone::quit() ? 0 : 1;
-    const bool live = !args.isSet(u"snapshot"_s) && !args.isSet(u"settings"_s);
+    const bool editor = args.isSet(u"new-task"_s) || args.isSet(u"edit-task"_s);
+    const bool live = !args.isSet(u"snapshot"_s) && !args.isSet(u"settings"_s) && !editor;
     // Opening it again, from the Start menu, is how one gets to the settings.
     if (live && Standalone::tell(args.isSet(u"autostart"_s) ? "" : "settings"))
         return 0;
@@ -95,6 +119,8 @@ int main(int argc, char *argv[])
     }
     if (args.isSet(u"settings"_s))
         return runSettings(app, backend, args);
+    if (editor)
+        return runTaskEditor(app, backend, args);
 
     PanelWindow window;
     window.apply(backend.snapshot().value(u"config"_s).toMap().value(u"panel"_s).toMap());

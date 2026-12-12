@@ -25,6 +25,9 @@ private Q_SLOTS:
         QTest::newRow("list") << u"backend.set('panel.widgets', ['stats', 'focus'])"_s << QByteArray("set panel.widgets [\"stats\",\"focus\"]\n");
         QTest::newRow("derived list") << u"backend.set('panel.widgets', ['a', 'b'].filter(x => x !== 'a').concat('c'))"_s << QByteArray("set panel.widgets [\"b\",\"c\"]\n");
         QTest::newRow("empty list") << u"backend.set('panel.stats', [])"_s << QByteArray("set panel.stats []\n");
+        QTest::newRow("task add") << u"backend.task('add', { text: 'café', priority: 2, due: '' })"_s
+                                  << QByteArray("task add {\"due\":\"\",\"priority\":2,\"text\":\"café\"}\n");
+        QTest::newRow("task done") << u"backend.task('done', 7)"_s << QByteArray("task done 7\n");
         QTest::newRow("reset") << u"backend.reset(['panel.theme', 'panel.blur'])"_s << QByteArray("reset panel.theme panel.blur\n");
     }
 

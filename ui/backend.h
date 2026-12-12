@@ -27,6 +27,9 @@ public:
     // Changes an option such as "panel.theme"; the daemon validates and saves it.
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
     Q_INVOKABLE void reset(const QStringList &keys);
+    // Tasks: "add" or "edit" with {id, text, priority, due}; "done", "undo" or
+    // "delete" with an id. The daemon validates them.
+    Q_INVOKABLE void task(const QString &verb, const QVariant &payload);
     Q_INVOKABLE void openSettings();
     // A folder chosen in a dialog, as the config stores it ("~/..." under home).
     Q_INVOKABLE QString folderPath(const QUrl &url) const;
@@ -35,7 +38,13 @@ public:
     bool startsAtLogin() const;
     void setStartsAtLogin(bool on);
     Q_INVOKABLE void quitPanel();
+    // The daemon asks GitHub for a code, which arrives in github.login.
     Q_INVOKABLE void connectGitHub();
+    // Phones: "start" or "cancel" pairing, or unpair a device.
+    Q_INVOKABLE void pair(bool start);
+    Q_INVOKABLE void unpair(const QString &id);
+    // Opens the firewall to phones on local networks; the system asks first.
+    Q_INVOKABLE void allowFirewall();
 
     // Translations: one JSON file per language, built into the binary.
     Q_INVOKABLE QVariantMap locale(const QString &code) const;

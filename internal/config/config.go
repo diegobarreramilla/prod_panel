@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/BurntSushi/toml"
 )
@@ -23,6 +24,13 @@ type Config struct {
 	GitHub   GitHub   `toml:"github" json:"github"`
 	Tracking Tracking `toml:"tracking" json:"tracking"`
 	Panel    Panel    `toml:"panel" json:"panel"`
+	Tasks    Tasks    `toml:"tasks" json:"tasks"`
+	Notify   Notify   `toml:"notifications" json:"notifications"`
+	Phone    Phone    `toml:"phone" json:"phone"`
+}
+
+type Phone struct {
+	Port int `toml:"port" json:"port"`
 }
 
 type General struct {
@@ -31,7 +39,8 @@ type General struct {
 }
 
 type GitHub struct {
-	PollSeconds int `toml:"poll_seconds" json:"poll_seconds"`
+	PollSeconds int  `toml:"poll_seconds" json:"poll_seconds"`
+	Private     bool `toml:"private" json:"private"`
 }
 
 type Tracking struct {
@@ -61,6 +70,30 @@ type Panel struct {
 	Widgets    []string `toml:"widgets" json:"widgets"`
 	Stats      []string `toml:"stats" json:"stats"`
 	Private    bool     `toml:"private" json:"private"`
+}
+
+type Tasks struct {
+	KeepHours int    `toml:"keep_hours" json:"keep_hours"`
+	View      string `toml:"view" json:"view"`
+}
+
+type Notify struct {
+	Enabled         bool   `toml:"enabled" json:"enabled"`
+	TaskLeadMinutes int    `toml:"task_lead_minutes" json:"task_lead_minutes"`
+	Morning         string `toml:"morning" json:"morning"`
+	Evening         string `toml:"evening" json:"evening"`
+	GitHubCI        bool   `toml:"github_ci" json:"github_ci"`
+	GitHubReviews   bool   `toml:"github_reviews" json:"github_reviews"`
+	GitHubMerged    bool   `toml:"github_merged" json:"github_merged"`
+}
+
+// ClockTime reads "HH:MM"; ok is false for "" or anything else.
+func ClockTime(s string) (h, m int, ok bool) {
+	t, err := time.Parse("15:04", s)
+	if err != nil || len(s) != 5 {
+		return 0, 0, false
+	}
+	return t.Hour(), t.Minute(), true
 }
 
 func Default() Config {
@@ -129,6 +162,19 @@ func (c *Config) sanitize() {
 	c.Panel.Radius = min(max(c.Panel.Radius, 0), 48)
 	c.Panel.Margin = min(max(c.Panel.Margin, 0), 1000)
 	c.Panel.Columns = min(max(c.Panel.Columns, 0), 8)
+	c.Tasks.KeepHours = min(max(c.Tasks.KeepHours, 0), 24*30)
+	if c.Phone.Port < 1024 || c.Phone.Port > 65535 {
+		c.Phone.Port = 7381
+	}
+	c.Notify.TaskLeadMinutes = min(max(c.Notify.TaskLeadMinutes, 0), 24*60)
+	for _, s := range []*string{&c.Notify.Morning, &c.Notify.Evening} {
+		if _, _, ok := ClockTime(*s); !ok {
+			*s = ""
+		}
+	}
+	if !slices.Contains([]string{"today", "week", "month", "all"}, c.Tasks.View) {
+		c.Tasks.View = "all"
+	}
 }
 
 // usualRoots are where people tend to keep their projects.

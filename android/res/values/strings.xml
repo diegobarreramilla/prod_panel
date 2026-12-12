@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">ProdPanel</string>
+    <string name="widget_description">Tasks and today\'s time</string>
+    <string name="preview_title">Tasks  3</string>
+    <string name="preview_task1">Prepare the demo</string>
+    <string name="preview_due1">Today</string>
+    <string name="preview_task2">Reply to Lucía</string>
+    <string name="preview_task3">Tidy up dotfiles</string>
+</resources>

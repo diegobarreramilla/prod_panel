@@ -53,7 +53,9 @@ Name: "startup"; Description: "{cm:Startup}"
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\ProdPanel"; Filename: "{app}\prodpanel-ui.exe"
+; AppUserModelID: Windows only shows notifications from an app it knows; it
+; must match notify.AppID in the daemon.
+Name: "{autoprograms}\ProdPanel"; Filename: "{app}\prodpanel-ui.exe"; AppUserModelID: "ProdPanel"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ProdPanel"; ValueData: """{app}\prodpanel-ui.exe"""; Tasks: startup; Flags: uninsdeletevalue
@@ -75,4 +77,15 @@ begin
   if FileExists(ExpandConstant('{app}\prodpanel-ui.exe')) then
     Exec(ExpandConstant('{app}\prodpanel-ui.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
   Result := '';
+end;
+
+// La regla que los ajustes añaden para el teléfono (internal/firewall) solo la
+// quita un administrador: se pide permiso únicamente si existe.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Code: Integer;
+begin
+  if CurUninstallStep = usUninstall then
+    if Exec(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall show rule name="ProdPanel (phone)"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0) then
+      ShellExec('runas', ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall delete rule name="ProdPanel (phone)"', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;

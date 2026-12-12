@@ -49,10 +49,12 @@ To try it first with made-up data: `make demo`. To remove it: `make uninstall`.
 
 ### Connecting GitHub
 
-`prodpanel login` asks for a [classic token](https://github.com/settings/tokens/new).
-`read:user` is enough for public activity. For private repositories GitHub only
-offers `repo`, which **also allows writing**; ProdPanel never writes.
-If you use `gh` and are already signed in, no token is needed.
+Click the notice on the panel or run `prodpanel login`: it shows a code, you
+enter it at github.com/login/device and that's it, no tokens to create. By default
+it only asks for `read:user`, public activity. For private repositories (Settings →
+Tracking, or `prodpanel login --private`) GitHub only offers `repo`, which **also
+allows writing**; ProdPanel never writes. If you use `gh` and are already signed
+in, nothing is needed; `prodpanel login --token` takes a token made by hand.
 
 ### Reading it
 
@@ -64,6 +66,9 @@ Each tile tells one thing, and the details appear when you point at it:
 - **Pending:** what needs you, most urgent first: your PRs with broken CI, reviews
   waiting for you, work not pushed yet and the rest of your PRs.
 - **Repositories:** the most recent ones.
+- **Tasks:** your to-dos, by priority and due date. The circle crosses one out,
+  a double click edits it, the wheel shows the rest and the title filters today, week or month.
+  Also from a terminal: `prodpanel task add "Call the bank" -p high -d tomorrow`.
 
 Almost everything opens in the browser with one click.
 
