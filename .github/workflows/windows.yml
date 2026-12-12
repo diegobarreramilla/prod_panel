@@ -3,6 +3,7 @@ name: Windows
 on:
   push:
     branches: [main]
+    tags: ["v*"] # a release: see the release job
   pull_request:
   workflow_dispatch:
 
@@ -39,12 +40,19 @@ jobs:
               exit $code
             }
           }
+      - name: Version
+        # A release tag v1.2.3 gives it; other builds say "dev" and install as 0.0.0.
+        run: |
+          $v = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME.Substring(1) } else { "" }
+          "VERSION=$v" >> $env:GITHUB_ENV
       - name: Build
         env:
           CGO_ENABLED: 0
         run: |
           $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
-          go build -trimpath -ldflags="-s -w" -o dist/prodpanel.exe ./cmd/prodpanel
+          $flags = "-s -w"
+          if ($env:VERSION) { $flags += " -X github.com/diegobarreramilla/prod_panel/internal/version.Version=$env:VERSION" }
+          go build -trimpath -ldflags="$flags" -o dist/prodpanel.exe ./cmd/prodpanel
           cmake -S ui -B build/ui -G Ninja -DCMAKE_BUILD_TYPE=Release -DPRODPANEL_TESTS=ON
           cmake --build build/ui
           ctest --test-dir build/ui --output-on-failure
@@ -54,9 +62,27 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
           choco install innosetup --no-progress -y
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSource=$pwd\dist" packaging\windows\prodpanel.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSource=$pwd\dist" "/DVersion=$(if ($env:VERSION) { $env:VERSION } else { '0.0.0' })" packaging\windows\prodpanel.iss
       - uses: actions/upload-artifact@v4
         with:
           name: ProdPanel-Setup
           path: build/ProdPanel-Setup.exe
           if-no-files-found: error
+
+  # On a tag v1.2.3, the installer goes to its GitHub Release.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ProdPanel-Setup
+          path: out
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/release-upload.sh out/ProdPanel-Setup.exe

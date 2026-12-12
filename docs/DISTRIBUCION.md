@@ -56,6 +56,31 @@ git tag v0.1.0 → CI compila y prueba → firma → GitHub Release
 Las actualizaciones llegan por el gestor de paquetes. Un actualizador propio es
 más código y más riesgo; como mucho, un aviso de «hay versión nueva».
 
+### Cómo se publica hoy
+
+Desde `main`, con todo fusionado y la CI en verde:
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+Los tres workflows compilan con esa versión (`prodpanel version` la muestra) y
+suben al [Release](https://github.com/diegobarreramilla/prod_panel/releases)
+cada archivo con su `.sha256`, siempre con el mismo nombre, para que
+`…/releases/latest/download/<nombre>` lleve a la última:
+
+| Archivo | Para |
+|---|---|
+| `ProdPanel-Setup.exe` | Windows 10 y 11 |
+| `ProdPanel-x86_64.AppImage` | Cualquier Linux |
+| `prodpanel_debian13_amd64.deb`, `prodpanel_ubuntu26.04_amd64.deb` | Debian, Ubuntu y derivadas |
+| `prodpanel_fedora_x86_64.rpm` | Fedora |
+| `ProdPanel.apk` | Android sin Play; solo si la clave de subida está en los secretos |
+
+El paquete para Play queda en los artefactos del workflow de Android
+([PUBLICAR_ANDROID.md](PUBLICAR_ANDROID.md)). Una compilación sin etiqueta dice
+«dev» y nunca pide actualizar; el instalador de Windows de la CI dice 0.0.0.
+
 Para probar hoy el paquete de Arch, una vez subido el código:
 `cd packaging && makepkg -si`.
 
