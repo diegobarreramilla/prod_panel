@@ -126,6 +126,8 @@
   "tasks.due.none": "无日期",
   "tasks.pick": "日期…",
   "tasks.time": "时间",
+  "tasks.anytime": "不设时间",
+  "tasks.pick_time": "时间…",
   "tasks.save": "保存",
   "tasks.cancel": "取消",
   "tasks.delete": "删除",

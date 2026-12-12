@@ -126,6 +126,8 @@
   "tasks.due.none": "날짜 없음",
   "tasks.pick": "날짜…",
   "tasks.time": "시간",
+  "tasks.anytime": "시간 없음",
+  "tasks.pick_time": "시간…",
   "tasks.save": "저장",
   "tasks.cancel": "취소",
   "tasks.delete": "삭제",

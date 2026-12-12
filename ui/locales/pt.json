@@ -129,6 +129,8 @@
   "tasks.due.none": "Sem data",
   "tasks.pick": "Data…",
   "tasks.time": "Hora",
+  "tasks.anytime": "Sem hora",
+  "tasks.pick_time": "Hora…",
   "tasks.save": "Salvar",
   "tasks.cancel": "Cancelar",
   "tasks.delete": "Excluir",

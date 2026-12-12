@@ -126,6 +126,8 @@
   "tasks.due.none": "日付なし",
   "tasks.pick": "日付…",
   "tasks.time": "時刻",
+  "tasks.anytime": "時刻なし",
+  "tasks.pick_time": "時刻…",
   "tasks.save": "保存",
   "tasks.cancel": "キャンセル",
   "tasks.delete": "削除",
