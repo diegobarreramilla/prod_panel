@@ -250,11 +250,14 @@ El detalle está en [PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md).
 - **El cliente del teléfono ya existe en Go** (`remote.Pair`, `remote.Connect`,
   `remote.Sync`) y está probado contra el servidor real; la fase 3 lo compila para
   Android en lugar de escribirlo de nuevo.
+- **Cortafuegos (hecho):** al vincular, el daemon mira ufw, firewalld o el de
+  Windows (`internal/firewall`); si bloquea el puerto, Ajustes → Teléfono ofrece
+  **Permitir**, que lo abre para las redes locales y Tailscale tras pedir
+  permiso (polkit o UAC). El teléfono, si nadie responde al vincular, lo
+  explica (`no_answer`) en vez de decir «sin conexión».
 - **Pendiente para más adelante:**
   - Copiar el token de GitHub del PC al vincular (era opcional): el teléfono
     inicia sesión por su cuenta (fase 1b), que es lo recomendado.
-  - Una regla para el cortafuegos de Windows en el instalador. Hoy Windows
-    pregunta la primera vez que ProdPanel abre el puerto.
 
 ## Fase 3 · App de Android (L)
 

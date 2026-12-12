@@ -9,6 +9,7 @@ Column {
     readonly property var phone: backend.snapshot.phone ?? null
     readonly property var pairing: phone?.pairing ?? null
     readonly property var devices: phone?.devices ?? []
+    readonly property var firewall: phone?.firewall ?? null
     spacing: 0
 
     // Seconds left on the code, ticking only while it is shown.
@@ -33,6 +34,48 @@ Column {
         visible: !!page.phone && !page.pairing
         label: page.tr.t("phone.pair_hint")
         SButton { ui: page.ui; text: page.tr.t("phone.pair"); onClicked: backend.pair(true) }
+    }
+
+    // The system firewall keeps phones out: open it with the system's consent.
+    Column {
+        visible: !!page.firewall && (page.firewall.blocked || page.firewall.error === "failed")
+        width: parent.width
+        topPadding: 12; bottomPadding: 12
+        spacing: 8
+        PText {
+            theme: page.ui.theme
+            width: parent.width
+            text: page.tr.t("phone.firewall_blocked")
+            font.weight: Font.DemiBold
+            wrapMode: Text.Wrap; elide: Text.ElideNone
+        }
+        PText {
+            theme: page.ui.theme
+            width: parent.width
+            readonly property string error: page.firewall?.error ?? ""
+            text: error === "failed" ? page.tr.t("phone.firewall_failed")
+                : error === "cancelled" ? page.tr.t("phone.firewall_cancelled")
+                : page.tr.t("phone.firewall_detail")
+            color: error ? page.ui.theme.priority(3) : page.ui.theme.ink2
+            wrapMode: Text.Wrap; elide: Text.ElideNone
+        }
+        // What to type when the system could not ask (no polkit agent).
+        TextEdit {
+            visible: !!page.firewall?.command
+            width: parent.width
+            text: page.firewall?.command ?? ""
+            readOnly: true; selectByMouse: true
+            wrapMode: TextEdit.Wrap
+            font.family: "monospace"; font.pixelSize: 12
+            color: page.ui.theme.ink
+            selectionColor: page.ui.theme.alpha(page.ui.theme.accent, 0.4)
+        }
+        SButton {
+            ui: page.ui
+            text: page.firewall?.busy ? page.tr.t("phone.firewall_waiting") : page.tr.t("phone.firewall_allow")
+            enabled: !page.firewall?.busy
+            onClicked: backend.allowFirewall()
+        }
     }
 
     // The code: the phone's camera reads it from the screen.

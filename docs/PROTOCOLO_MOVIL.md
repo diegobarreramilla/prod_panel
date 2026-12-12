@@ -141,7 +141,8 @@ con su propio inicio de sesión. Puede ser `null`.
 - **Solo escucha mientras hace falta:** con al menos un teléfono vinculado o una
   vinculación en curso. Sin teléfonos, el puerto está cerrado.
 - Escucha en todas las interfaces (LAN y Tailscale). Ver
-  [CONFIGURACION.md](CONFIGURACION.md#teléfono) para abrir el puerto en el cortafuegos.
+  [CONFIGURACION.md](CONFIGURACION.md#teléfono): los ajustes abren el puerto en el
+  cortafuegos (`internal/firewall`) si el usuario lo permite.
 - `~/.local/share/prodpanel/remote/devices.json` (0600) guarda los vinculados:
   `id` (los 12 primeros caracteres de la huella), `name`, `fingerprint`, `paired`
   y `last_seen`.

@@ -25,6 +25,7 @@ type Phone struct {
 	Error     string          `json:"error"` // why it cannot listen, e.g. the port is taken
 	Pairing   *PhonePairing   `json:"pairing"`
 	Devices   []remote.Device `json:"devices"`
+	Firewall  *PhoneFirewall  `json:"firewall"` // null while the port is closed
 }
 
 // PhonePairing is the QR code to scan, while it lasts.
@@ -93,6 +94,10 @@ func (d *daemon) startPhone(pushes chan<- pushRequest, changed chan<- struct{}) 
 	}
 	if err != nil {
 		log.Printf("phone: %v", err)
+		return
+	}
+	if on, _ := d.phone.Status(); on {
+		d.checkFirewall()
 	}
 }
 
@@ -117,15 +122,19 @@ func (d *daemon) mergeFromPhone(l []store.Task) error {
 	return nil
 }
 
-// phoneCommand runs "pair start", "pair cancel" and "unpair <id>".
+// phoneCommand runs "pair start", "pair cancel", "unpair <id>" and
+// "firewall allow".
 func (d *daemon) phoneCommand(c string, now time.Time) bool {
 	if d.phone == nil {
-		return strings.HasPrefix(c, "pair ") || strings.HasPrefix(c, "unpair ")
+		return strings.HasPrefix(c, "pair ") || strings.HasPrefix(c, "unpair ") || c == "firewall allow"
 	}
 	switch {
 	case c == "pair start":
 		inv := d.phone.StartPairing(remote.Hosts(), now)
 		d.pairQR = qrRows(inv.URI())
+		d.checkFirewall()
+	case c == "firewall allow":
+		d.allowFirewall()
 	case c == "pair cancel":
 		d.phone.CancelPairing()
 	case strings.HasPrefix(c, "unpair "):
@@ -180,6 +189,9 @@ func (d *daemon) phoneSnapshot(f Focus) *Phone {
 	p := &Phone{Port: d.cfg.Phone.Port, Listening: on, Devices: d.phone.Devices()}
 	if err != nil {
 		p.Error = err.Error()
+	}
+	if on {
+		p.Firewall = d.phoneFirewall()
 	}
 	if pr := d.phone.Pairing(); pr != nil {
 		p.Pairing = &PhonePairing{URI: pr.Invite.URI(), QR: d.pairQR, Hosts: pr.Invite.Hosts, Expires: pr.Expires}

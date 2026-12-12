@@ -64,6 +64,7 @@ type daemon struct {
 	tr           *i18n.Texts // for notifications
 	phone        *remote.Server
 	pairQR       []string // of the pairing in progress
+	fw           fwState
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -122,6 +123,7 @@ func Run(ctx context.Context) error {
 	})
 	defer d.notifier.Close()
 	pushes, phoneChanged := make(chan pushRequest), make(chan struct{}, 1)
+	d.fw = newFwState()
 	d.startPhone(pushes, phoneChanged)
 	if d.phone != nil {
 		defer d.phone.Close()
@@ -222,6 +224,10 @@ func Run(ctx context.Context) error {
 			d.purgeTasks(time.Now())
 			if d.phone != nil {
 				d.phone.Expire(time.Now())
+				// Opened by hand, or Windows' own prompt answered.
+				if on, _ := d.phone.Status(); on && d.fw.st.Blocked {
+					d.checkFirewall()
+				}
 			}
 			d.publish()
 		case r := <-checked:
@@ -288,6 +294,9 @@ func Run(ctx context.Context) error {
 			d.publish()
 			remind()
 		case <-phoneChanged:
+			d.publish()
+		case e := <-d.fw.done:
+			d.firewallEvent(e)
 			d.publish()
 		case e := <-logins:
 			if e.gen != loginGen {

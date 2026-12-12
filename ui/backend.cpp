@@ -129,6 +129,8 @@ void Backend::unpair(const QString &id)
         send("unpair " + id.toUtf8());
 }
 
+void Backend::allowFirewall() { send("firewall allow"); }
+
 void Backend::send(const QByteArray &command)
 {
     if (m_socket.state() == QLocalSocket::ConnectedState)
