@@ -312,3 +312,23 @@ func TestMergeHosts(t *testing.T) {
 		t.Fatal("without fresh ones, the old ones stay:", got)
 	}
 }
+
+// A phone of a newer protocol still syncs with an older PC, in the older one.
+func TestOlderPC(t *testing.T) {
+	p := newPC(t, t.TempDir())
+	p.srv.speaks = 1
+	inv := p.srv.StartPairing([]string{"127.0.0.1"}, time.Now())
+	phoneID := identity(t, "phone")
+	pcInfo, err := Pair(ctx(t), inv.URI(), phoneID, "Pixel")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := Connect(ctx(t), pcInfo, phoneID, "Pixel", 0)
+	if err != nil || s.Protocol != 1 || s.Hosts != nil {
+		t.Fatal(s, err)
+	}
+	s.Close()
+	if _, err := Sync(ctx(t), pcInfo, phoneID, "Pixel", openStore(t), Cursors{}); err != nil {
+		t.Fatal(err)
+	}
+}

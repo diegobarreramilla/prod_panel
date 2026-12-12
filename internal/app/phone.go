@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/diegobarreramilla/prod_panel/internal/config"
 	"github.com/diegobarreramilla/prod_panel/internal/github"
+	"github.com/diegobarreramilla/prod_panel/internal/mdns"
 	"github.com/diegobarreramilla/prod_panel/internal/remote"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 	"github.com/diegobarreramilla/prod_panel/internal/tasks"
@@ -79,6 +81,9 @@ func (d *daemon) startPhone(pushes chan<- pushRequest, changed chan<- struct{}) 
 		d.phone, err = remote.NewServer(remote.Config{
 			Identity: id, Name: pcName(), Port: d.cfg.Phone.Port, Dir: dir, Tasks: d.st,
 			Hosts: remote.CachedHosts(time.Minute),
+			Announce: func(port int) (io.Closer, error) {
+				return mdns.Announce(pcName(), port, id.Fingerprint)
+			},
 			Push: func(l []store.Task) error {
 				r := pushRequest{l, make(chan error, 1)}
 				pushes <- r

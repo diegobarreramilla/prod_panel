@@ -129,8 +129,19 @@ func Pair(ctx context.Context, uri string, id Identity, name string) (PC, error)
 }
 
 // Connect opens a session and says hello: cursor is the newest change
-// already received from this PC.
+// already received from this PC. A PC of an older protocol asks the phone to
+// update it; the phone then speaks that older protocol instead, without what
+// came after it, so that the two can be updated at different times.
 func Connect(ctx context.Context, pc PC, id Identity, name string, cursor int64) (*Session, error) {
+	s, err := connect(ctx, pc, id, name, cursor, Protocol)
+	var re *RemoteError
+	if errors.As(err, &re) && re.Code == ErrCodeUpdatePC && Protocol > MinProtocol {
+		return connect(ctx, pc, id, name, cursor, MinProtocol)
+	}
+	return s, err
+}
+
+func connect(ctx context.Context, pc PC, id Identity, name string, cursor int64, protocol int) (*Session, error) {
 	c, via, err := dial(ctx, pc.Hosts, pc.Port, pc.Fingerprint, id)
 	if err != nil {
 		return nil, err
@@ -138,7 +149,7 @@ func Connect(ctx context.Context, pc PC, id Identity, name string, cursor int64)
 	s := newSession(c)
 	s.Via = via
 	c.SetDeadline(time.Now().Add(handshakeTTL))
-	if err := s.Send(Message{Type: "hello", Protocol: Protocol, Name: name, Cursor: cursor}); err != nil {
+	if err := s.Send(Message{Type: "hello", Protocol: protocol, Name: name, Cursor: cursor}); err != nil {
 		s.Close()
 		return nil, err
 	}
@@ -151,7 +162,7 @@ func Connect(ctx context.Context, pc PC, id Identity, name string, cursor int64)
 		return nil, err
 	}
 	c.SetDeadline(time.Time{})
-	s.PC, s.Protocol, s.Hosts = m.Name, m.Protocol, m.Hosts
+	s.PC, s.Protocol, s.Hosts = m.Name, min(m.Protocol, protocol), m.Hosts
 	return s, nil
 }
 

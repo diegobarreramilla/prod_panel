@@ -13,6 +13,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -192,6 +193,8 @@ func (c *core) command(ctx context.Context, line string) error {
 		}
 		c.settings = next
 		return c.settings.save(c.dir)
+	case strings.HasPrefix(line, "found "):
+		return c.found(ctx, strings.Fields(strings.TrimPrefix(line, "found ")))
 	case line == "unpair":
 		c.pc = nil
 		c.errCode = ""
@@ -270,6 +273,37 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 	if c.again {
 		c.startSync(ctx, "")
 	}
+}
+
+// announcedFP is how much of its fingerprint a PC announces on the local
+// network (internal/mdns.FingerprintLen).
+const announcedFP = 16
+
+// found takes a PC announced on the local network, "<fingerprint> <host>
+// <port>" as the app's discovery reports it (Native.java). If it is the
+// paired PC at an address the phone did not try first, the phone tries it
+// now. The fingerprint is only a hint: the connection checks the whole one.
+func (c *core) found(ctx context.Context, f []string) error {
+	if len(f) != 3 {
+		return errors.New("found: want <fingerprint> <host> <port>")
+	}
+	port, err := strconv.Atoi(f[2])
+	if err != nil || port <= 0 || port > 65535 {
+		return errors.New("found: bad port")
+	}
+	if c.pc == nil || len(f[0]) < announcedFP || !strings.HasPrefix(c.pc.PC.Fingerprint, f[0]) {
+		return nil // another PC on the network
+	}
+	hosts := remote.MergeHosts([]string{f[1]}, c.pc.PC.Hosts)
+	if len(hosts) == 0 || (len(c.pc.PC.Hosts) > 0 && hosts[0] == c.pc.PC.Hosts[0] && port == c.pc.PC.Port) {
+		return nil // nothing new
+	}
+	c.pc.PC.Hosts, c.pc.PC.Port = hosts, port
+	if err := c.savePC(); err != nil {
+		return err
+	}
+	c.startSync(ctx, "")
+	return nil
 }
 
 // repaired is the PC after scanning its code: a new one starts from scratch,

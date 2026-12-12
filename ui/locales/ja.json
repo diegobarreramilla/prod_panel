@@ -201,6 +201,7 @@
   "mobile.theme_pc": "PCと同じ",
   "mobile.computer": "コンピューター",
   "mobile.pair_hint": "PCで 設定 → スマートフォン → ペアリング を開き、このスマートフォンのカメラでコードを読み取ってください。",
+  "mobile.rescan_hint": "PCのネットワークが変わりましたか？このWi-Fiで探します。見つからない場合は、もう一度コードをスキャンしてください。データは失われません。",
   "mobile.paste": "またはコードのリンクをここに貼り付け",
   "mobile.pairing": "ペアリング中…",
   "mobile.synced": "{when}に同期",

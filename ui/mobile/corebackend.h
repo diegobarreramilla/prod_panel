@@ -1,5 +1,7 @@
 #pragma once
+#include <QElapsedTimer>
 #include <QObject>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantMap>
 
@@ -68,9 +70,15 @@ private:
     static void emitSnapshot(const char *json, void *ctx); // from the core's thread
     void send(const QByteArray &line);
     void refreshWidget();
+    // When the PC cannot be reached, look for it on the local network.
+    void maybeDiscover();
+    void takeFound();
 
     QVariantMap m_snapshot;
     QString m_startError;
     bool m_started = false;
     int m_widgetRev = -1;
+    QElapsedTimer m_lastDiscovery;
+    QTimer m_discoveryPoll;
+    int m_polls = 0;
 };

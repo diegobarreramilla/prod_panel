@@ -212,6 +212,7 @@
   "mobile.theme_pc": "Like the PC",
   "mobile.computer": "Computer",
   "mobile.pair_hint": "On the PC, open Settings → Phone → Pair and scan the code with this phone's camera.",
+  "mobile.rescan_hint": "Did the PC change networks? I'll look for it on this Wi-Fi. If it doesn't show up, scan its code again: nothing is lost.",
   "mobile.paste": "or paste the code's link here",
   "mobile.pairing": "Pairing…",
   "mobile.synced": "synced {when}",

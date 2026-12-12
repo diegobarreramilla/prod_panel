@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net"
 	"os"
@@ -68,6 +69,9 @@ type Config struct {
 	// Hosts lists where phones can reach this PC now (remote.Hosts); welcome
 	// carries it so that a phone follows the PC to a new address. Optional.
 	Hosts func() []string
+	// Announce publishes the PC on the local network while it listens
+	// (internal/mdns), for phones that lost its address. Optional.
+	Announce func(port int) (io.Closer, error)
 }
 
 // Server accepts paired phones. It only listens while a phone is paired or
@@ -80,12 +84,14 @@ type Server struct {
 	ln      net.Listener
 	port    int // listened on; Config.Port, unless that is 0 (tests)
 	listErr error
+	ad      io.Closer // the announcement, while listening
+	speaks  int       // Protocol; older in tests, to play an older PC
 	conns   map[*conn]struct{}
 	state   []byte
 }
 
 func NewServer(cfg Config) (*Server, error) {
-	s := &Server{cfg: cfg, conns: map[*conn]struct{}{}}
+	s := &Server{cfg: cfg, conns: map[*conn]struct{}{}, speaks: Protocol}
 	b, err := os.ReadFile(s.devicesPath())
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return nil, err
@@ -135,9 +141,23 @@ func (s *Server) listen() {
 			ClientAuth:   tls.RequireAnyClientCert, // checked against the paired ones
 		})
 		go s.accept(s.ln)
+		if s.cfg.Announce != nil {
+			if s.ad, err = s.cfg.Announce(s.port); err != nil {
+				log.Printf("phone: not announced on the local network: %v", err)
+			}
+		}
 	case !want && s.ln != nil:
 		s.ln.Close()
 		s.ln, s.listErr = nil, nil
+		s.unannounce()
+	}
+}
+
+// unannounce withdraws the announcement; with mu held.
+func (s *Server) unannounce() {
+	if s.ad != nil {
+		s.ad.Close()
+		s.ad = nil
 	}
 }
 
@@ -261,6 +281,7 @@ func (s *Server) Close() error {
 		s.ln.Close()
 		s.ln = nil
 	}
+	s.unannounce()
 	return nil
 }
 
@@ -354,7 +375,7 @@ func (s *Server) serve(tc *tls.Conn) {
 		return
 	}
 	switch {
-	case m.Protocol > Protocol:
+	case m.Protocol > s.speaks:
 		c.fail(ErrCodeUpdatePC, "")
 		return
 	case m.Protocol < MinProtocol:
@@ -381,7 +402,7 @@ func (s *Server) serve(tc *tls.Conn) {
 		delete(s.conns, c)
 		s.mu.Unlock()
 	}()
-	welcome := Message{Type: "welcome", Protocol: Protocol, Name: s.cfg.Name}
+	welcome := Message{Type: "welcome", Protocol: s.speaks, Name: s.cfg.Name}
 	if m.Protocol >= 2 && s.cfg.Hosts != nil {
 		welcome.Hosts = s.cfg.Hosts()
 	}

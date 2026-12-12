@@ -147,6 +147,12 @@ Sheet {
                 text: root.pc ? root.status.text(root.pc, root.tr, root.now) : ""
                 color: root.pc?.error_code ? root.theme.high : root.theme.ink2
             }
+            PText { // it may have moved: it is looked for, and scanning again keeps everything
+                theme: root.theme; secondary: true
+                width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone
+                visible: ["offline", "no_answer"].indexOf(root.pc?.error_code ?? "") >= 0
+                text: root.tr.t("mobile.rescan_hint")
+            }
             Flow {
                 width: parent.width
                 spacing: 8

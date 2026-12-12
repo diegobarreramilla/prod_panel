@@ -212,6 +212,7 @@
   "mobile.theme_pc": "Wie der PC",
   "mobile.computer": "Computer",
   "mobile.pair_hint": "Öffne auf dem PC Einstellungen → Telefon → Koppeln und scanne den Code mit der Kamera dieses Telefons.",
+  "mobile.rescan_hint": "Hat der PC das Netzwerk gewechselt? Ich suche ihn in diesem WLAN. Falls er nicht erscheint, scanne seinen Code erneut: Es geht nichts verloren.",
   "mobile.paste": "oder füge hier den Link des Codes ein",
   "mobile.pairing": "Wird gekoppelt…",
   "mobile.synced": "synchronisiert {when}",

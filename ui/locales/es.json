@@ -212,6 +212,7 @@
   "mobile.theme_pc": "Como el PC",
   "mobile.computer": "Ordenador",
   "mobile.pair_hint": "En el PC, abre Ajustes → Teléfono → Vincular y escanea el código con la cámara de este teléfono.",
+  "mobile.rescan_hint": "¿El PC ha cambiado de red? Lo buscaré en esta Wi-Fi. Si no aparece, vuelve a escanear su código: no se pierde nada.",
   "mobile.paste": "o pega aquí el enlace del código",
   "mobile.pairing": "Vinculando…",
   "mobile.synced": "sincronizado {when}",
