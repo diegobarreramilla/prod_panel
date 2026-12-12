@@ -72,7 +72,8 @@ type GitHub struct {
 	ErrorCode string       `json:"error_code"` // see github.Error
 	Error     string       `json:"error"`
 	Streak    int          `json:"streak"`
-	Data      *github.Data `json:"data"` // may be cached; null before the first sync
+	Data      *github.Data `json:"data"`   // may be cached; null before the first sync
+	Source    string       `json:"source"` // of the token: env, keyring or gh
 	// While connecting: the code to type on GitHub.
 	Login *github.DeviceCode `json:"login"`
 }

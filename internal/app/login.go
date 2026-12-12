@@ -38,6 +38,21 @@ func runLogin(ctx context.Context, gen int, scope string, out chan<- loginEvent)
 	send(loginEvent{token: tok, err: err, done: true})
 }
 
+// githubSnapshot is the snapshot's github section. With private repositories
+// asked for, a token that cannot read them asks to connect again, while its
+// data stays on the panel.
+func (d *daemon) githubSnapshot() GitHub {
+	g := d.gh
+	if d.cfg.GitHub.Private && g.Status == statusOK && g.ErrorCode == "" && !g.Data.CanReadPrivate() {
+		g.ErrorCode = ErrScope
+	}
+	return g
+}
+
+// ErrScope asks to connect again for private repositories. As a login_ code,
+// the panel offers to connect.
+const ErrScope = "login_scope"
+
 func loginScope(private bool) string {
 	if private {
 		return github.ScopePrivate

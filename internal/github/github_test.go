@@ -16,6 +16,9 @@ func serve(t *testing.T, code int, body string) string {
 		if r.Header.Get("Authorization") != "Bearer tok" {
 			t.Error("missing token")
 		}
+		if code == 200 {
+			w.Header().Set("X-OAuth-Scopes", "read:user, repo")
+		}
 		w.WriteHeader(code)
 		io.WriteString(w, body)
 	}))
@@ -47,6 +50,9 @@ func TestFetch(t *testing.T) {
 		len(d.Days) != 1 {
 		t.Fatalf("%+v", d)
 	}
+	if !slices.Equal(d.Scopes, []string{"read:user", "repo"}) || !d.CanReadPrivate() {
+		t.Fatal("scopes:", d.Scopes)
+	}
 	// Someone else's repositories count too, through pull requests and reviews.
 	var names []string
 	for _, r := range d.Repos {
@@ -75,6 +81,22 @@ func TestFetchErrors(t *testing.T) {
 	for _, b := range []string{`{"errors":[{"message":"boom"}]}`, `{}`, `<html>`} {
 		if _, err := Fetch(context.Background(), serve(t, 200, b), "tok", time.Now()); err == nil {
 			t.Fatal(b)
+		}
+	}
+}
+
+func TestCanReadPrivate(t *testing.T) {
+	for _, c := range []struct {
+		header []string // nil: no header
+		want   bool
+	}{{nil, true}, {[]string{""}, false}, {[]string{"read:user"}, false}, {[]string{"read:user, repo"}, true}} {
+		h := http.Header{}
+		if c.header != nil {
+			h["X-Oauth-Scopes"] = c.header
+		}
+		d := &Data{Scopes: scopesOf(h)}
+		if d.CanReadPrivate() != c.want {
+			t.Errorf("%q: %v", c.header, !c.want)
 		}
 	}
 }

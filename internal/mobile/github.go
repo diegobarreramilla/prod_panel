@@ -209,6 +209,10 @@ func githubErr(err error) (code, detail string) {
 // one, else the PC's copy, else a request to connect.
 func (c *core) githubSection(pcData json.RawMessage, pcStreak int) *GitHub {
 	g := &GitHub{Status: c.gh.status, ErrorCode: c.gh.errCode, Error: c.gh.err, Login: c.gh.login}
+	// As on the desktop: private repositories asked for, but not granted.
+	if c.settings.PrivateRepos && c.gh.token != "" && g.Status == "ok" && g.ErrorCode == "" && !c.gh.data.CanReadPrivate() {
+		g.ErrorCode = "login_scope"
+	}
 	switch {
 	case c.gh.data != nil:
 		g.Streak = github.Streak(c.gh.data.Days)

@@ -75,3 +75,26 @@ func TestApplyWaitsForNetworkAtBoot(t *testing.T) {
 		t.Fatalf("%+v", d.gh)
 	}
 }
+
+// With private repositories asked for, a token without "repo" asks to connect
+// again and keeps its data; unknown scopes ask for nothing.
+func TestScopeNotice(t *testing.T) {
+	d := &daemon{cfg: config.Default()}
+	d.gh = GitHub{Status: statusOK, Data: &github.Data{Login: "ana", Scopes: []string{"read:user"}}}
+	if g := d.githubSnapshot(); g.ErrorCode != "" {
+		t.Fatal("public only:", g.ErrorCode)
+	}
+	d.cfg.GitHub.Private = true
+	if g := d.githubSnapshot(); g.ErrorCode != ErrScope || g.Status != statusOK || g.Data == nil {
+		t.Fatalf("%+v", g)
+	}
+	if d.gh.ErrorCode != "" {
+		t.Fatal("the daemon's own state must not change")
+	}
+	for _, s := range [][]string{{"read:user", "repo"}, nil} {
+		d.gh.Data.Scopes = s
+		if g := d.githubSnapshot(); g.ErrorCode != "" {
+			t.Fatalf("%v: %s", s, g.ErrorCode)
+		}
+	}
+}

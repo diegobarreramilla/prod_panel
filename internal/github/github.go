@@ -7,7 +7,9 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"slices"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -70,8 +72,11 @@ type Data struct {
 	YearTotal int       `json:"year_total"`
 	Days      []Day     `json:"days"`
 	Repos     []Repo    `json:"repos"`
-	Pulls     []Pull    `json:"pulls"`   // the user's, newest activity first
-	Reviews   []Pull    `json:"reviews"` // waiting for the user, oldest first
+	// The token's OAuth scopes; null when GitHub does not say, as with
+	// fine-grained tokens.
+	Scopes  []string `json:"scopes"`
+	Pulls   []Pull   `json:"pulls"`   // the user's, newest activity first
+	Reviews []Pull   `json:"reviews"` // waiting for the user, oldest first
 	// By login. Avatars holds images as data URIs.
 	AvatarURLs map[string]string `json:"avatar_urls"`
 	Avatars    map[string]string `json:"avatars"`
@@ -219,6 +224,7 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 	if resp.StatusCode != http.StatusOK {
 		return nil, &Error{"http", resp.Status}
 	}
+	scopes := scopesOf(resp.Header)
 	var r response
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&r); err != nil {
 		return nil, &Error{"response", err.Error()}
@@ -236,7 +242,7 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 		Login: v.Login, SyncedAt: now, YearTotal: cal.TotalContributions,
 		Merged: r.Data.Merged.IssueCount, Open: r.Data.Open.IssueCount, Review: r.Data.Review.IssueCount,
 		Commits: v.Recent.TotalCommitContributions, Days: []Day{}, Repos: []Repo{},
-		AvatarURLs: map[string]string{v.Login: v.AvatarURL},
+		AvatarURLs: map[string]string{v.Login: v.AvatarURL}, Scopes: scopes,
 	}
 	d.Pulls = r.Data.Open.pulls(d.AvatarURLs)
 	d.Reviews = r.Data.Review.pulls(d.AvatarURLs)
@@ -248,6 +254,27 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 	d.Repos = mergeRepos(v.Recent.CommitContributionsByRepository,
 		v.Recent.PullRequestContributionsByRepository, v.Recent.PullRequestReviewContributionsByRepository)
 	return d, nil
+}
+
+// scopesOf reads X-OAuth-Scopes: "repo, read:user". Missing, it gives nil.
+func scopesOf(h http.Header) []string {
+	v, ok := h["X-Oauth-Scopes"]
+	if !ok || len(v) == 0 {
+		return nil
+	}
+	out := []string{}
+	for _, s := range strings.Split(v[0], ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// CanReadPrivate tells whether the token may read private repositories. When
+// that is unknown it says yes, so as not to ask to connect again for nothing.
+func (d *Data) CanReadPrivate() bool {
+	return d == nil || d.Scopes == nil || slices.Contains(d.Scopes, "repo")
 }
 
 // mergeRepos joins the kinds of contribution into one list, the latest first.

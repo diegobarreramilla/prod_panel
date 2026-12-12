@@ -40,6 +40,8 @@ public:
     Q_INVOKABLE void quitPanel();
     // The daemon asks GitHub for a code, which arrives in github.login.
     Q_INVOKABLE void connectGitHub();
+    // Forgets the token ProdPanel keeps; one from gh or the environment stays.
+    Q_INVOKABLE void disconnectGitHub();
     // Phones: "start" or "cancel" pairing, or unpair a device.
     Q_INVOKABLE void pair(bool start);
     Q_INVOKABLE void unpair(const QString &id);
