@@ -8,6 +8,8 @@ Item {
     readonly property var tr: ctx.tr
     readonly property var gh: ctx.snap.github?.data ?? null
     readonly property bool hidden: ctx.panel.private ?? false
+    // Three on the desktop; on a phone, as many as the tile is tall for.
+    readonly property int shown: ctx.touch ? Math.max(3, Math.floor((height - 22) / 36)) : 3
     property int hoveredRow: -1
     readonly property var hovered: gh?.repos?.[hoveredRow] ?? null
 
@@ -28,7 +30,7 @@ Item {
     Column {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: -4 }
         Repeater {
-            model: (root.gh?.repos ?? []).slice(0, 3)
+            model: (root.gh?.repos ?? []).slice(0, root.shown)
             TileRow {
                 id: row
                 required property var modelData

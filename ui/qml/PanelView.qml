@@ -53,10 +53,13 @@ Item {
         return ""
     }
 
-    // Each tile goes to the first gap where it fits: [{ id, col, row, span, rows }].
-    // As text, so that unrelated updates do not rebuild the tiles.
+    // Each tile goes to the first gap where it fits: [{ id, col, span, y, h }],
+    // y and h in pixels. As text, so that unrelated updates do not rebuild the
+    // tiles. On a phone the tiles flow in rows instead (see flow).
     readonly property string gridKey: {
         const ids = (panel.widgets ?? ["focus"]).filter(id => registry.widgets[id]?.ready(snap))
+        if (touch)
+            return JSON.stringify(flow(ids))
         const used = [], out = []
         const free = (row, col, span, rows) => {
             for (let r = row; r < row + rows; r++) {
@@ -73,20 +76,46 @@ Item {
                         continue
                     for (let r = row; r < row + rows; r++)
                         used[r].fill(true, col, col + span)
-                    out.push({ id, col, row, span, rows })
+                    out.push({ id, col, span, y: at(row), h: at(rows) - gap })
                     placed = true
                 }
             }
         }
         return JSON.stringify(out)
     }
+
+    // The phone's layout: each row takes the first tiles that fit, in order;
+    // the last one widens to fill what is left, so no row has a hole; and the
+    // row is as tall as its contents need (Registry's fit), at least a square
+    // for the square tiles, so lists neither leave empty space nor hide rows.
+    function flow(ids) {
+        const out = [], rest = ids.slice()
+        let y = 0
+        while (rest.length > 0) {
+            const row = []
+            let used = 0
+            for (let i = 0; i < rest.length && used < columns;) {
+                const w = registry.widgets[rest[i]], span = Math.min(w.span, columns)
+                if (used + span > columns) { i++; continue }
+                row.push({ id: rest[i], col: used, span, h: w.fit ? w.fit(snap) : at(w.rows ?? 1) - gap })
+                used += span
+                rest.splice(i, 1)
+            }
+            row[row.length - 1].span += columns - used
+            const h = Math.max(...row.map(t => t.h))
+            for (const t of row) { t.y = y; t.h = h }
+            out.push(...row)
+            y += h + gap
+        }
+        return out
+    }
     readonly property var grid: JSON.parse(gridKey)
     readonly property real gridWidth: at(Math.max(2, ...grid.map(t => t.col + t.span))) - gap
-    readonly property real gridHeight: Math.max(0, at(Math.max(0, ...grid.map(t => t.row + t.rows))) - gap)
+    readonly property real gridHeight: Math.max(0, ...grid.map(t => t.y + t.h))
     function at(n) { return n * (side + gap) }
 
     // For the blur: [x, y, width, height] of everything with a background.
-    readonly property var tiles: grid.map(t => Qt.rect(at(t.col), at(t.row), at(t.span) - gap, at(t.rows) - gap))
+    readonly property var tiles: grid.map(t => Qt.rect(at(t.col), t.y, at(t.span) - gap, t.h))
         .concat(notice.visible ? [Qt.rect(0, notice.y, notice.width, notice.height)] : [])
 
     width: gridWidth
@@ -101,8 +130,8 @@ Item {
             id: tile
             required property var modelData
             ctx: view
-            x: view.at(modelData.col); y: view.at(modelData.row)
-            width: view.at(modelData.span) - view.gap; height: view.at(modelData.rows) - view.gap
+            x: view.at(modelData.col); y: modelData.y
+            width: view.at(modelData.span) - view.gap; height: modelData.h
             Loader {
                 anchors { fill: parent; margins: 18 }
                 Component.onCompleted: setSource(Qt.resolvedUrl(view.registry.widgets[tile.modelData.id].file), { ctx: view })
