@@ -77,6 +77,11 @@ cada archivo con su `.sha256`, siempre con el mismo nombre, para que
 | `prodpanel_fedora_x86_64.rpm` | Fedora |
 | `ProdPanel.apk` | Android sin Play; solo si la clave de subida está en los secretos |
 
+La página de descarga (`site/`, publicada por `pages.yml` en
+https://diegobarreramilla.github.io/prod_panel/) ofrece el archivo del sistema de
+quien la visita, con esos mismos nombres. Se activa una vez en el repositorio:
+Settings → Pages → Source: GitHub Actions.
+
 El paquete para Play queda en los artefactos del workflow de Android
 ([PUBLICAR_ANDROID.md](PUBLICAR_ANDROID.md)). Una compilación sin etiqueta dice
 «dev» y nunca pide actualizar; el instalador de Windows de la CI dice 0.0.0.

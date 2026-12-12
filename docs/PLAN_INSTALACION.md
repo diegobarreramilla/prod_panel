@@ -1,6 +1,6 @@
 # Plan: instalar ProdPanel en cualquier equipo
 
-**Estado:** paquetes de Linux y Windows hechos (ver cada sección); GNOME, la bienvenida y la publicación, pendientes. Cubre cómo se instala, en qué escritorios
+**Estado:** paquetes de Linux y Windows, versiones publicadas con su Release, aviso de versión nueva, bienvenida y página de descarga hechos; GNOME, AUR, COPR, winget y la firma, pendientes. Cubre cómo se instala, en qué escritorios
 funciona y cómo arranca solo. Firma, tamaños y costes: [distribución](DISTRIBUCION.md).
 
 ## Objetivo
