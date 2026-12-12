@@ -6,7 +6,7 @@ name: Android
 on:
   push:
     branches: [main]
-    tags: ["android-v*"]
+    tags: ["v*", "android-v*"] # v*: a release of everything; android-v*: only the app
     paths: &paths
       - android/**
       - ui/**
@@ -68,7 +68,7 @@ jobs:
         # android-v1.2.3 → 1.2.3; any other build is 0.0.1 and never uploaded.
         run: |
           v=0.0.1
-          case "$GITHUB_REF_NAME" in android-v*) v=${GITHUB_REF_NAME#android-v} ;; esac
+          case "$GITHUB_REF_NAME" in android-v*) v=${GITHUB_REF_NAME#android-v} ;; v*) v=${GITHUB_REF_NAME#v} ;; esac
           echo "ANDROID_VERSION=$v" >>"$GITHUB_ENV"
       - name: Every Go module the core links has its license in the app
         run: |
@@ -88,13 +88,14 @@ jobs:
           path: build/mobile/android-build/prodpanel-mobile.apk
           if-no-files-found: error
       - name: Bundle for Google Play
-        if: startsWith(github.ref, 'refs/tags/android-v')
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
           QT_ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_UPLOAD_ALIAS }}
           QT_ANDROID_KEYSTORE_STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASS }}
           QT_ANDROID_KEYSTORE_KEY_PASS: ${{ secrets.ANDROID_UPLOAD_KEY_PASS }}
         run: |
+          [ -n "$KEYSTORE" ] || { echo "::warning::No upload key in the secrets: no bundle for Play"; exit 0; }
           export QT_ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
           echo "$KEYSTORE" | base64 -d >"$QT_ANDROID_KEYSTORE_PATH"
           make android-release \
@@ -102,8 +103,52 @@ jobs:
             QT_ANDROID="$RUNNER_TEMP/Qt/$QT_VERSION/android_arm64_v8a" QT_HOST="$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64"
           rm -f "$QT_ANDROID_KEYSTORE_PATH"
       - uses: actions/upload-artifact@v4
-        if: startsWith(github.ref, 'refs/tags/android-v')
+        if: startsWith(github.ref, 'refs/tags/') && hashFiles('build/mobile/android-build/build/outputs/bundle/release/*.aab') != ''
         with:
           name: ProdPanel-play-bundle
           path: build/mobile/android-build/build/outputs/bundle/release/android-build-release.aab
           if-no-files-found: error
+      # A release v1.2.3 also offers the APK, for phones without Play. Android
+      # installs only signed APKs: this one is signed with the upload key, so
+      # moving between it and Play's copy means installing again.
+      - name: Signed APK for the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
+          ALIAS: ${{ secrets.ANDROID_UPLOAD_ALIAS }}
+          STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASS }}
+          KEY_PASS: ${{ secrets.ANDROID_UPLOAD_KEY_PASS }}
+        run: |
+          [ -n "$KEYSTORE" ] || { echo "::warning::No upload key in the secrets: the release has no APK"; exit 0; }
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          echo "$KEYSTORE" | base64 -d >"$RUNNER_TEMP/upload.jks"
+          mkdir -p out
+          "$tools/zipalign" -f -p 4 build/mobile/android-build/prodpanel-mobile.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/upload.jks" --ks-key-alias "$ALIAS" \
+            --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out out/ProdPanel.apk "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v') && hashFiles('out/ProdPanel.apk') != ''
+        with:
+          name: ProdPanel-apk
+          path: out/ProdPanel.apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ProdPanel-apk
+          path: out
+        continue-on-error: true # no upload key yet: no APK
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f out/ProdPanel.apk ] || { echo "No signed APK"; exit 0; }
+          scripts/release-upload.sh out/ProdPanel.apk

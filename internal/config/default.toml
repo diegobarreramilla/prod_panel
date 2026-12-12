@@ -3,9 +3,14 @@
 
 [general]
 # Format of this file; ProdPanel updates it.
-version = 5
+version = 6
 # auto, or a file name from ui/locales: en, es, pt, zh, hi, fr, de, ru, ja, ko
 language = "auto"
+# Tell when a new version of ProdPanel is out: once a day, a request to GitHub
+# without your token. Never downloads anything by itself.
+check_updates = true
+# The welcome window, at the first start, has been seen.
+welcomed = false
 
 [github]
 # Seconds between GitHub queries (minimum 30).

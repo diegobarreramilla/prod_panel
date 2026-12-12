@@ -3,6 +3,7 @@ name: Linux packages
 on:
   push:
     branches: [main]
+    tags: ["v*"] # a release: see the release job
   pull_request:
   workflow_dispatch:
 
@@ -48,7 +49,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
-        run: docker run --rm -v "$PWD:/src" -w /src ${{ matrix.image }} packaging/linux/${{ matrix.script }}
+        # A release tag v1.2.3 gives the version; other builds say "dev".
+        run: |
+          case "$GITHUB_REF" in refs/tags/v*) export VERSION=${GITHUB_REF_NAME#v} ;; esac
+          docker run --rm -v "$PWD:/src" -w /src ${VERSION:+-e VERSION} ${{ matrix.image }} packaging/linux/${{ matrix.script }}
       - uses: actions/upload-artifact@v4
         with:
           name: prodpanel-${{ matrix.name }}
@@ -57,3 +61,29 @@ jobs:
             build/x86_64/*.rpm
             build/*.AppImage
           if-no-files-found: error
+
+  # On a tag v1.2.3, the packages go to its GitHub Release, under names that do
+  # not change, so that .../releases/latest/download/<name> always works.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prodpanel-*
+          path: dl
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          one() { f=$(find "dl/prodpanel-$1" -name "$2" | head -1); [ -n "$f" ] && cp "$f" "out/$3"; }
+          one debian-13 '*.deb' prodpanel_debian13_amd64.deb
+          one ubuntu-26.04 '*.deb' prodpanel_ubuntu26.04_amd64.deb
+          one fedora-43 '*.rpm' prodpanel_fedora_x86_64.rpm
+          one appimage '*.AppImage' ProdPanel-x86_64.AppImage
+          scripts/release-upload.sh out/*

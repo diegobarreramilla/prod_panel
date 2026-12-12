@@ -34,8 +34,10 @@ type Phone struct {
 }
 
 type General struct {
-	Version  int    `toml:"version" json:"version"`
-	Language string `toml:"language" json:"language"`
+	Version      int    `toml:"version" json:"version"`
+	Language     string `toml:"language" json:"language"`
+	CheckUpdates bool   `toml:"check_updates" json:"check_updates"`
+	Welcomed     bool   `toml:"welcomed" json:"welcomed"`
 }
 
 type GitHub struct {

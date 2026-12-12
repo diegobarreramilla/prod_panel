@@ -1,6 +1,6 @@
 # Plan: instalar ProdPanel en cualquier equipo
 
-**Estado:** paquetes de Linux y Windows hechos (ver cada sección); GNOME, la bienvenida y la publicación, pendientes. Cubre cómo se instala, en qué escritorios
+**Estado:** paquetes de Linux y Windows, versiones publicadas con su Release, aviso de versión nueva, bienvenida y página de descarga hechos; GNOME, AUR, COPR, winget y la firma, pendientes. Cubre cómo se instala, en qué escritorios
 funciona y cómo arranca solo. Firma, tamaños y costes: [distribución](DISTRIBUCION.md).
 
 ## Objetivo
@@ -122,6 +122,11 @@ SHA-256**, muestra lo que hará y pide confirmación. Nunca usa `sudo` sin avisa
 autostart. «Desinstalar» en los ajustes lo deshace y pregunta si borrar los datos.
 
 ## Primer arranque
+
+**Hecho:** al primer arranque se abre la bienvenida (`prodpanel-ui --settings --welcome`)
+con idioma, GitHub, carpetas y «Abrir al iniciar sesión». Se ve una vez: «Empezar» o
+cerrarla guarda `general.welcomed = true`; quien venía de una versión anterior ya
+la tiene vista.
 
 Una ventana, tres pasos, todos con un valor ya elegido:
 

@@ -24,6 +24,8 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
+	"github.com/diegobarreramilla/prod_panel/internal/update"
+	"github.com/diegobarreramilla/prod_panel/internal/version"
 )
 
 const (
@@ -66,6 +68,7 @@ type daemon struct {
 	look         lookState // the shared look's stamps (look.go)
 	pairQR       []string  // of the pairing in progress
 	fw           fwState
+	update       *update.Release // newer than this build, see update.go
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -187,6 +190,9 @@ func Run(ctx context.Context) error {
 	remind := func() { reminder.Reset(d.remind(time.Now())) }
 	minute := time.NewTicker(time.Minute)
 	defer minute.Stop()
+	updates := make(chan updateResult, 1)
+	updateTimer := time.NewTimer(firstUpdateCheck)
+	defer updateTimer.Stop()
 
 	reload := func() {
 		c, err := config.Load(d.cfgPath)
@@ -239,6 +245,18 @@ func Run(ctx context.Context) error {
 			d.publish()
 		case <-poll.C:
 			fetch()
+		case <-updateTimer.C:
+			if d.wantsUpdates() {
+				go checkUpdate(ctx, updates)
+			}
+			updateTimer.Reset(update.Every)
+		case r := <-updates:
+			if d.notifier != nil {
+				d.send(d.foundUpdate(r))
+			} else {
+				d.foundUpdate(r)
+			}
+			d.publish()
 		case r := <-results:
 			fetching = false
 			d.apply(r, time.Now())
@@ -522,7 +540,7 @@ func (d *daemon) publish() {
 	focus := buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now))
 	b, err := json.Marshal(Snapshot{
 		Protocol: Protocol,
-		Config:   d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.githubSnapshot(), Tasks: d.tasks,
+		Config:   d.cfg, ConfigError: d.cfgErr, Version: version.Version, Update: d.updateSnapshot(), UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.githubSnapshot(), Tasks: d.tasks,
 		Focus: focus, Phone: d.phoneSnapshot(focus),
 	})
 	if err != nil {

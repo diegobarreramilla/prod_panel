@@ -15,6 +15,8 @@ Linux y Windows con tus horas de trabajo, commits, pull requests y repositorios 
 - **Ligero:** unos 45 MB entre los dos procesos y CPU casi nula en reposo.
 - **Al día:** lo local se refleja al momento; GitHub, cada 2 minutos.
 - **Privado:** las horas se quedan en tu equipo y el token, en el llavero del sistema.
+  Una vez al día pregunta a GitHub si hay versión nueva, sin tu token (se desactiva
+  en Ajustes → Avisos).
 - **Tuyo:** forma, temas, colores, tamaño y secciones, con vista previa al instante.
 - **En tu idioma:** español, inglés, portugués, chino, hindi, francés, alemán, ruso, japonés y coreano.
 

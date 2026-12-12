@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProdPanel</title>
+<meta name="description" content="Tus horas de trabajo y tu actividad de GitHub, sobre el fondo de escritorio.">
+<link rel="icon" href="prodpanel.png">
+<style>
+  :root {
+    --bg: #f5f5f7; --ink: #1d1d1f; --ink2: #6e6e73; --card: #fff; --line: rgba(0,0,0,.08); --accent: #0a84ff;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000; --ink: #f5f5f7; --ink2: #a1a1a6; --card: #1c1c1e; --line: rgba(255,255,255,.1); }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 72px 24px 48px; text-align: center; }
+  .logo { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; letter-spacing: -.02em; margin: 20px 0 12px; }
+  .lead { font-size: 21px; color: var(--ink2); margin: 0 auto 36px; max-width: 560px; }
+  .primary {
+    display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+    font-weight: 600; padding: 14px 28px; border-radius: 999px; font-size: 18px;
+  }
+  .primary:hover { filter: brightness(1.08); }
+  .note { color: var(--ink2); font-size: 14px; margin: 12px 0 0; min-height: 21px; }
+  .shot { width: 100%; margin: 56px 0 64px; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  h2 { font-size: 28px; letter-spacing: -.01em; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; text-align: left; }
+  .card { background: var(--card); border-radius: 18px; padding: 22px; }
+  .card h3 { margin: 0 0 4px; font-size: 19px; }
+  .card p { margin: 0 0 14px; color: var(--ink2); font-size: 15px; }
+  .card a { color: var(--accent); text-decoration: none; display: block; font-size: 15px; margin: 4px 0; }
+  .card a:hover { text-decoration: underline; }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--line); padding: 2px 6px; border-radius: 6px; }
+  footer { color: var(--ink2); font-size: 14px; margin-top: 56px; }
+  footer a { color: var(--ink2); }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="prodpanel.png" alt="">
+  <h1>ProdPanel</h1>
+  <p class="lead" data-t="lead">Tus horas de trabajo y tu actividad de GitHub, sobre el fondo de escritorio.</p>
+  <a class="primary" id="primary" href="https://github.com/diegobarreramilla/prod_panel/releases/latest">Descargar</a>
+  <p class="note" id="note"></p>
+
+  <img class="shot" src="dark.png" alt="" data-t-alt="shot">
+
+  <h2 data-t="all">Todas las descargas</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Windows</h3>
+      <p data-t="win">Windows 10 y 11. Se instala sin permisos de administrador.</p>
+      <a data-file="ProdPanel-Setup.exe">ProdPanel-Setup.exe</a>
+    </div>
+    <div class="card">
+      <h3>Linux</h3>
+      <p data-t="linux">AppImage para cualquier distribución, o el paquete de la tuya.</p>
+      <a data-file="ProdPanel-x86_64.AppImage">AppImage</a>
+      <a data-file="prodpanel_ubuntu26.04_amd64.deb">Ubuntu 26.04 (.deb)</a>
+      <a data-file="prodpanel_debian13_amd64.deb">Debian 13 (.deb)</a>
+      <a data-file="prodpanel_fedora_x86_64.rpm">Fedora (.rpm)</a>
+    </div>
+    <div class="card">
+      <h3>Android</h3>
+      <p data-t="android">Tus tareas y el panel en el teléfono, sincronizados con el PC.</p>
+      <a data-file="ProdPanel.apk">ProdPanel.apk</a>
+    </div>
+  </div>
+
+  <footer>
+    <span id="version"></span>
+    <a href="https://github.com/diegobarreramilla/prod_panel" data-t="source">Código fuente</a> ·
+    <a href="https://github.com/diegobarreramilla/prod_panel/blob/main/docs/PRIVACIDAD.md" data-t="privacy">Privacidad</a> ·
+    <a href="https://github.com/diegobarreramilla/prod_panel/releases" data-t="releases">Versiones anteriores</a>
+  </footer>
+</main>
+<script>
+  const base = "https://github.com/diegobarreramilla/prod_panel/releases/latest/download/";
+  const en = !/^es\b/i.test(navigator.language || "");
+  const T = {
+    lead: "Your coding time and GitHub activity, on your wallpaper.",
+    all: "All downloads", shot: "The panel over the wallpaper",
+    win: "Windows 10 and 11. Installs without administrator rights.",
+    linux: "An AppImage for any distribution, or your distribution's package.",
+    android: "Your tasks and the panel on your phone, in sync with your PC.",
+    source: "Source code", privacy: "Privacy", releases: "Earlier versions",
+  };
+  if (en) {
+    document.documentElement.lang = "en";
+    document.querySelectorAll("[data-t]").forEach(e => { e.textContent = T[e.dataset.t] ?? e.textContent; });
+    document.querySelectorAll("[data-t-alt]").forEach(e => { e.alt = T[e.dataset.tAlt] ?? e.alt; });
+  }
+  document.querySelectorAll("[data-file]").forEach(a => { a.href = base + a.dataset.file; });
+
+  // The button offers this system's file.
+  const ua = navigator.userAgent, primary = document.getElementById("primary"), note = document.getElementById("note");
+  const offer = (file, label, hint) => { primary.href = base + file; primary.textContent = label; note.textContent = hint; };
+  if (/Android/i.test(ua)) {
+    offer("ProdPanel.apk", en ? "Download for Android" : "Descargar para Android",
+      en ? "Allow installing from your browser when Android asks." : "Permite instalar desde el navegador cuando Android lo pida.");
+  } else if (/Windows/i.test(ua)) {
+    offer("ProdPanel-Setup.exe", en ? "Download for Windows" : "Descargar para Windows",
+      en ? "Windows 10 and 11 · Free" : "Windows 10 y 11 · Gratis");
+  } else if (/Linux|X11/i.test(ua)) {
+    offer("ProdPanel-x86_64.AppImage", en ? "Download for Linux" : "Descargar para Linux",
+      en ? "AppImage: make it executable and open it. Packages below." : "AppImage: dale permiso de ejecución y ábrelo. Paquetes, más abajo.");
+  } else if (/Mac/i.test(ua)) {
+    primary.textContent = en ? "All downloads" : "Ver las descargas";
+    primary.href = "#";
+    note.textContent = en ? "Not on macOS yet." : "Aún no está para macOS.";
+  }
+
+  // The version, if GitHub answers; the page works without it.
+  fetch("https://api.github.com/repos/diegobarreramilla/prod_panel/releases/latest")
+    .then(r => r.ok ? r.json() : null)
+    .then(r => { if (r && r.tag_name) document.getElementById("version").textContent = (en ? "Version " : "Versión ") + r.tag_name.replace(/^v/, "") + " · "; })
+    .catch(() => {});
+</script>
+</body>
+</html>

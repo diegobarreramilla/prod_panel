@@ -5,13 +5,17 @@ BINDIR   = $(PREFIX)/bin
 APPDIR   = $(PREFIX)/share/applications
 
 VERSION ?= 0.1.0
+# Only a version given on purpose (make build VERSION=1.2.3, or from the
+# environment, as packages and the CI do) goes into the program; a build from a
+# checkout says "dev" and never asks to update.
+GO_LDFLAGS = -s -w $(if $(filter command line environment,$(origin VERSION)),-X github.com/diegobarreramilla/prod_panel/internal/version.Version=$(VERSION))
 
 .PHONY: all build test demo install uninstall clean dist deb rpm appimage android-core android android-release android-notice
 
 all: build
 
 build:
-	CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o bin/prodpanel ./cmd/prodpanel
+	CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="$(GO_LDFLAGS)" -o bin/prodpanel ./cmd/prodpanel
 	cmake -S ui -B build/ui -DCMAKE_BUILD_TYPE=Release $(CMAKE_FLAGS)
 	cmake --build build/ui --parallel
 

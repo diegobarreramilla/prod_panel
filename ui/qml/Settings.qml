@@ -5,6 +5,8 @@ import ProdPanel
 ApplicationWindow {
     id: win
     property int page: 0
+    // The first start: only the welcome page, then the panel.
+    property bool welcome: false
     readonly property var config: backend.snapshot.config ?? ({})
 
     // What the pages need, under the name "ui".
@@ -13,9 +15,16 @@ ApplicationWindow {
     readonly property Registry registry: Registry {}
     function get(key) { const k = key.split("."); return config[k[0]]?.[k[1]] }
     function set(key, value) { backend.set(key, value) }
+    // Seen, whether by "Start" or by closing the window: it does not come back.
+    function finishWelcome() {
+        if (welcome && get("general.welcomed") === false)
+            backend.set("general.welcomed", true)
+        Qt.quit()
+    }
+    onClosing: if (welcome && get("general.welcomed") === false) backend.set("general.welcomed", true)
 
     // To add a page: a file in settings/ and a line here.
-    readonly property var pages: [
+    readonly property var pages: welcome ? [{ id: "welcome", file: "WelcomePage.qml" }] : [
         { id: "appearance", file: "AppearancePage.qml", preview: true },
         { id: "layout", file: "LayoutPage.qml", preview: true },
         { id: "content", file: "ContentPage.qml", preview: true },
@@ -26,14 +35,15 @@ ApplicationWindow {
     ].concat(backend.standalone ? [{ id: "system", file: "SystemPage.qml" }] : [])
 
     visible: true
-    width: 940; height: 760
-    minimumWidth: 800; minimumHeight: 480
-    title: tr.t("settings.title")
+    width: welcome ? 720 : 940; height: welcome ? 440 : 760
+    minimumWidth: welcome ? 600 : 800; minimumHeight: welcome ? 400 : 480
+    title: tr.t(welcome ? "welcome.title" : "settings.title")
     color: theme.surface
 
     Rectangle {
         id: sidebar
-        width: 200; height: parent.height
+        visible: !win.welcome
+        width: visible ? 200 : 0; height: parent.height
         color: win.theme.alpha(win.theme.ink, 0.05)
         Column {
             x: 12; y: 20
@@ -62,6 +72,32 @@ ApplicationWindow {
                     }
                 }
             }
+        }
+    }
+
+    // The version, and a newer one to download, at the foot of the sidebar.
+    Column {
+        visible: !win.welcome
+        anchors { left: sidebar.left; right: sidebar.right; bottom: sidebar.bottom; margins: 24 }
+        spacing: 4
+        PText {
+            theme: win.theme; secondary: true
+            visible: !!backend.snapshot.version
+            text: "ProdPanel " + (backend.snapshot.version ?? "")
+            font.pixelSize: 12
+        }
+        PText {
+            id: newer
+            readonly property var release: backend.snapshot.update ?? null
+            visible: release !== null
+            width: parent.width
+            wrapMode: Text.Wrap
+            theme: win.theme
+            color: link.hovered ? win.theme.accent : win.theme.ink
+            text: release ? win.tr.t("set.update", { version: release.version }) : ""
+            font.pixelSize: 12
+            HoverHandler { id: link; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: if (/^https:\/\//.test(newer.release.url)) Qt.openUrlExternally(newer.release.url) }
         }
     }
 
