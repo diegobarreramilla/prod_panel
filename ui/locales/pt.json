@@ -204,5 +204,25 @@
   "phone.days_ago": {
     "one": "há {n} dia",
     "other": "há {n} dias"
-  }
+  },
+  "mobile.settings": "Ajustes",
+  "mobile.done": "OK",
+  "mobile.theme_pc": "Como o PC",
+  "mobile.computer": "Computador",
+  "mobile.pair_hint": "No PC, abra Ajustes → Telefone → Vincular e leia o código com a câmera deste telefone.",
+  "mobile.paste": "ou cole aqui o link do código",
+  "mobile.pairing": "Vinculando…",
+  "mobile.synced": "sincronizado {when}",
+  "mobile.syncing": "sincronizando…",
+  "mobile.sync": "Sincronizar",
+  "mobile.pull": "Solte para sincronizar",
+  "mobile.never": "ainda não sincronizado",
+  "mobile.date": "dddd, d 'de' MMMM",
+  "mobile.error.offline": "sem conexão com o PC",
+  "mobile.error.unpaired": "O PC não reconhece mais este telefone: vincule-o de novo.",
+  "mobile.error.bad_secret": "O código é inválido ou expirou: gere um novo no PC.",
+  "mobile.error.update_pc": "Atualize o ProdPanel no PC.",
+  "mobile.error.update_phone": "Atualize o ProdPanel neste telefone.",
+  "mobile.error.bad_message": "O PC respondeu algo inesperado.",
+  "mobile.error.bad_link": "Esse não é um link de vinculação do ProdPanel."
 }

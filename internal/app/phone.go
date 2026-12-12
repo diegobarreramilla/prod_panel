@@ -15,6 +15,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/github"
 	"github.com/diegobarreramilla/prod_panel/internal/remote"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
+	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 )
 
 // Phone is what the settings show about phones; see docs/PROTOCOLO_MOVIL.md.
@@ -40,6 +41,19 @@ type phoneData struct {
 	CommitsToday int          `json:"commits_today"`
 	Unpushed     []Unpushed   `json:"unpushed"`
 	GitHub       *github.Data `json:"github"` // a start for the phone; it fetches its own
+	Streak       int          `json:"streak"`
+	// The panel's look, for a phone that follows the PC's theme.
+	Look PhoneLook `json:"look"`
+}
+
+// PhoneLook is the part of [panel] that decides colors and shapes.
+type PhoneLook struct {
+	Theme      string `json:"theme"`
+	Accent     string `json:"accent"`
+	Background string `json:"background"`
+	Text       string `json:"text"`
+	Radius     int    `json:"radius"`
+	Border     bool   `json:"border"`
 }
 
 // pushRequest carries tasks from a phone's connection to the daemon loop,
@@ -91,7 +105,7 @@ func (d *daemon) mergeFromPhone(l []store.Task) error {
 			return errors.New("task without a valid uid")
 		}
 		if !t.Deleted {
-			if err := CleanTask(t); err != nil {
+			if err := tasks.Clean(t); err != nil {
 				return err
 			}
 		}
@@ -150,12 +164,14 @@ func (d *daemon) phoneSnapshot(f Focus) *Phone {
 		return nil
 	}
 	var gh *github.Data
+	look := d.cfg.Panel
 	if d.gh.Data != nil {
 		c := *d.gh.Data
 		c.Avatars = nil // images the phone can fetch itself
 		gh = &c
 	}
-	if b, err := json.Marshal(phoneData{Focus: f, CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: gh}); err == nil {
+	if b, err := json.Marshal(phoneData{Focus: f, CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: gh, Streak: d.gh.Streak,
+		Look: PhoneLook{Theme: look.Theme, Accent: look.Accent, Background: look.Background, Text: look.Text, Radius: look.Radius, Border: look.Border}}); err == nil {
 		d.phone.SetState(b)
 	}
 	d.phone.Notify()

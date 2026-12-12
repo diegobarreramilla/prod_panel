@@ -28,7 +28,7 @@ type Snapshot struct {
 	CommitsToday int          `json:"commits_today"`
 	Unpushed     []Unpushed   `json:"unpushed"`
 	GitHub       GitHub       `json:"github"`
-	Tasks        []store.Task `json:"tasks"` // pending first; see sortTasks
+	Tasks        []store.Task `json:"tasks"` // pending first; see tasks.Sort
 	Phone        *Phone       `json:"phone"` // null if phones cannot be served
 }
 

@@ -8,6 +8,9 @@ Item {
     required property bool connected
     property real maxWidth: 100000
     property date now: new Date()
+    // On a phone: fingers instead of a pointer, and the app chooses the columns.
+    property bool touch: false
+    property int wantedColumns: 0
     signal settingsRequested()
     // The task editor, for a new task (null) or to change one.
     signal taskEditRequested(var task)
@@ -26,7 +29,7 @@ Item {
     readonly property int gap: ({ compact: 8, roomy: 20 })[panel.density] ?? 12
     readonly property real radius: theme.radius
     readonly property int columns: {
-        const wanted = panel.columns > 0 ? panel.columns : panel.layout === "vertical" ? 2 : 4
+        const wanted = wantedColumns > 0 ? wantedColumns : panel.columns > 0 ? panel.columns : panel.layout === "vertical" ? 2 : 4
         return Math.max(2, Math.min(wanted, Math.floor((maxWidth + gap) / (side + gap))))
     }
 
@@ -87,7 +90,7 @@ Item {
     width: gridWidth
     height: gridHeight + (notice.visible ? gap + notice.height : 0)
 
-    TapHandler { acceptedButtons: Qt.RightButton; onTapped: view.settingsRequested() }
+    TapHandler { enabled: !view.touch; acceptedButtons: Qt.RightButton; onTapped: view.settingsRequested() }
     HoverHandler { id: over }
 
     Repeater {
@@ -139,7 +142,7 @@ Item {
 
     Item { // settings, only while pointing at the panel: two sliders
         id: gear
-        visible: over.hovered && view.grid.length > 0
+        visible: over.hovered && view.grid.length > 0 && !view.touch
         // In the margin of the first tile, where no tile has content.
         x: view.at(view.grid[0]?.span ?? 1) - view.gap - 18; y: 6
         width: 11; height: 11

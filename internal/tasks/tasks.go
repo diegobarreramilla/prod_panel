@@ -1,4 +1,6 @@
-package app
+// Package tasks holds the rules for to-do items that every device shares:
+// what a valid task is, how tasks are ordered and the task commands.
+package tasks
 
 import (
 	"encoding/json"
@@ -13,31 +15,31 @@ import (
 )
 
 const (
-	maxTaskText = 300 // runes
-	dueTime     = "2006-01-02T15:04"
+	MaxText = 300 // runes
+	dueTime = "2006-01-02T15:04"
 )
 
-var errTask = errors.New("task: invalid")
+var ErrInvalid = errors.New("task: invalid")
 
-// CleanTask trims the text and checks every field, as the CLI and the
+// Clean trims the text and checks every field, as the CLI and the
 // socket accept tasks from anywhere.
-func CleanTask(t *store.Task) error {
+func Clean(t *store.Task) error {
 	t.Text = strings.Join(strings.Fields(t.Text), " ")
-	if t.Text == "" || utf8.RuneCountInString(t.Text) > maxTaskText {
-		return fmt.Errorf("%w: text must have 1 to %d characters", errTask, maxTaskText)
+	if t.Text == "" || utf8.RuneCountInString(t.Text) > MaxText {
+		return fmt.Errorf("%w: text must have 1 to %d characters", ErrInvalid, MaxText)
 	}
 	if t.Priority < 0 || t.Priority > 3 {
-		return fmt.Errorf("%w: priority must be 0 to 3", errTask)
+		return fmt.Errorf("%w: priority must be 0 to 3", ErrInvalid)
 	}
-	if t.Due != "" && dueAt(t.Due).IsZero() {
-		return fmt.Errorf("%w: due must be YYYY-MM-DD or YYYY-MM-DDTHH:MM", errTask)
+	if t.Due != "" && DueAt(t.Due).IsZero() {
+		return fmt.Errorf("%w: due must be YYYY-MM-DD or YYYY-MM-DDTHH:MM", ErrInvalid)
 	}
 	return nil
 }
 
-// dueAt is when a due date ends: its time, or the end of a date without one.
+// DueAt is when a due date ends: its time, or the end of a date without one.
 // Zero when it does not parse.
-func dueAt(due string) time.Time {
+func DueAt(due string) time.Time {
 	if t, err := time.ParseInLocation(dueTime, due, time.Local); err == nil {
 		return t
 	}
@@ -47,9 +49,9 @@ func dueAt(due string) time.Time {
 	return time.Time{}
 }
 
-// sortTasks puts pending tasks first, by priority, then due date (undated
+// Sort puts pending tasks first, by priority, then due date (undated
 // last), then age; completed ones follow, the latest first.
-func sortTasks(l []store.Task) {
+func Sort(l []store.Task) {
 	key := func(t store.Task) string { // sorts as text
 		if t.Due == "" {
 			return "~"
@@ -88,9 +90,9 @@ func cmpInt(a, b int64) int {
 	return 0
 }
 
-// taskCommand runs "task <verb> <json>": add {task}, edit {task}, and done,
+// Command runs "task <verb> <json>": add {task}, edit {task}, and done,
 // undo or delete with an id.
-func taskCommand(st *store.Store, c string, now time.Time) (handled bool, err error) {
+func Command(st *store.Store, c string, now time.Time) (handled bool, err error) {
 	verb, arg, ok := strings.Cut(strings.TrimPrefix(c, "task "), " ")
 	if !strings.HasPrefix(c, "task ") || !ok {
 		return false, nil
@@ -99,9 +101,9 @@ func taskCommand(st *store.Store, c string, now time.Time) (handled bool, err er
 	case "add", "edit":
 		var t store.Task
 		if err := json.Unmarshal([]byte(arg), &t); err != nil {
-			return true, fmt.Errorf("%w: %v", errTask, err)
+			return true, fmt.Errorf("%w: %v", ErrInvalid, err)
 		}
-		if err := CleanTask(&t); err != nil {
+		if err := Clean(&t); err != nil {
 			return true, err
 		}
 		if verb == "edit" {
@@ -112,7 +114,7 @@ func taskCommand(st *store.Store, c string, now time.Time) (handled bool, err er
 	case "done", "undo", "delete":
 		var id int64
 		if err := json.Unmarshal([]byte(arg), &id); err != nil {
-			return true, fmt.Errorf("%w: id: %v", errTask, err)
+			return true, fmt.Errorf("%w: id: %v", ErrInvalid, err)
 		}
 		switch verb {
 		case "done":
@@ -122,12 +124,12 @@ func taskCommand(st *store.Store, c string, now time.Time) (handled bool, err er
 		}
 		return true, st.DeleteTask(id)
 	}
-	return true, fmt.Errorf("%w: unknown command %q", errTask, verb)
+	return true, fmt.Errorf("%w: unknown command %q", ErrInvalid, verb)
 }
 
-// expired says whether some task was completed longer than keep ago, so that
+// Expired says whether some task was completed longer than keep ago, so that
 // purging only touches the database when there is something to delete.
-func expired(l []store.Task, keep time.Duration, now time.Time) bool {
+func Expired(l []store.Task, keep time.Duration, now time.Time) bool {
 	if keep <= 0 {
 		return false
 	}

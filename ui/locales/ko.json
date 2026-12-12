@@ -193,5 +193,25 @@
   },
   "phone.days_ago": {
     "other": "{n}일 전"
-  }
+  },
+  "mobile.settings": "설정",
+  "mobile.done": "완료",
+  "mobile.theme_pc": "PC와 같게",
+  "mobile.computer": "컴퓨터",
+  "mobile.pair_hint": "PC에서 설정 → 휴대폰 → 연결을 열고 이 휴대폰의 카메라로 코드를 스캔하세요.",
+  "mobile.paste": "또는 코드 링크를 여기에 붙여넣기",
+  "mobile.pairing": "연결 중…",
+  "mobile.synced": "{when} 동기화됨",
+  "mobile.syncing": "동기화 중…",
+  "mobile.sync": "동기화",
+  "mobile.pull": "놓으면 동기화",
+  "mobile.never": "아직 동기화 안 됨",
+  "mobile.date": "M월 d일 dddd",
+  "mobile.error.offline": "PC에 연결할 수 없음",
+  "mobile.error.unpaired": "PC가 더 이상 이 휴대폰을 알지 못합니다. 다시 연결하세요.",
+  "mobile.error.bad_secret": "코드가 잘못되었거나 만료되었습니다. PC에서 새 코드를 받으세요.",
+  "mobile.error.update_pc": "PC의 ProdPanel을 업데이트하세요.",
+  "mobile.error.update_phone": "이 휴대폰의 ProdPanel을 업데이트하세요.",
+  "mobile.error.bad_message": "PC가 예상치 못한 응답을 보냈습니다.",
+  "mobile.error.bad_link": "ProdPanel 연결 링크가 아닙니다."
 }

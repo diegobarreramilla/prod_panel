@@ -1,4 +1,4 @@
-package app
+package tasks
 
 import (
 	"path/filepath"
@@ -10,7 +10,7 @@ import (
 
 func TestCleanTask(t *testing.T) {
 	ok := store.Task{Text: "  write   the\tdocs ", Priority: 3, Due: "2026-12-10T09:30"}
-	if err := CleanTask(&ok); err != nil || ok.Text != "write the docs" {
+	if err := Clean(&ok); err != nil || ok.Text != "write the docs" {
 		t.Fatal(ok, err)
 	}
 	for _, bad := range []store.Task{
@@ -19,9 +19,9 @@ func TestCleanTask(t *testing.T) {
 		{Text: "x", Priority: -1},
 		{Text: "x", Due: "tomorrow"},
 		{Text: "x", Due: "2026-13-01"},
-		{Text: string(make([]rune, maxTaskText+1))},
+		{Text: string(make([]rune, MaxText+1))},
 	} {
-		if CleanTask(&bad) == nil {
+		if Clean(&bad) == nil {
 			t.Errorf("accepted %+v", bad)
 		}
 	}
@@ -38,7 +38,7 @@ func TestSortTasks(t *testing.T) {
 		{ID: 7, Done: 200},
 		{ID: 8, Priority: 1, Created: -1},
 	}
-	sortTasks(l)
+	Sort(l)
 	var got []int64
 	for _, x := range l {
 		got = append(got, x.ID)
@@ -62,13 +62,13 @@ func TestTaskCommands(t *testing.T) {
 	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.Local)
 	run := func(c string) error {
 		t.Helper()
-		handled, err := taskCommand(st, c, now)
+		handled, err := Command(st, c, now)
 		if !handled {
 			t.Fatalf("%q not handled", c)
 		}
 		return err
 	}
-	if h, _ := taskCommand(st, "set panel.theme \"nord\"", now); h {
+	if h, _ := Command(st, "set panel.theme \"nord\"", now); h {
 		t.Fatal("config commands are not tasks")
 	}
 	if err := run(`task add {"text":"a","priority":2,"due":"2026-12-12","done":5,"id":9}`); err != nil {
@@ -90,8 +90,8 @@ func TestTaskCommands(t *testing.T) {
 	}
 
 	keep := 3 * time.Hour
-	if expired(l, keep, now.Add(keep-time.Second)) || !expired(l, keep, now.Add(keep+time.Second)) || expired(l, 0, now.Add(1000*time.Hour)) {
-		t.Fatal("expired")
+	if Expired(l, keep, now.Add(keep-time.Second)) || !Expired(l, keep, now.Add(keep+time.Second)) || Expired(l, 0, now.Add(1000*time.Hour)) {
+		t.Fatal("Expired")
 	}
 	if n, _ := st.PurgeDone(now.Add(-time.Second)); n != 0 {
 		t.Fatal("purged too soon")

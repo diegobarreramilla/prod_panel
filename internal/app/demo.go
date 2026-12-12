@@ -7,6 +7,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/config"
 	"github.com/diegobarreramilla/prod_panel/internal/github"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
+	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 )
 
 // Demo is invented data for screenshots and UI work.
@@ -30,7 +31,7 @@ func Demo(now time.Time) Snapshot {
 	}
 	day := func(d int) string { return today.AddDate(0, 0, d).Format(time.DateOnly) }
 	at := func(d int, hm string) string { return day(d) + "T" + hm }
-	tasks := []store.Task{
+	list := []store.Task{
 		{ID: 1, Text: "Revisar el PR de caché de saldos", Priority: 3, Due: at(0, "17:00")},
 		{ID: 2, Text: "Preparar la demo del panel", Priority: 3, Due: day(2)},
 		{ID: 3, Text: "Responder a Lucía sobre la migración", Priority: 2, Due: at(-1, "12:00")},
@@ -40,13 +41,13 @@ func Demo(now time.Time) Snapshot {
 		{ID: 7, Text: "Renovar el certificado de staging", Priority: 3, Done: now.Add(-25 * time.Minute).Unix()},
 		{ID: 8, Text: "Planificar la semana", Priority: 1, Done: now.Add(-2 * time.Hour).Unix()},
 	}
-	for i := range tasks {
-		tasks[i].Created = now.Add(-time.Duration(i) * time.Hour).Unix()
+	for i := range list {
+		list[i].Created = now.Add(-time.Duration(i) * time.Hour).Unix()
 	}
-	sortTasks(tasks)
+	tasks.Sort(list)
 	return Snapshot{
 		Protocol: Protocol,
-		Tasks:    tasks,
+		Tasks:    list,
 		Config:   config.Default(), UsualRoots: []string{"~/code", "~/proyectos"}, Focus: f, CommitsToday: 6, Unpushed: []Unpushed{
 			{"prod_panel", "https://github.com/demo/prod_panel", 3, 2}, {"dotfiles", "https://github.com/demo/dotfiles", 0, 5}, {"notas", "", 1, 0}},
 		GitHub: GitHub{Status: statusOK, Streak: github.Streak(days), Data: &github.Data{

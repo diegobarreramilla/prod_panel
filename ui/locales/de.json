@@ -204,5 +204,25 @@
   "phone.days_ago": {
     "one": "vor {n} Tag",
     "other": "vor {n} Tagen"
-  }
+  },
+  "mobile.settings": "Einstellungen",
+  "mobile.done": "Fertig",
+  "mobile.theme_pc": "Wie der PC",
+  "mobile.computer": "Computer",
+  "mobile.pair_hint": "Öffne auf dem PC Einstellungen → Telefon → Koppeln und scanne den Code mit der Kamera dieses Telefons.",
+  "mobile.paste": "oder füge hier den Link des Codes ein",
+  "mobile.pairing": "Wird gekoppelt…",
+  "mobile.synced": "synchronisiert {when}",
+  "mobile.syncing": "wird synchronisiert…",
+  "mobile.sync": "Synchronisieren",
+  "mobile.pull": "Loslassen zum Synchronisieren",
+  "mobile.never": "noch nicht synchronisiert",
+  "mobile.date": "dddd, d. MMMM",
+  "mobile.error.offline": "PC nicht erreichbar",
+  "mobile.error.unpaired": "Der PC kennt dieses Telefon nicht mehr: kopple es erneut.",
+  "mobile.error.bad_secret": "Der Code ist falsch oder abgelaufen: erzeuge am PC einen neuen.",
+  "mobile.error.update_pc": "Aktualisiere ProdPanel auf dem PC.",
+  "mobile.error.update_phone": "Aktualisiere ProdPanel auf diesem Telefon.",
+  "mobile.error.bad_message": "Der PC hat unerwartet geantwortet.",
+  "mobile.error.bad_link": "Das ist kein ProdPanel-Kopplungslink."
 }

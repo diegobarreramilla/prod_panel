@@ -12,6 +12,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/app"
 	"github.com/diegobarreramilla/prod_panel/internal/ipc"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
+	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 )
 
 const taskUsage = `Uso: prodpanel task [orden]
@@ -126,7 +127,7 @@ func parseTask(args []string, now time.Time) (store.Task, error) {
 	if strings.TrimSpace(t.Text) == "" {
 		return t, errors.New("escribe el texto de la tarea")
 	}
-	return t, app.CleanTask(&t)
+	return t, tasks.Clean(&t)
 }
 
 func listTasks() error {

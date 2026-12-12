@@ -6,7 +6,7 @@ APPDIR   = $(PREFIX)/share/applications
 
 VERSION ?= 0.1.0
 
-.PHONY: all build test demo install uninstall clean dist deb rpm appimage
+.PHONY: all build test demo install uninstall clean dist deb rpm appimage android-core android
 
 all: build
 
@@ -55,6 +55,24 @@ rpm:
 	docker run --rm -v $(CURDIR):/src -w /src fedora:43 packaging/linux/rpm.sh
 appimage:
 	docker run --rm -v $(CURDIR):/src -w /src ubuntu:24.04 packaging/linux/appimage.sh
+
+# The Android app: the Go core as a shared library (android-core), then the
+# Qt app around it (android). Only arm64-v8a: on x86_64 the SQLite driver uses
+# lstat, which Android forbids to apps; the x86_64 emulator runs arm64 apps.
+ANDROID_SDK ?= $(HOME)/Android/Sdk
+ANDROID_NDK ?= $(lastword $(sort $(wildcard $(ANDROID_SDK)/ndk/*)))
+ANDROID_API ?= 28
+QT_ANDROID  ?= $(lastword $(sort $(wildcard $(HOME)/Qt/6.*/android_arm64_v8a)))
+android-core:
+	CGO_ENABLED=1 GOOS=android GOARCH=arm64 \
+	  CC=$(ANDROID_NDK)/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android$(ANDROID_API)-clang \
+	  go build -trimpath -buildvcs=false -ldflags="-s -w -extldflags=-Wl,-soname,libprodcore.so" \
+	  -buildmode=c-shared -o build/android/arm64-v8a/libprodcore.so ./cmd/prodcore
+android: android-core
+	$(QT_ANDROID)/bin/qt-cmake -S ui -B build/mobile -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=/usr \
+	  -DANDROID_SDK_ROOT=$(ANDROID_SDK) -DANDROID_NDK_ROOT=$(ANDROID_NDK)
+	cmake --build build/mobile --parallel --target apk
+	@echo "APK sin firmar: build/mobile/android-build/prodpanel-mobile.apk"
 
 clean:
 	rm -rf bin build

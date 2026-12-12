@@ -1,0 +1,311 @@
+import QtQuick
+import ProdPanel
+
+// The task form: text, priority, date and time. The desktop shows it in a
+// window of its own (TaskEditor.qml), the phone in a sheet. Enter saves.
+Item {
+    id: form
+    required property Theme theme
+    required property I18n tr
+    property var task: null // to edit; null for a new one
+    // Larger targets for fingers.
+    property bool touch: false
+    signal finished()
+
+    readonly property TaskTime when: TaskTime { tr: form.tr }
+    property int priority: 0
+    property string day: ""  // "2026-12-10", or "" without a date
+    property string time: "" // "17:30", or "" for any time that day
+    property bool calendar: false
+    property date month: new Date() // shown in the calendar
+    readonly property string today: when.iso(new Date())
+    readonly property string tomorrow: { const d = new Date(); d.setDate(d.getDate() + 1); return when.iso(d) }
+    readonly property bool timeOk: time === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+    readonly property bool valid: field.text.trim() !== "" && timeOk && backend.connected
+    readonly property string due: day === "" ? "" : time === "" ? day : day + "T" + time
+    readonly property bool changed: field.text.trim() !== (task?.text ?? "")
+    readonly property int chipHeight: touch ? 36 : 28
+
+    implicitHeight: body.implicitHeight
+
+    function load(t) {
+        task = t
+        field.text = t?.text ?? ""
+        priority = t?.priority ?? 0
+        day = t?.due ? t.due.slice(0, 10) : ""
+        time = t?.due && when.timed(t.due) ? t.due.slice(11) : ""
+        hour.text = time
+        calendar = false
+        if (day) month = when.end(day)
+        // Ready to retype on the desktop; on a phone, a selection would only get in the way.
+        if (touch) field.deselect()
+        else field.selectAll()
+    }
+    function focusText() { field.forceActiveFocus() }
+    function pick(d) {
+        day = d
+        if (d === "") { time = ""; hour.text = ""; calendar = false }
+    }
+    function save() {
+        if (!valid) return
+        const t = { text: field.text.trim(), priority: priority, due: due }
+        if (task) backend.task("edit", Object.assign(t, { id: task.id }))
+        else backend.task("add", t)
+        finished()
+    }
+    function remove() {
+        backend.task("delete", task.id)
+        finished()
+    }
+
+    component Chip: Rectangle {
+        id: chip
+        property string text
+        property color dot: "transparent"
+        property bool selected: false
+        signal picked()
+        width: chipRow.implicitWidth + (form.touch ? 28 : 22); height: form.chipHeight
+        radius: form.theme.corner(14)
+        antialiasing: radius > 0
+        color: selected ? form.theme.alpha(form.theme.accent, 0.24)
+             : form.theme.alpha(form.theme.ink, chipHover.hovered ? 0.13 : 0.07)
+        Row {
+            id: chipRow
+            anchors.centerIn: parent
+            spacing: 6
+            Rectangle {
+                visible: chip.dot.a > 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 8; height: 8; radius: form.theme.square ? 1 : 4
+                antialiasing: true
+                color: chip.dot
+            }
+            PText {
+                theme: form.theme; text: chip.text; font.pixelSize: form.touch ? 14 : 12; tabular: false
+                font.weight: chip.selected ? Font.DemiBold : Font.Normal
+            }
+        }
+        Accessible.role: Accessible.RadioButton
+        Accessible.checked: selected
+        Accessible.name: text
+        HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: chip.picked() }
+    }
+
+    component Action: PText {
+        id: action
+        property bool primary: false
+        signal picked()
+        theme: form.theme
+        tabular: false
+        font.weight: primary ? Font.DemiBold : Font.Normal
+        opacity: enabled ? 1 : 0.35
+        color: primary || actionHover.hovered ? form.theme.accent : form.theme.ink2
+        Accessible.role: Accessible.Button
+        Accessible.name: text
+        HoverHandler { id: actionHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler { margin: form.touch ? 12 : 0; onTapped: action.picked() }
+    }
+
+    Column {
+        id: body
+        width: parent.width
+        spacing: form.touch ? 20 : 16
+
+        Item {
+            width: parent.width; height: form.touch ? 40 : 30
+            TextInput {
+                id: field
+                anchors.fill: parent
+                verticalAlignment: TextInput.AlignVCenter
+                color: form.theme.ink
+                selectionColor: form.theme.accent
+                selectedTextColor: form.theme.surface
+                font.family: form.theme.family; font.pixelSize: form.touch ? 19 : 17; font.weight: Font.Medium
+                maximumLength: 300
+                clip: true
+                Keys.onReturnPressed: form.save()
+                Keys.onEnterPressed: form.save()
+                Accessible.name: form.tr.t("tasks.placeholder")
+            }
+            PText {
+                theme: form.theme; secondary: true
+                anchors.verticalCenter: parent.verticalCenter
+                visible: field.text === ""
+                text: form.tr.t("tasks.placeholder")
+                font.pixelSize: form.touch ? 19 : 17; tabular: false
+            }
+        }
+
+        Flow {
+            width: parent.width
+            spacing: 6
+            Repeater {
+                model: [3, 2, 1, 0]
+                Chip {
+                    required property int modelData
+                    text: form.tr.t("tasks.priority." + modelData)
+                    dot: modelData > 0 ? form.theme.priority(modelData) : "transparent"
+                    selected: form.priority === modelData
+                    onPicked: form.priority = modelData
+                }
+            }
+        }
+
+        Flow {
+            width: parent.width
+            spacing: 6
+            Chip { text: form.tr.t("tasks.due.none"); selected: form.day === ""; onPicked: form.pick("") }
+            Chip { text: form.when.cap(form.tr.t("time.today")); selected: form.day === form.today; onPicked: form.pick(form.today) }
+            Chip { text: form.when.cap(form.tr.t("time.tomorrow")); selected: form.day === form.tomorrow; onPicked: form.pick(form.tomorrow) }
+            Chip {
+                readonly property bool other: form.day !== "" && form.day !== form.today && form.day !== form.tomorrow
+                text: other ? form.tr.locale.toString(form.when.end(form.day), form.tr.t("date.short")) : form.tr.t("tasks.pick")
+                selected: other || form.calendar
+                onPicked: form.calendar = !form.calendar
+            }
+        }
+
+        Loader { // built only while open
+            active: form.calendar
+            visible: active
+            width: parent.width
+            sourceComponent: Column {
+                id: cal
+                spacing: 4
+                readonly property int first: form.tr.locale.firstDayOfWeek
+                readonly property date start: { // the first cell
+                    const d = new Date(form.month.getFullYear(), form.month.getMonth(), 1)
+                    d.setDate(1 - (d.getDay() - first + 7) % 7)
+                    return d
+                }
+                Item {
+                    width: parent.width; height: 26
+                    PText {
+                        theme: form.theme
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: form.tr.locale.toString(form.month, "MMMM yyyy")
+                        font.weight: Font.DemiBold; tabular: false
+                    }
+                    Row {
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        spacing: 18
+                        Repeater {
+                            model: [-1, 1]
+                            Action {
+                                required property int modelData
+                                text: modelData < 0 ? "‹" : "›"
+                                font.pixelSize: 18
+                                onPicked: form.month = new Date(form.month.getFullYear(), form.month.getMonth() + modelData, 1)
+                            }
+                        }
+                    }
+                }
+                Grid {
+                    columns: 7
+                    Repeater {
+                        model: 7
+                        PText {
+                            required property int index
+                            theme: form.theme; secondary: true; font.pixelSize: 11
+                            width: body.width / 7; height: 20
+                            horizontalAlignment: Text.AlignHCenter
+                            text: form.tr.locale.dayName((cal.first + index) % 7, Locale.NarrowFormat)
+                        }
+                    }
+                    Repeater {
+                        model: 42
+                        Item {
+                            id: cell
+                            required property int index
+                            readonly property date date: { const d = new Date(cal.start); d.setDate(d.getDate() + index); return d }
+                            readonly property string iso: form.when.iso(date)
+                            readonly property bool chosen: iso === form.day
+                            width: body.width / 7; height: form.touch ? 40 : 30
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: form.touch ? 36 : 28; height: width
+                                radius: form.theme.corner(14)
+                                antialiasing: true
+                                color: cell.chosen ? form.theme.accent : cellHover.hovered ? form.theme.track : "transparent"
+                                border { width: cell.iso === form.today && !cell.chosen ? 1 : 0; color: form.theme.accent }
+                            }
+                            PText {
+                                theme: form.theme
+                                anchors.centerIn: parent
+                                text: cell.date.getDate()
+                                font.pixelSize: form.touch ? 14 : 12
+                                color: cell.chosen ? form.theme.surface : form.theme.ink
+                                opacity: cell.date.getMonth() === form.month.getMonth() ? (cell.iso < form.today ? 0.45 : 1) : 0.25
+                            }
+                            HoverHandler { id: cellHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: { form.pick(cell.iso); form.calendar = false } }
+                        }
+                    }
+                }
+            }
+        }
+
+        Row { // time, once there is a date
+            visible: form.day !== ""
+            spacing: 12
+            height: form.chipHeight
+            PText {
+                theme: form.theme; secondary: true
+                anchors.verticalCenter: parent.verticalCenter
+                text: form.tr.t("tasks.time")
+            }
+            Rectangle {
+                width: form.touch ? 88 : 74; height: form.chipHeight
+                radius: form.theme.corner(6)
+                antialiasing: radius > 0
+                color: form.theme.track
+                border { width: hour.activeFocus || !form.timeOk ? 1.5 : 0; color: form.timeOk ? form.theme.accent : form.theme.high }
+                TextInput {
+                    id: hour
+                    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                    verticalAlignment: TextInput.AlignVCenter
+                    horizontalAlignment: TextInput.AlignHCenter
+                    color: form.theme.ink
+                    selectionColor: form.theme.accent
+                    font.family: form.theme.family; font.pixelSize: 13
+                    font.features: ({ "tnum": 1 })
+                    maximumLength: 5
+                    inputMethodHints: Qt.ImhTime
+                    validator: RegularExpressionValidator { regularExpression: /[0-9:]*/ }
+                    // "9", "930" and "9:30" all mean 09:30.
+                    onTextEdited: {
+                        const m = text.match(/^(\d{1,2}):?(\d{2})?$/)
+                        form.time = text === "" ? "" : m ? String(m[1]).padStart(2, "0") + ":" + (m[2] ?? "00") : text
+                    }
+                    Keys.onReturnPressed: form.save()
+                    Keys.onEnterPressed: form.save()
+                    Accessible.name: form.tr.t("tasks.time")
+                }
+                PText {
+                    theme: form.theme; secondary: true
+                    anchors.centerIn: parent
+                    visible: hour.text === "" && !hour.activeFocus
+                    text: "--:--"
+                }
+            }
+        }
+
+        Item {
+            width: parent.width; height: form.touch ? 36 : 24
+            Action {
+                visible: form.task !== null
+                anchors.verticalCenter: parent.verticalCenter
+                text: form.tr.t("tasks.delete")
+                color: form.theme.high
+                onPicked: form.remove()
+            }
+            Row {
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                spacing: 22
+                Action { text: form.tr.t("tasks.cancel"); onPicked: form.finished() }
+                Action { text: form.tr.t("tasks.save"); primary: true; enabled: form.valid; onPicked: form.save() }
+            }
+        }
+    }
+}

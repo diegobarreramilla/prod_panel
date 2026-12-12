@@ -13,6 +13,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/i18n"
 	"github.com/diegobarreramilla/prod_panel/internal/notify"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
+	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 )
 
 const (
@@ -52,7 +53,7 @@ func taskActions(tr *i18n.Texts) []notify.Action {
 
 // reminders lists today's reminders, by key: tasks about to be due and due,
 // snoozed ones and the two summaries. Sent or not; see dueReminders.
-func reminders(tasks []store.Task, sum summary, cfg config.Notify, st noticeState, tr *i18n.Texts, now time.Time) map[string]reminder {
+func reminders(list []store.Task, sum summary, cfg config.Notify, st noticeState, tr *i18n.Texts, now time.Time) map[string]reminder {
 	out := map[string]reminder{}
 	if !cfg.Enabled {
 		return out
@@ -64,7 +65,7 @@ func reminders(tasks []store.Task, sum summary, cfg config.Notify, st noticeStat
 		}
 		return tr.T("notify.task_late", map[string]any{"time": tr.Clock(due)})
 	}
-	for _, t := range tasks {
+	for _, t := range list {
 		if t.Done != 0 {
 			continue
 		}
@@ -78,7 +79,7 @@ func reminders(tasks []store.Task, sum summary, cfg config.Notify, st noticeStat
 		if t.Due == "" || len(t.Due) == len(time.DateOnly) {
 			continue // undated, or any time that day: the morning summary covers it
 		}
-		due := dueAt(t.Due)
+		due := tasks.DueAt(t.Due)
 		key := "task:" + t.UID + ":" + t.Due
 		if lead > 0 {
 			out[key+":soon"] = reminder{due.Add(-lead), lead, task(tr.T("notify.task_soon", map[string]any{"time": tr.Clock(due)}))}
@@ -91,10 +92,10 @@ func reminders(tasks []store.Task, sum summary, cfg config.Notify, st noticeStat
 	if h, m, ok := config.ClockTime(cfg.Morning); ok {
 		at := today.Add(time.Duration(h)*time.Hour + time.Duration(m)*time.Minute)
 		var forToday, overdue int
-		for _, t := range tasks {
+		for _, t := range list {
 			switch {
 			case t.Done != 0 || t.Due == "":
-			case dueAt(t.Due).Before(at):
+			case tasks.DueAt(t.Due).Before(at):
 				overdue++
 			case strings.HasPrefix(t.Due, day):
 				forToday++
@@ -253,19 +254,19 @@ func (d *daemon) remind(now time.Time) time.Duration {
 	all := reminders(d.tasks, summary{d.unpushed.list(), d.cfg.Panel.Private}, d.cfg.Notify, d.notes, d.tr, now)
 	keys, next := dueReminders(all, d.notes, now)
 	if len(keys) > 0 {
-		var tasks, other []notify.Notice
+		var taskNotes, other []notify.Notice
 		for _, k := range keys {
 			d.notes.Sent[k] = now.Unix()
 			switch n := all[k].notice; {
 			case n.Title == "":
 			case strings.HasPrefix(n.Key, "task:"):
-				tasks = append(tasks, n)
+				taskNotes = append(taskNotes, n)
 			default:
 				other = append(other, n)
 			}
 		}
-		tasks = group(tasks, func(n int) string { return d.tr.N("notify.tasks_many", n, nil) }, "")
-		d.send(append(tasks, other...))
+		taskNotes = group(taskNotes, func(n int) string { return d.tr.N("notify.tasks_many", n, nil) }, "")
+		d.send(append(taskNotes, other...))
 		d.saveNotices(now)
 	}
 	wait := maxReminderWait

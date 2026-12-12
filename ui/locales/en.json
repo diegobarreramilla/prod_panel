@@ -204,5 +204,25 @@
   "phone.days_ago": {
     "one": "{n} day ago",
     "other": "{n} days ago"
-  }
+  },
+  "mobile.settings": "Settings",
+  "mobile.done": "Done",
+  "mobile.theme_pc": "Like the PC",
+  "mobile.computer": "Computer",
+  "mobile.pair_hint": "On the PC, open Settings → Phone → Pair and scan the code with this phone's camera.",
+  "mobile.paste": "or paste the code's link here",
+  "mobile.pairing": "Pairing…",
+  "mobile.synced": "synced {when}",
+  "mobile.syncing": "syncing…",
+  "mobile.sync": "Sync",
+  "mobile.pull": "Release to sync",
+  "mobile.never": "not synced yet",
+  "mobile.date": "dddd, MMMM d",
+  "mobile.error.offline": "can't reach the PC",
+  "mobile.error.unpaired": "The PC no longer knows this phone: pair it again.",
+  "mobile.error.bad_secret": "The code is wrong or expired: ask the PC for a new one.",
+  "mobile.error.update_pc": "Update ProdPanel on the PC.",
+  "mobile.error.update_phone": "Update ProdPanel on this phone.",
+  "mobile.error.bad_message": "The PC answered something unexpected.",
+  "mobile.error.bad_link": "That is not a ProdPanel pairing link."
 }
