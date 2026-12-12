@@ -26,7 +26,6 @@
   "repos.hidden": "비공개",
   "problem.daemon": "서비스가 응답하지 않습니다. 실행: {cmd}",
   "problem.config": "config.toml 오류: {detail}",
-  "problem.login": "GitHub 활동을 보려면 터미널에서 실행: {cmd}",
   "error.unauthorized": "GitHub가 토큰을 거부했습니다. 실행: {cmd}",
   "error.offline": "GitHub에 연결할 수 없음",
   "error.http": "GitHub 응답: {detail}",
@@ -168,5 +167,10 @@
   },
   "notify.github_many": {
     "other": "GitHub 새 소식 {n}개"
-  }
+  },
+  "problem.login_code": "{url}에서 {code}를 입력하세요. 클릭하면 페이지가 열리고 코드가 복사됩니다.",
+  "problem.reconnect": "GitHub가 토큰을 거부했습니다. 클릭해 다시 연결하세요.",
+  "error.login_denied": "GitHub에서 승인되지 않았습니다. 클릭해 다시 시도하세요.",
+  "error.login_expired": "코드가 만료되었습니다. 클릭해 새 코드를 받으세요.",
+  "set.private_repos": "비공개 저장소 포함 (연결 시)"
 }

@@ -26,7 +26,6 @@
   "repos.hidden": "Скрыто",
   "problem.daemon": "Служба не отвечает. Выполните: {cmd}",
   "problem.config": "Ошибка в config.toml: {detail}",
-  "problem.login": "Чтобы видеть активность GitHub, выполните в терминале: {cmd}",
   "error.unauthorized": "GitHub отклонил токен. Выполните: {cmd}",
   "error.offline": "Нет связи с GitHub",
   "error.http": "Ответ GitHub: {detail}",
@@ -184,5 +183,10 @@
     "one": "{n} новость на GitHub",
     "few": "{n} новости на GitHub",
     "many": "{n} новостей на GitHub"
-  }
+  },
+  "problem.login_code": "Введите {code} на {url}. Нажмите, чтобы открыть страницу и скопировать код.",
+  "problem.reconnect": "GitHub отклонил токен. Нажмите, чтобы подключиться снова.",
+  "error.login_denied": "Доступ в GitHub не разрешён. Нажмите, чтобы попробовать снова.",
+  "error.login_expired": "Срок кода истёк. Нажмите, чтобы получить новый.",
+  "set.private_repos": "Включать приватные репозитории (при подключении)"
 }

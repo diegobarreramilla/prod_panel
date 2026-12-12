@@ -116,7 +116,7 @@ void Backend::setStartsAtLogin(bool on)
 
 void Backend::quitPanel() { Standalone::tell("quit"); }
 
-void Backend::connectGitHub() { Standalone::connectGitHub(); }
+void Backend::connectGitHub() { send("login"); }
 
 void Backend::send(const QByteArray &command)
 {

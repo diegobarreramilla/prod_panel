@@ -116,7 +116,7 @@ github_merged = true
   con un servidor de notificaciones falso en un bus privado (nunca en el de la
   sesión real).
 
-## Fase 1b · Iniciar sesión con el navegador (S)
+## Fase 1b · Iniciar sesión con el navegador (S) — hecha en el escritorio
 
 Para escritorio y teléfono, con el *Device Flow* de OAuth de GitHub: la app
 muestra un código, se abre `github.com/login/device`, lo escribes y autorizas.

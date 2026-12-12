@@ -49,10 +49,12 @@ Pour l’essayer d’abord avec des données inventées : `make demo`. Pour le r
 
 ### Connecter GitHub
 
-`prodpanel login` demande un [jeton classic](https://github.com/settings/tokens/new).
-`read:user` suffit pour l’activité publique. Pour les dépôts privés, GitHub ne
-propose que `repo`, qui **permet aussi d’écrire** ; ProdPanel n’écrit jamais.
-Si vous utilisez `gh` et êtes déjà connecté, aucun jeton n’est nécessaire.
+Cliquez sur l’avis du panneau ou lancez `prodpanel login` : il affiche un code à
+saisir sur github.com/login/device, et c’est tout, sans créer de jeton. Par défaut
+il ne demande que `read:user`, l’activité publique. Pour les dépôts privés
+(Réglages → Suivi, ou `prodpanel login --private`), GitHub ne propose que `repo`,
+qui **permet aussi d’écrire** ; ProdPanel n’écrit jamais. Si vous utilisez `gh` et
+êtes connecté, rien à faire ; `prodpanel login --token` accepte un jeton créé à la main.
 
 ### Comment le lire
 

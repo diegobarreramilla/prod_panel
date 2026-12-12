@@ -30,15 +30,20 @@ Item {
         return Math.max(2, Math.min(wanted, Math.floor((maxWidth + gap) / (side + gap))))
     }
 
-    // Where there is no terminal at hand, the notice itself is the button.
-    readonly property bool canConnect: backend.standalone === true && connected && !snap.config_error
-        && (gh.status === "disconnected" || gh.error_code === "unauthorized")
+    // Connecting GitHub happens here: the notice asks for it, then shows the
+    // code to type on github.com, and a click opens that page.
+    readonly property var login: gh.login ?? null
+    readonly property bool canConnect: connected && !snap.config_error && !login
+        && (gh.status === "disconnected" || gh.error_code === "unauthorized" || /^login_/.test(gh.error_code ?? ""))
     readonly property string problem: {
         if (!connected && backend.standalone) return tr.t("problem.starting")
         if (!connected) return tr.t("problem.daemon", { cmd: "systemctl --user start prodpanel" })
         if (snap.config_error) return tr.t("problem.config", { detail: snap.config_error })
+        // The code is all GitHub sends: letters, digits and a dash.
+        if (login) return tr.t("problem.login_code", { code: `<b>${login.user_code.replace(/[^\w-]/g, "")}</b>`, url: login.url.replace("https://", "") })
+        if (canConnect && /^login_/.test(gh.error_code ?? "")) return tr.t("error." + gh.error_code)
+        if (canConnect && gh.error_code === "unauthorized") return tr.t("problem.reconnect")
         if (canConnect) return tr.t("problem.connect")
-        if (gh.status === "disconnected") return tr.t("problem.login", { cmd: "prodpanel login" })
         if (gh.status === "error") return gh.error_code ? tr.t("error." + gh.error_code, { detail: gh.error, cmd: "prodpanel login" }) : gh.error
         return ""
     }
@@ -106,16 +111,31 @@ Item {
         visible: view.problem !== ""
         y: view.gridHeight > 0 ? view.gridHeight + view.gap : 0
         width: view.width; height: text.height + 28
-        HoverHandler { enabled: view.canConnect; cursorShape: Qt.PointingHandCursor }
-        TapHandler { enabled: view.canConnect; onTapped: backend.connectGitHub() }
+        HoverHandler { enabled: view.canConnect || !!view.login; cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+            enabled: view.canConnect || !!view.login
+            onTapped: {
+                if (view.login) {
+                    clipboard.text = view.login.user_code
+                    clipboard.selectAll()
+                    clipboard.copy()
+                    view.open(view.login.url)
+                } else {
+                    backend.connectGitHub()
+                }
+            }
+        }
         PText {
             id: text
             theme: view.theme; secondary: true; font.pixelSize: 12
             x: 18; y: 14; width: parent.width - 36
             text: view.problem
+            textFormat: view.login ? Text.StyledText : Text.PlainText
             wrapMode: Text.Wrap; elide: Text.ElideNone
         }
     }
+
+    TextEdit { id: clipboard; visible: false } // Qt Quick's way to the clipboard
 
     Item { // settings, only while pointing at the panel: two sliders
         id: gear

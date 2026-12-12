@@ -49,10 +49,12 @@ Para ver antes com dados inventados: `make demo`. Para remover: `make uninstall`
 
 ### Conectar o GitHub
 
-`prodpanel login` pede um [token classic](https://github.com/settings/tokens/new).
-`read:user` basta para a atividade pública. Para repositórios privados o GitHub
-só oferece `repo`, que **também permite escrever**; o ProdPanel nunca escreve.
-Se você usa o `gh` e já entrou na conta, não precisa de token.
+Clique no aviso do painel ou execute `prodpanel login`: ele mostra um código, você
+o digita em github.com/login/device e pronto, sem criar tokens. Por padrão só pede
+`read:user`, a atividade pública. Para repositórios privados (Ajustes →
+Monitoramento, ou `prodpanel login --private`) o GitHub só oferece `repo`, que
+**também permite escrever**; o ProdPanel nunca escreve. Se você usa o `gh` e já
+entrou, não precisa de nada; `prodpanel login --token` aceita um token feito à mão.
 
 ### Como ler
 

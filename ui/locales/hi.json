@@ -26,7 +26,6 @@
   "repos.hidden": "निजी",
   "problem.daemon": "सेवा जवाब नहीं दे रही। चलाएँ: {cmd}",
   "problem.config": "config.toml में त्रुटि: {detail}",
-  "problem.login": "GitHub गतिविधि देखने के लिए टर्मिनल में चलाएँ: {cmd}",
   "error.unauthorized": "GitHub ने टोकन अस्वीकार किया। चलाएँ: {cmd}",
   "error.offline": "GitHub से कनेक्शन नहीं",
   "error.http": "GitHub का उत्तर: {detail}",
@@ -176,5 +175,10 @@
   "notify.github_many": {
     "one": "GitHub पर {n} नई बात",
     "other": "GitHub पर {n} नई बातें"
-  }
+  },
+  "problem.login_code": "{url} पर {code} लिखें। पेज खोलने और कोड कॉपी करने के लिए क्लिक करें।",
+  "problem.reconnect": "GitHub ने टोकन अस्वीकार किया। फिर से जोड़ने के लिए क्लिक करें।",
+  "error.login_denied": "GitHub पर अनुमति नहीं दी गई। फिर कोशिश करने के लिए क्लिक करें।",
+  "error.login_expired": "कोड की समय-सीमा खत्म हो गई। नया कोड पाने के लिए क्लिक करें।",
+  "set.private_repos": "निजी रिपॉज़िटरी शामिल करें (जोड़ते समय)"
 }

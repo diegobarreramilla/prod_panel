@@ -35,14 +35,3 @@ void Platform::setStartsAtLogin(bool on)
         s.remove(u"ProdPanel"_s);
 }
 
-void Platform::connectGitHub()
-{
-    QProcess p;
-    p.setProgram(daemonPath());
-    p.setArguments({u"login"_s, u"--pause"_s});
-    p.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *a) {
-        a->flags = (a->flags & ~CREATE_NO_WINDOW) | CREATE_NEW_CONSOLE;
-        a->startupInfo->dwFlags &= ~STARTF_USESTDHANDLES;
-    });
-    p.startDetached();
-}

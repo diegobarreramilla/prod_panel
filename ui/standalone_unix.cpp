@@ -56,20 +56,3 @@ void Platform::setStartsAtLogin(bool on)
         f.write("Hidden=true\n");
 }
 
-void Platform::connectGitHub()
-{
-    // In order of how likely they are to be the one the user chose.
-    const QList<QStringList> terminals = {
-        {u"x-terminal-emulator"_s, u"-e"_s}, {u"kgx"_s, u"--"_s}, {u"gnome-terminal"_s, u"--"_s},
-        {u"konsole"_s, u"-e"_s}, {u"xfce4-terminal"_s, u"-x"_s}, {u"mate-terminal"_s, u"-x"_s},
-        {u"lxterminal"_s, u"-e"_s}, {u"ptyxis"_s, u"--"_s}, {u"tilix"_s, u"-e"_s}, {u"kitty"_s},
-        {u"alacritty"_s, u"-e"_s}, {u"foot"_s}, {u"wezterm"_s, u"start"_s, u"--"_s}, {u"xterm"_s, u"-e"_s},
-    };
-    for (QStringList t : terminals) {
-        const QString exe = QStandardPaths::findExecutable(t.takeFirst());
-        if (!exe.isEmpty()) {
-            QProcess::startDetached(exe, t << daemonPath() << u"login"_s << u"--pause"_s);
-            return;
-        }
-    }
-}

@@ -72,6 +72,8 @@ type GitHub struct {
 	Error     string       `json:"error"`
 	Streak    int          `json:"streak"`
 	Data      *github.Data `json:"data"` // may be cached; null before the first sync
+	// While connecting: the code to type on GitHub.
+	Login *github.DeviceCode `json:"login"`
 }
 
 func startOfDay(t time.Time) time.Time {

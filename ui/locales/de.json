@@ -26,7 +26,6 @@
   "repos.hidden": "Verborgen",
   "problem.daemon": "Der Dienst antwortet nicht. Ausführen: {cmd}",
   "problem.config": "Fehler in config.toml: {detail}",
-  "problem.login": "Für deine GitHub-Aktivität im Terminal ausführen: {cmd}",
   "error.unauthorized": "GitHub hat das Token abgelehnt. Ausführen: {cmd}",
   "error.offline": "Keine Verbindung zu GitHub",
   "error.http": "Antwort von GitHub: {detail}",
@@ -176,5 +175,10 @@
   "notify.github_many": {
     "one": "{n} Neuigkeit auf GitHub",
     "other": "{n} Neuigkeiten auf GitHub"
-  }
+  },
+  "problem.login_code": "Gib {code} auf {url} ein. Klicke, um die Seite zu öffnen und den Code zu kopieren.",
+  "problem.reconnect": "GitHub hat das Token abgelehnt. Klicke, um dich neu zu verbinden.",
+  "error.login_denied": "GitHub wurde nicht autorisiert. Klicke für einen neuen Versuch.",
+  "error.login_expired": "Der Code ist abgelaufen. Klicke für einen neuen.",
+  "set.private_repos": "Private Repositories einbeziehen (beim Verbinden)"
 }

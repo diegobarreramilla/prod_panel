@@ -26,7 +26,6 @@
   "repos.hidden": "Masqué",
   "problem.daemon": "Le service ne répond pas. Exécutez : {cmd}",
   "problem.config": "Erreur dans config.toml : {detail}",
-  "problem.login": "Pour voir votre activité GitHub, exécutez dans un terminal : {cmd}",
   "error.unauthorized": "GitHub a refusé le jeton. Exécutez : {cmd}",
   "error.offline": "Pas de connexion à GitHub",
   "error.http": "Réponse de GitHub : {detail}",
@@ -176,5 +175,10 @@
   "notify.github_many": {
     "one": "{n} nouveauté sur GitHub",
     "other": "{n} nouveautés sur GitHub"
-  }
+  },
+  "problem.login_code": "Saisissez {code} sur {url}. Cliquez pour l’ouvrir et copier le code.",
+  "problem.reconnect": "GitHub a refusé le jeton. Cliquez pour vous reconnecter.",
+  "error.login_denied": "GitHub n’a pas été autorisé. Cliquez pour réessayer.",
+  "error.login_expired": "Le code a expiré. Cliquez pour en obtenir un autre.",
+  "set.private_repos": "Inclure les dépôts privés (à la connexion)"
 }

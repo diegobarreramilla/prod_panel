@@ -34,7 +34,8 @@ type General struct {
 }
 
 type GitHub struct {
-	PollSeconds int `toml:"poll_seconds" json:"poll_seconds"`
+	PollSeconds int  `toml:"poll_seconds" json:"poll_seconds"`
+	Private     bool `toml:"private" json:"private"`
 }
 
 type Tracking struct {
