@@ -125,6 +125,8 @@
   "set.quit": "Выйти",
   "problem.connect": "Нажмите здесь, чтобы подключить GitHub",
   "problem.starting": "Запуск…",
+  "problem.daemon_missing": "Служба ProdPanel не найдена; возможно, её удалил антивирус. Установите ProdPanel заново.",
+  "problem.daemon_failing": "Служба ProdPanel закрывается при запуске. Подробности: {log}",
   "widget.tasks": "Задачи",
   "tasks.view.today": "Сегодня",
   "tasks.view.week": "Эта неделя",

@@ -120,6 +120,8 @@
   "set.quit": "Salir",
   "problem.connect": "Haz clic aquí para conectar GitHub",
   "problem.starting": "Iniciando…",
+  "problem.daemon_missing": "No se encuentra el servicio de ProdPanel; puede que un antivirus lo haya quitado. Vuelve a instalar ProdPanel.",
+  "problem.daemon_failing": "El servicio de ProdPanel se cierra al arrancar. Detalles en {log}",
   "widget.tasks": "Tareas",
   "tasks.view.today": "Hoy",
   "tasks.view.week": "Esta semana",

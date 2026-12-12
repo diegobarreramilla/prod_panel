@@ -13,6 +13,9 @@ class Backend : public QObject
     Q_PROPERTY(bool standalone READ standalone CONSTANT) // see standalone.h
     Q_PROPERTY(bool startsAtLogin READ startsAtLogin WRITE setStartsAtLogin NOTIFY startsAtLoginChanged)
     Q_PROPERTY(bool connected READ connected NOTIFY connectedChanged)
+    // While not connected: why, see Standalone::daemonState().
+    Q_PROPERTY(QString daemonState READ daemonState NOTIFY daemonStateChanged)
+    Q_PROPERTY(QString logPath READ logPath CONSTANT)
 
 public:
     explicit Backend(QObject *parent = nullptr);
@@ -24,6 +27,8 @@ public:
 
     QVariantMap snapshot() const { return m_snapshot; }
     bool connected() const { return m_connected; }
+    QString daemonState() const { return m_daemonState; }
+    QString logPath() const;
     // Changes an option such as "panel.theme"; the daemon validates and saves it.
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
     Q_INVOKABLE void reset(const QStringList &keys);
@@ -56,6 +61,7 @@ public:
 Q_SIGNALS:
     void snapshotChanged();
     void connectedChanged();
+    void daemonStateChanged();
     void startsAtLoginChanged();
 
 private:
@@ -69,4 +75,5 @@ private:
     QVariantMap m_snapshot;
     bool m_connected = false;
     bool m_manage = false;
+    QString m_daemonState;
 };

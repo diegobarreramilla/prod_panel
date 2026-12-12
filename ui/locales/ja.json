@@ -115,6 +115,8 @@
   "set.quit": "終了",
   "problem.connect": "ここをクリックして GitHub に接続",
   "problem.starting": "起動中…",
+  "problem.daemon_missing": "ProdPanel のサービスが見つかりません。ウイルス対策ソフトが削除した可能性があります。ProdPanel を再インストールしてください。",
+  "problem.daemon_failing": "ProdPanel のサービスが起動直後に終了します。詳細: {log}",
   "widget.tasks": "タスク",
   "tasks.view.today": "今日",
   "tasks.view.week": "今週",

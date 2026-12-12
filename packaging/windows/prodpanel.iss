@@ -58,7 +58,7 @@ Source: "{#Source}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Name: "{autoprograms}\ProdPanel"; Filename: "{app}\prodpanel-ui.exe"; AppUserModelID: "ProdPanel"
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ProdPanel"; ValueData: """{app}\prodpanel-ui.exe"""; Tasks: startup; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ProdPanel"; ValueData: """{app}\prodpanel-ui.exe"" --autostart"; Tasks: startup; Flags: uninsdeletevalue
 ; También si se activó después, desde los ajustes.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "ProdPanel"; ValueType: none; Flags: uninsdeletevalue
 

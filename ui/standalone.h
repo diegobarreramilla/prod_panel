@@ -18,6 +18,9 @@ void ensureDaemon();
 bool tell(const QByteArray &message);
 // Closes the running panel and waits for it, so that its files can be replaced.
 bool quit();
+// Why there is no daemon yet: "missing" (its program is gone, e.g. taken by an
+// antivirus), "failing" (it keeps exiting) or "" (starting, or fine).
+QString daemonState();
 
 bool startsAtLogin();
 void setStartsAtLogin(bool on);

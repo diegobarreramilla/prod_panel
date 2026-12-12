@@ -14,8 +14,34 @@
 #include <cstdio>
 #include <unistd.h>
 #endif
+#ifdef Q_OS_WIN
+#include <QDateTime>
+#include <QFile>
+#include <QFileInfo>
+#endif
 
 using namespace Qt::StringLiterals;
+
+#ifdef Q_OS_WIN
+// Windows gives the panel no console: its warnings, QML errors included, go to
+// a file next to the daemon's log, started afresh each time.
+static QFile *uiLog = nullptr;
+
+static void writeLog(QtMsgType, const QMessageLogContext &, const QString &message)
+{
+    uiLog->write(QDateTime::currentDateTime().toString(Qt::ISODate).toUtf8() + ' ' + message.toUtf8() + '\n');
+    uiLog->flush();
+}
+
+static void startLog()
+{
+    const QString path = QFileInfo(Platform::logPath()).path() + u"/prodpanel-ui.log"_s;
+    QDir().mkpath(QFileInfo(path).path());
+    uiLog = new QFile(path);
+    if (uiLog->open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+        qInstallMessageHandler(writeLog);
+}
+#endif
 
 static int runSettings(QGuiApplication &app, Backend &backend, const QCommandLineParser &args)
 {
@@ -111,6 +137,12 @@ int main(int argc, char *argv[])
     // Opening it again, from the Start menu, is how one gets to the settings.
     if (live && Standalone::tell(args.isSet(u"autostart"_s) ? "" : "settings"))
         return 0;
+#ifdef Q_OS_WIN
+    if (live) {
+        startLog();
+        qWarning("ProdPanel started from %s", qPrintable(QCoreApplication::applicationDirPath()));
+    }
+#endif
 
     Backend backend;
     if (args.isSet(u"snapshot"_s) && !backend.loadFile(args.value(u"snapshot"_s))) {

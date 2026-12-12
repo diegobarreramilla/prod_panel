@@ -34,7 +34,15 @@ Backend::Backend(QObject *parent)
 {
     m_retry.setInterval(1000);
     m_retry.setSingleShot(true);
-    connect(&m_retry, &QTimer::timeout, this, [this] { connectToDaemon(); });
+    connect(&m_retry, &QTimer::timeout, this, [this] {
+        if (m_manage) {
+            if (const QString s = Standalone::daemonState(); s != m_daemonState) {
+                m_daemonState = s;
+                Q_EMIT daemonStateChanged();
+            }
+        }
+        connectToDaemon();
+    });
     connect(&m_socket, &QLocalSocket::readyRead, this, &Backend::readLines);
     connect(&m_socket, &QLocalSocket::connected, this, [this] { setConnected(true); });
     connect(&m_socket, &QLocalSocket::stateChanged, this, [this](QLocalSocket::LocalSocketState s) {
@@ -106,6 +114,8 @@ void Backend::openSettings()
 }
 
 bool Backend::standalone() const { return Standalone::enabled(); }
+
+QString Backend::logPath() const { return QDir::toNativeSeparators(Platform::logPath()); }
 
 bool Backend::startsAtLogin() const { return Standalone::startsAtLogin(); }
 
