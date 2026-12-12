@@ -74,6 +74,6 @@ añadir otras interfaces (Waybar, extensión de GNOME) sin tocar la recolección
 - [ ] App de Android con avisos; iPhone después
 
 Detalle: [instalación](PLAN_INSTALACION.md), [distribución](DISTRIBUCION.md),
-[integraciones e ideas](INTEGRACIONES.md) y [avisos y teléfono](PLAN_MOVIL.md).
+[integraciones e ideas](INTEGRACIONES.md), [avisos y teléfono](PLAN_MOVIL.md) y [mejoras propuestas](MEJORAS.md).
 
 Fuera de alcance: chat, rankings y cuentas en la nube.
