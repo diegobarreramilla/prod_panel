@@ -123,6 +123,11 @@ autostart. «Desinstalar» en los ajustes lo deshace y pregunta si borrar los da
 
 ## Primer arranque
 
+**Hecho:** al primer arranque se abre la bienvenida (`prodpanel-ui --settings --welcome`)
+con idioma, GitHub, carpetas y «Abrir al iniciar sesión». Se ve una vez: «Empezar» o
+cerrarla guarda `general.welcomed = true`; quien venía de una versión anterior ya
+la tiene vista.
+
 Una ventana, tres pasos, todos con un valor ya elegido:
 
 1. **Idioma**, el del sistema.

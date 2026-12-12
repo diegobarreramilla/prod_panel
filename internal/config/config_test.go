@@ -114,6 +114,13 @@ func TestUpgrade(t *testing.T) {
 			t.Fatal("an old default must become the new one:", got.Widgets)
 		}
 	}
+	if c, _ := Load(p); !c.General.Welcomed {
+		t.Fatal("someone who used it before needs no welcome")
+	}
+	fresh := filepath.Join(t.TempDir(), "config.toml")
+	if c, err := Load(fresh); err != nil || c.General.Welcomed {
+		t.Fatal("a first start is welcomed:", c.General, err)
+	}
 	// Choosing an old default again must stick.
 	if err := Set(p, "panel.widgets", []byte(`["focus","activity","repos","stats"]`)); err != nil {
 		t.Fatal(err)

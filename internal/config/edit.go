@@ -216,7 +216,11 @@ func upgrade(path, doc string) (bool, error) {
 	if err := edit(path, values, "panel"); err != nil {
 		return false, err
 	}
-	return true, edit(path, map[string]any{"version": latest.General.Version}, "general")
+	general := map[string]any{"version": latest.General.Version}
+	if v, _ := t["general"]["version"].(int64); v < 6 {
+		general["welcomed"] = true // the welcome came with version 6: they are past it
+	}
+	return true, edit(path, general, "general")
 }
 
 func list(v any) ([]string, bool) {

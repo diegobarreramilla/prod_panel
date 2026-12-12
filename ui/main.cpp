@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QGuiApplication>
 #include <QLockFile>
+#include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -54,7 +55,7 @@ static int runSettings(QGuiApplication &app, Backend &backend, const QCommandLin
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(u"backend"_s, &backend);
-    engine.setInitialProperties({{u"page"_s, args.value(u"page"_s).toInt()}});
+    engine.setInitialProperties({{u"page"_s, args.value(u"page"_s).toInt()}, {u"welcome"_s, args.isSet(u"welcome"_s)}});
     engine.loadFromModule("ProdPanel", "Settings");
     if (engine.rootObjects().isEmpty())
         return 1;
@@ -124,6 +125,7 @@ int main(int argc, char *argv[])
         {u"quit"_s, u"Cierra el panel"_s},
         {u"autostart"_s, u"Al iniciar sesión: no hace nada si ya está abierto"_s},
         {u"page"_s, u"Página inicial de los ajustes"_s, u"n"_s},
+        {u"welcome"_s, u"Con --settings: la bienvenida del primer arranque"_s},
         {u"new-task"_s, u"Abre la ventana para añadir una tarea"_s},
         {u"edit-task"_s, u"Abre la ventana para editar una tarea"_s, u"id"_s},
         {u"screenshot"_s, u"Guarda una captura y termina"_s, u"png"_s},
@@ -163,8 +165,16 @@ int main(int argc, char *argv[])
         return 1;
 
     QObject::connect(&backend, &Backend::snapshotChanged, &window, [&] {
-        window.apply(backend.snapshot().value(u"config"_s).toMap().value(u"panel"_s).toMap());
+        const QVariantMap config = backend.snapshot().value(u"config"_s).toMap();
+        window.apply(config.value(u"panel"_s).toMap());
         window.present();
+        // The first start: welcome, once. An older daemon sends no "welcomed".
+        static bool welcomed = false;
+        const QVariantMap general = config.value(u"general"_s).toMap();
+        if (!welcomed && live && general.contains(u"welcomed"_s) && !general.value(u"welcomed"_s).toBool()) {
+            welcomed = true;
+            QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--settings"_s, u"--welcome"_s});
+        }
     });
 
     if (args.isSet(u"screenshot"_s)) {
