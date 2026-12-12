@@ -84,6 +84,12 @@
   "repos.commits": {
     "other": "커밋 {n}개"
   },
+  "repos.pulls": {
+    "other": "PR {n}개"
+  },
+  "repos.reviews": {
+    "other": "리뷰 {n}개"
+  },
   "ci.success": "CI 통과",
   "ci.failure": "CI 실패",
   "ci.pending": "CI 진행 중",

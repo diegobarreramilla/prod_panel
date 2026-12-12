@@ -88,6 +88,16 @@
     "few": "{n} коммита",
     "many": "{n} коммитов"
   },
+  "repos.pulls": {
+    "one": "{n} PR",
+    "few": "{n} PR",
+    "many": "{n} PR"
+  },
+  "repos.reviews": {
+    "one": "{n} ревью",
+    "few": "{n} ревью",
+    "many": "{n} ревью"
+  },
   "ci.success": "CI пройдена",
   "ci.failure": "CI с ошибкой",
   "ci.pending": "CI выполняется",

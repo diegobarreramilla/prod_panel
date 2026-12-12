@@ -86,6 +86,14 @@
     "one": "{n} कमिट",
     "other": "{n} कमिट"
   },
+  "repos.pulls": {
+    "one": "{n} PR",
+    "other": "{n} PR"
+  },
+  "repos.reviews": {
+    "one": "{n} समीक्षा",
+    "other": "{n} समीक्षाएँ"
+  },
   "ci.success": "जाँच सफल",
   "ci.failure": "जाँच विफल",
   "ci.pending": "जाँच जारी",

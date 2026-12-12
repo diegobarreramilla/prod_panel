@@ -1,7 +1,7 @@
 import QtQuick
 import ProdPanel
 
-// Repositories with the latest commits.
+// Repositories worked on lately: commits, pull requests or reviews, anyone's.
 Item {
     id: root
     required property var ctx // the PanelView
@@ -18,7 +18,10 @@ Item {
         const then = new Date(r.last), today = new Date(ctx.now)
         const d = Math.round((today.setHours(0, 0, 0, 0) - then.setHours(0, 0, 0, 0)) / 86400000)
         const when = d <= 0 ? tr.t("time.today") : d === 1 ? tr.t("time.yesterday") : tr.t("time.days", { n: d })
-        return `${tr.n("repos.commits", r.commits)} · ${when}`
+        // What was done there: commits, pull requests or reviews.
+        const done = [["repos.commits", r.commits], ["repos.pulls", r.pulls ?? 0], ["repos.reviews", r.reviews ?? 0]]
+            .filter(k => k[1] > 0).map(k => tr.n(k[0], k[1]))
+        return done.concat(when).join(" · ")
     }
 
     TileTitle {

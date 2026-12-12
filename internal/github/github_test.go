@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 	"time"
 )
@@ -27,7 +28,12 @@ func TestFetch(t *testing.T) {
 	 "year":{"contributionCalendar":{"totalContributions":7,"weeks":[{"contributionDays":[{"date":"2026-01-01","contributionCount":3}]}]}},
 	 "recent":{"totalCommitContributions":5,"commitContributionsByRepository":[
 	  {"repository":{"nameWithOwner":"a/old","url":"u"},"contributions":{"totalCount":9,"nodes":[{"occurredAt":"2026-01-01T00:00:00Z"}]}},
-	  {"repository":{"nameWithOwner":"a/new","url":"u"},"contributions":{"totalCount":1,"nodes":[{"occurredAt":"2026-01-05T00:00:00Z"}]}}]}},
+	  {"repository":{"nameWithOwner":"a/new","url":"u"},"contributions":{"totalCount":1,"nodes":[{"occurredAt":"2026-01-05T00:00:00Z"}]}}],
+	  "pullRequestContributionsByRepository":[
+	  {"repository":{"nameWithOwner":"leo/theirs","url":"t"},"contributions":{"totalCount":2,"nodes":[{"occurredAt":"2026-01-07T00:00:00Z"}]}},
+	  {"repository":{"nameWithOwner":"a/old","url":"u"},"contributions":{"totalCount":1,"nodes":[{"occurredAt":"2026-01-02T00:00:00Z"}]}}],
+	  "pullRequestReviewContributionsByRepository":[
+	  {"repository":{"nameWithOwner":"org/team","url":"o"},"contributions":{"totalCount":3,"nodes":[{"occurredAt":"2026-01-06T00:00:00Z"}]}}]}},
 	 "merged":{"issueCount":4},"open":{"issueCount":2,"nodes":[
 	   {"title":"T","url":"u","number":7,"isDraft":true,"repository":{"nameWithOwner":"a/b"},"author":{"login":"ana"},"statusCheckRollup":{"state":"ERROR"}},
 	   {"title":"P","url":"u","statusCheckRollup":{"state":"EXPECTED"}}, null, {}]},
@@ -38,8 +44,22 @@ func TestFetch(t *testing.T) {
 		t.Fatal(err)
 	}
 	if d.Login != "ana" || d.AvatarURLs["ana"] == "" || d.Merged != 4 || d.Open != 2 || d.Review != 1 || d.YearTotal != 7 ||
-		len(d.Days) != 1 || len(d.Repos) != 2 || d.Repos[0].Name != "a/new" {
+		len(d.Days) != 1 {
 		t.Fatalf("%+v", d)
+	}
+	// Someone else's repositories count too, through pull requests and reviews.
+	var names []string
+	for _, r := range d.Repos {
+		names = append(names, r.Name)
+	}
+	if !slices.Equal(names, []string{"leo/theirs", "org/team", "a/new", "a/old"}) {
+		t.Fatal("the latest first:", names)
+	}
+	if old := d.Repos[3]; old.Commits != 9 || old.Pulls != 1 || old.Reviews != 0 || !old.Last.Equal(time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("one repository, every kind: %+v", old)
+	}
+	if r := d.Repos[0]; r.Pulls != 2 || r.Commits != 0 || r.URL != "t" {
+		t.Fatalf("%+v", r)
 	}
 	if len(d.Pulls) != 2 || d.Pulls[0].CI != "failure" || !d.Pulls[0].Draft || d.Pulls[0].Repo != "a/b" ||
 		d.Pulls[1].CI != "pending" || d.Pulls[1].Author != "ghost" ||

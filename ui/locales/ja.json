@@ -84,6 +84,12 @@
   "repos.commits": {
     "other": "{n}コミット"
   },
+  "repos.pulls": {
+    "other": "{n}件のPR"
+  },
+  "repos.reviews": {
+    "other": "{n}件のレビュー"
+  },
   "ci.success": "CI成功",
   "ci.failure": "CI失敗",
   "ci.pending": "CI実行中",
