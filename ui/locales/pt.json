@@ -86,6 +86,14 @@
     "one": "{n} commit",
     "other": "{n} commits"
   },
+  "repos.pulls": {
+    "one": "{n} PR",
+    "other": "{n} PRs"
+  },
+  "repos.reviews": {
+    "one": "{n} revisão",
+    "other": "{n} revisões"
+  },
   "ci.success": "CI aprovada",
   "ci.failure": "CI com falhas",
   "ci.pending": "CI em andamento",

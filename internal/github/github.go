@@ -36,10 +36,15 @@ type Day struct {
 	Count int    `json:"count"`
 }
 
+// Repo is a repository the user worked on lately, theirs or anyone's: with
+// commits (GitHub only counts those on the default branch), pull requests
+// opened or reviews given.
 type Repo struct {
 	Name    string    `json:"name"`
 	URL     string    `json:"url"`
 	Commits int       `json:"commits"`
+	Pulls   int       `json:"pulls"`
+	Reviews int       `json:"reviews"`
 	Last    time.Time `json:"last"`
 }
 
@@ -82,6 +87,14 @@ const query = `query($from: DateTime!, $merged: String!) {
     recent: contributionsCollection(from: $from) {
       totalCommitContributions
       commitContributionsByRepository(maxRepositories: 25) {
+        repository { nameWithOwner url }
+        contributions(first: 1) { totalCount nodes { occurredAt } }
+      }
+      pullRequestContributionsByRepository(maxRepositories: 25) {
+        repository { nameWithOwner url }
+        contributions(first: 1) { totalCount nodes { occurredAt } }
+      }
+      pullRequestReviewContributionsByRepository(maxRepositories: 25) {
         repository { nameWithOwner url }
         contributions(first: 1) { totalCount nodes { occurredAt } }
       }
@@ -143,6 +156,16 @@ func (s pullSearch) pulls(avatars map[string]string) []Pull {
 	return out
 }
 
+// byRepository is one kind of contribution, grouped by repository, the latest
+// first.
+type byRepository []struct {
+	Repository    struct{ NameWithOwner, URL string }
+	Contributions struct {
+		TotalCount int
+		Nodes      []struct{ OccurredAt time.Time }
+	}
+}
+
 type response struct {
 	Data struct {
 		Viewer struct {
@@ -159,14 +182,10 @@ type response struct {
 				}
 			}
 			Recent struct {
-				TotalCommitContributions        int
-				CommitContributionsByRepository []struct {
-					Repository    struct{ NameWithOwner, URL string }
-					Contributions struct {
-						TotalCount int
-						Nodes      []struct{ OccurredAt time.Time }
-					}
-				}
+				TotalCommitContributions                   int
+				CommitContributionsByRepository            byRepository
+				PullRequestContributionsByRepository       byRepository
+				PullRequestReviewContributionsByRepository byRepository
 			}
 		}
 		Merged, Open, Review pullSearch
@@ -226,15 +245,43 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 			d.Days = append(d.Days, Day{day.Date, day.ContributionCount})
 		}
 	}
-	for _, c := range v.Recent.CommitContributionsByRepository {
-		r := Repo{Name: c.Repository.NameWithOwner, URL: c.Repository.URL, Commits: c.Contributions.TotalCount}
-		if len(c.Contributions.Nodes) > 0 {
-			r.Last = c.Contributions.Nodes[0].OccurredAt
-		}
-		d.Repos = append(d.Repos, r)
-	}
-	sort.SliceStable(d.Repos, func(i, j int) bool { return d.Repos[i].Last.After(d.Repos[j].Last) })
+	d.Repos = mergeRepos(v.Recent.CommitContributionsByRepository,
+		v.Recent.PullRequestContributionsByRepository, v.Recent.PullRequestReviewContributionsByRepository)
 	return d, nil
+}
+
+// mergeRepos joins the kinds of contribution into one list, the latest first.
+func mergeRepos(commits, pulls, reviews byRepository) []Repo {
+	byName := map[string]*Repo{}
+	out := []Repo{}
+	add := func(list byRepository, count func(*Repo) *int) {
+		for _, c := range list {
+			r := byName[c.Repository.NameWithOwner]
+			if r == nil {
+				r = &Repo{Name: c.Repository.NameWithOwner, URL: c.Repository.URL}
+				byName[r.Name] = r
+			}
+			*count(r) += c.Contributions.TotalCount
+			if n := c.Contributions.Nodes; len(n) > 0 && n[0].OccurredAt.After(r.Last) {
+				r.Last = n[0].OccurredAt
+			}
+		}
+	}
+	add(commits, func(r *Repo) *int { return &r.Commits })
+	add(pulls, func(r *Repo) *int { return &r.Pulls })
+	add(reviews, func(r *Repo) *int { return &r.Reviews })
+	for _, r := range byName {
+		if r.Name != "" {
+			out = append(out, *r)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].Last.Equal(out[j].Last) {
+			return out[i].Last.After(out[j].Last)
+		}
+		return out[i].Name < out[j].Name
+	})
+	return out
 }
 
 // Streak counts consecutive days with contributions. A still-empty last day

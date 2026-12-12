@@ -84,6 +84,12 @@
   "repos.commits": {
     "other": "{n} 次提交"
   },
+  "repos.pulls": {
+    "other": "{n} 个 PR"
+  },
+  "repos.reviews": {
+    "other": "{n} 次评审"
+  },
   "ci.success": "检查通过",
   "ci.failure": "检查失败",
   "ci.pending": "检查进行中",
