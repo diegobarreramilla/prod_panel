@@ -120,6 +120,8 @@
   "set.quit": "बंद करें",
   "problem.connect": "GitHub कनेक्ट करने के लिए यहाँ क्लिक करें",
   "problem.starting": "शुरू हो रहा है…",
+  "problem.daemon_missing": "ProdPanel की सेवा नहीं मिली; हो सकता है किसी एंटीवायरस ने उसे हटा दिया हो। ProdPanel फिर से इंस्टॉल करें।",
+  "problem.daemon_failing": "ProdPanel की सेवा शुरू होते ही बंद हो जाती है। विवरण: {log}",
   "widget.tasks": "कार्य",
   "tasks.view.today": "आज",
   "tasks.view.week": "इस सप्ताह",

@@ -22,6 +22,8 @@ bool Standalone::enabled() { return !Platform::systemdManaged(); }
 
 static QProcess *daemonProcess = nullptr;
 static QDeadlineTimer nextStart;
+static bool daemonMissing = false;
+static int daemonExits = 0; // in a row, without another daemon to explain them
 
 void Standalone::ensureDaemon()
 {
@@ -54,16 +56,32 @@ void Standalone::start()
         qWarning("%s", qPrintable(server->errorString()));
 
     // systemd restarts its own daemon; a second one would compete with it.
-    if (Platform::systemdManaged() || !QFileInfo::exists(Platform::daemonPath()))
+    if (Platform::systemdManaged())
         return;
+    if (!QFileInfo::exists(Platform::daemonPath())) {
+        daemonMissing = true;
+        qWarning("No daemon at %s", qPrintable(Platform::daemonPath()));
+        return;
+    }
     daemonProcess = new QProcess(qApp);
     QDir().mkpath(QFileInfo(Platform::logPath()).path());
     daemonProcess->setStandardOutputFile(QProcess::nullDevice());
     daemonProcess->setStandardErrorFile(Platform::logPath());
     // Another daemon, e.g. a systemd service, is already serving: leave it be.
     QObject::connect(daemonProcess, &QProcess::finished, daemonProcess, [](int code, QProcess::ExitStatus status) {
-        if (status == QProcess::NormalExit && code == alreadyRunning)
+        if (status == QProcess::NormalExit && code == alreadyRunning) {
             nextStart.setRemainingTime(60000);
+            daemonExits = 0;
+            return;
+        }
+        ++daemonExits;
+        qWarning("The daemon exited (code %d); see %s", code, qPrintable(Platform::logPath()));
+    });
+    QObject::connect(daemonProcess, &QProcess::errorOccurred, daemonProcess, [](QProcess::ProcessError e) {
+        if (e == QProcess::FailedToStart) {
+            ++daemonExits;
+            qWarning("The daemon did not start: %s", qPrintable(daemonProcess->errorString()));
+        }
     });
     // It ends with this process, even in a crash: that closes its input.
     QObject::connect(qApp, &QCoreApplication::aboutToQuit, daemonProcess, [] {
@@ -94,6 +112,13 @@ bool Standalone::quit()
         QThread::msleep(100);
     QThread::msleep(500); // no longer answering, about to end
     return true;
+}
+
+QString Standalone::daemonState()
+{
+    if (daemonMissing || (daemonProcess && !QFileInfo::exists(Platform::daemonPath())))
+        return u"missing"_s;
+    return daemonExits >= 2 ? u"failing"_s : QString();
 }
 
 bool Standalone::startsAtLogin() { return Platform::startsAtLogin(); }
