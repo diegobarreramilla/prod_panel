@@ -27,7 +27,18 @@ jobs:
           cache: true
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Test the service
-        run: go vet ./...; if ($?) { go test ./... }
+        # What fails also becomes an annotation, so it shows on the pull request.
+        run: |
+          foreach ($cmd in "vet", "test") {
+            $out = go $cmd ./... 2>&1 | ForEach-Object { "$_" }
+            $code = $LASTEXITCODE
+            $out
+            if ($code -ne 0) {
+              $out | Select-String -Pattern '--- FAIL|^FAIL|panic:|\.go:\d+' |
+                Select-Object -First 40 | ForEach-Object { "::error::go ${cmd}: $($_.Line.Trim())" }
+              exit $code
+            }
+          }
       - name: Build
         env:
           CGO_ENABLED: 0
