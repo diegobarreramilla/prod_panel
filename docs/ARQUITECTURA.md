@@ -12,6 +12,7 @@
 | `internal/gitlocal` | Encuentra repos, cuenta commits (reflog) y busca trabajo sin subir (`git status`) |
 | `internal/github` | Consulta GraphQL y token |
 | `internal/store` | SQLite: sesiones, tareas y caché |
+| `internal/hlc` | Reloj lógico híbrido: ordena los cambios entre dispositivos |
 | `internal/ipc` | Socket |
 | `internal/app` | Une todo; un único bucle es dueño del estado |
 | `ui/` | Ventana, conexión y QML |
@@ -31,6 +32,14 @@ se desincroniza. El cliente puede enviar:
 | `task add {"text":"…","priority":3,"due":"2026-12-24T17:00"}` | Añade una tarea (`priority` 0–3; `due` vacío, fecha o fecha y hora locales) |
 | `task edit {"id":4,…}` | Cambia texto, prioridad y fecha |
 | `task done 4`, `task undo 4`, `task delete 4` | La completa, la reabre o la borra |
+
+El estado lleva `protocol` (hoy 1), que sube cuando un cliente antiguo ya no
+lo entendería; así el teléfono y el PC pueden pedir que se actualice el otro.
+
+Cada tarea tiene un `id` local y un `uid` común a todos los dispositivos, y
+`updated`, la marca del reloj híbrido de su último cambio. Al sincronizar gana el
+último cambio de cada tarea (`store.Merge`). Borrar deja una lápida sin texto
+durante 30 días, para que el borrado llegue a los demás dispositivos.
 
 Las tareas llegan en `tasks`, ya ordenadas: pendientes por prioridad, fecha límite
 y antigüedad; después las hechas, que se borran solas a las `tasks.keep_hours`.

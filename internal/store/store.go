@@ -8,9 +8,14 @@ import (
 	"time"
 
 	_ "modernc.org/sqlite"
+
+	"github.com/diegobarreramilla/prod_panel/internal/hlc"
 )
 
-type Store struct{ db *sql.DB }
+type Store struct {
+	db    *sql.DB
+	clock *hlc.Clock // stamps every change to a task
+}
 
 type Session struct {
 	ID         int64
@@ -34,11 +39,20 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if _, err := db.Exec(schema + taskSchema); err != nil {
+	if _, err := db.Exec(schema); err != nil {
 		db.Close()
 		return nil, err
 	}
-	return &Store{db}, nil
+	if err := migrateTasks(db); err != nil {
+		db.Close()
+		return nil, err
+	}
+	last, err := lastUpdate(db)
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+	return &Store{db, hlc.New(last)}, nil
 }
 
 func (s *Store) Close() error { return s.db.Close() }

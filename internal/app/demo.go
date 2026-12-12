@@ -45,8 +45,9 @@ func Demo(now time.Time) Snapshot {
 	}
 	sortTasks(tasks)
 	return Snapshot{
-		Tasks:  tasks,
-		Config: config.Default(), UsualRoots: []string{"~/code", "~/proyectos"}, Focus: f, CommitsToday: 6, Unpushed: []Unpushed{
+		Protocol: Protocol,
+		Tasks:    tasks,
+		Config:   config.Default(), UsualRoots: []string{"~/code", "~/proyectos"}, Focus: f, CommitsToday: 6, Unpushed: []Unpushed{
 			{"prod_panel", "https://github.com/demo/prod_panel", 3, 2}, {"dotfiles", "https://github.com/demo/dotfiles", 0, 5}, {"notas", "", 1, 0}},
 		GitHub: GitHub{Status: statusOK, Streak: github.Streak(days), Data: &github.Data{
 			Login: "demo", SyncedAt: now.Add(-40 * time.Second), Merged: 14, Open: 3, Review: 2,
