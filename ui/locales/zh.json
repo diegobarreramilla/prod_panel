@@ -161,6 +161,10 @@
   "set.notify_ci": "我的 PR 的 CI 失败",
   "set.notify_reviews": "有人请我审查",
   "set.notify_merged": "我的 PR 被合并",
+  "set.check_updates": "有新版本时提醒",
+  "set.update": "下载 {version} 版本",
+  "notify.update": "ProdPanel {version} 已发布",
+  "notify.update_body": "点击下载。",
   "set.notify_at_due": "到期时",
   "common.off": "关",
   "notify.morning_today": {

@@ -166,6 +166,10 @@
   "set.notify_ci": "Falla la CI de un PR mío",
   "set.notify_reviews": "Me piden una review",
   "set.notify_merged": "Aceptan un PR mío",
+  "set.check_updates": "Avisar de versiones nuevas",
+  "set.update": "Descargar la versión {version}",
+  "notify.update": "ProdPanel {version} está disponible",
+  "notify.update_body": "Haz clic para descargarla.",
   "set.notify_at_due": "Al vencer",
   "common.off": "No",
   "notify.morning_today": {

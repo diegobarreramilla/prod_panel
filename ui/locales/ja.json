@@ -161,6 +161,10 @@
   "set.notify_ci": "自分の PR の CI が失敗",
   "set.notify_reviews": "レビューを依頼される",
   "set.notify_merged": "自分の PR がマージされる",
+  "set.check_updates": "新しいバージョンを知らせる",
+  "set.update": "バージョン {version} をダウンロード",
+  "notify.update": "ProdPanel {version} が利用できます",
+  "notify.update_body": "クリックしてダウンロード。",
   "set.notify_at_due": "期限時",
   "common.off": "オフ",
   "notify.morning_today": {

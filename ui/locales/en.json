@@ -166,6 +166,10 @@
   "set.notify_ci": "Checks fail on my pull request",
   "set.notify_reviews": "A review is requested from me",
   "set.notify_merged": "My pull request is merged",
+  "set.check_updates": "Tell me about new versions",
+  "set.update": "Download version {version}",
+  "notify.update": "ProdPanel {version} is available",
+  "notify.update_body": "Click to download it.",
   "set.notify_at_due": "When due",
   "common.off": "Off",
   "notify.morning_today": {
