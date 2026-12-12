@@ -119,6 +119,8 @@ void Backend::quitPanel() { Standalone::tell("quit"); }
 
 void Backend::connectGitHub() { send("login"); }
 
+void Backend::disconnectGitHub() { send("logout"); }
+
 void Backend::pair(bool start) { send(start ? "pair start" : "pair cancel"); }
 
 void Backend::unpair(const QString &id)

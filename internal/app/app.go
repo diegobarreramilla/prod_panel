@@ -76,6 +76,7 @@ type activity struct {
 
 type fetchResult struct {
 	data         *github.Data
+	source       string // of the token, see github.Lookup
 	disconnected bool
 	err          error
 }
@@ -253,6 +254,16 @@ func Run(ctx context.Context) error {
 				again = true // the fetch in flight may hold the old token
 			case c == "reload-token", c == "refresh" && time.Since(lastFetch) > minFetchGap:
 				fetch()
+			case c == "logout":
+				// The token kept by ProdPanel; one from gh or the environment stays.
+				if err := github.DeleteToken(); err != nil {
+					log.Printf("github logout: %v", err)
+				}
+				if fetching {
+					again = true
+				} else {
+					fetch()
+				}
 			case c == "login", c == "login cancel":
 				stopLogin()
 				loginGen++
@@ -359,7 +370,7 @@ func (d *daemon) idle() time.Duration {
 }
 
 func fetchGitHub(ctx context.Context, prev *github.Data) fetchResult {
-	tok, err := github.Token()
+	tok, source, err := github.Lookup()
 	if err != nil {
 		return fetchResult{err: &github.Error{Code: "keyring", Detail: err.Error()}}
 	}
@@ -370,7 +381,7 @@ func fetchGitHub(ctx context.Context, prev *github.Data) fetchResult {
 	if err == nil {
 		github.LoadAvatars(ctx, data, prev)
 	}
-	return fetchResult{data: data, err: err}
+	return fetchResult{data: data, source: source, err: err}
 }
 
 // finishLogin keeps the token of a finished login, or says why there is none.
@@ -423,7 +434,7 @@ func (d *daemon) apply(r fetchResult, now time.Time) {
 	default:
 		d.failures = 0
 		prev := d.gh.Data
-		d.gh = GitHub{Status: statusOK}
+		d.gh = GitHub{Status: statusOK, Source: r.source}
 		d.setData(r.data)
 		if d.notifier != nil {
 			d.send(githubNotices(prev, r.data, d.cfg.Notify, d.tr))
@@ -511,7 +522,7 @@ func (d *daemon) publish() {
 	focus := buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now))
 	b, err := json.Marshal(Snapshot{
 		Protocol: Protocol,
-		Config:   d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh, Tasks: d.tasks,
+		Config:   d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.githubSnapshot(), Tasks: d.tasks,
 		Focus: focus, Phone: d.phoneSnapshot(focus),
 	})
 	if err != nil {

@@ -13,6 +13,29 @@ Column {
     SSlider { ui: page.ui; label: page.tr.t("set.poll"); key: "github.poll_seconds"; from: 30; to: 900; step: 30; format: v => v < 60 ? `${v} ${page.tr.t("unit.second")}` : `${v / 60} ${page.tr.t("unit.minute")}` }
     SSwitch { ui: page.ui; label: page.tr.t("set.editors"); key: "tracking.editors" }
     SSwitch { ui: page.ui; label: page.tr.t("set.private_repos"); key: "github.private" }
+    // The code to type on GitHub shows on the panel, as when connecting there.
+    SRow {
+        id: account
+        readonly property var gh: backend.snapshot.github ?? {}
+        readonly property string user: gh.data?.login ?? ""
+        readonly property bool connected: gh.status !== "disconnected" && user !== ""
+        ui: page.ui; label: page.tr.t("set.github")
+        PText {
+            theme: page.ui.theme
+            visible: account.connected
+            anchors.verticalCenter: parent.verticalCenter
+            color: page.ui.theme.ink2
+            // A token from gh or the environment is theirs: it says so, and
+            // only they can take it away.
+            text: "@" + account.user + (account.gh.source && account.gh.source !== "keyring" ? " · " + account.gh.source : "")
+        }
+        SButton {
+            ui: page.ui
+            visible: !account.connected || account.gh.source === "keyring"
+            text: page.tr.t(account.connected ? "set.github_disconnect" : "set.github_connect")
+            onClicked: account.connected ? backend.disconnectGitHub() : backend.connectGitHub()
+        }
+    }
     SRow {
         ui: page.ui; label: page.tr.t("set.roots")
         SButton { ui: page.ui; text: page.tr.t("set.roots_add"); onClicked: picker.open() }
