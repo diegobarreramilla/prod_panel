@@ -86,6 +86,14 @@
     "one": "{n} Commit",
     "other": "{n} Commits"
   },
+  "repos.pulls": {
+    "one": "{n} PR",
+    "other": "{n} PRs"
+  },
+  "repos.reviews": {
+    "one": "{n} Review",
+    "other": "{n} Reviews"
+  },
   "ci.success": "CI erfolgreich",
   "ci.failure": "CI fehlgeschlagen",
   "ci.pending": "CI läuft",
@@ -182,7 +190,11 @@
   "problem.reconnect": "GitHub hat das Token abgelehnt. Klicke, um dich neu zu verbinden.",
   "error.login_denied": "GitHub wurde nicht autorisiert. Klicke für einen neuen Versuch.",
   "error.login_expired": "Der Code ist abgelaufen. Klicke für einen neuen.",
+  "error.login_scope": "Private Repositories brauchen eine neue Berechtigung. Klicke, um erneut zu verbinden.",
   "set.private_repos": "Private Repositories einbeziehen (beim Verbinden)",
+  "set.github": "GitHub-Konto",
+  "set.github_connect": "Verbinden",
+  "set.github_disconnect": "Trennen",
   "page.phone": "Telefon",
   "phone.unavailable": "Die Telefonverbindung ist nicht verfügbar: Sieh im Dienstprotokoll nach.",
   "phone.pair_hint": "Öffne ProdPanel auf dem Telefon und kopple es mit einem QR-Code.",
@@ -240,6 +252,7 @@
   "touch.problem.reconnect": "GitHub hat das Token abgelehnt. Tippe, um neu zu verbinden.",
   "touch.error.login_denied": "Auf GitHub nicht autorisiert. Tippe, um es erneut zu versuchen.",
   "touch.error.login_expired": "Der Code ist abgelaufen. Tippe für einen neuen.",
+  "touch.error.login_scope": "Private Repositories brauchen eine neue Berechtigung. Tippe, um erneut zu verbinden.",
   "mobile.github_hint": "Verbinde dein Konto, um deine Pull Requests, Reviews und Aktivität zu sehen.",
   "mobile.github_hint_pc": "Du siehst die GitHub-Daten deines PCs. Verbinde dein Konto, um sie auch ohne PC zu haben.",
   "mobile.connect": "GitHub verbinden",

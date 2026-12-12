@@ -86,6 +86,14 @@
     "one": "{n} commit",
     "other": "{n} commits"
   },
+  "repos.pulls": {
+    "one": "{n} PR",
+    "other": "{n} PRs"
+  },
+  "repos.reviews": {
+    "one": "{n} review",
+    "other": "{n} reviews"
+  },
   "ci.success": "Checks passed",
   "ci.failure": "Checks failed",
   "ci.pending": "Checks running",
@@ -182,7 +190,11 @@
   "problem.reconnect": "GitHub rejected the token. Click to connect again.",
   "error.login_denied": "GitHub was not authorized. Click to try again.",
   "error.login_expired": "The code expired. Click to get a new one.",
+  "error.login_scope": "Private repositories need a new permission. Click to connect again.",
   "set.private_repos": "Include private repositories (when connecting)",
+  "set.github": "GitHub account",
+  "set.github_connect": "Connect",
+  "set.github_disconnect": "Disconnect",
   "page.phone": "Phone",
   "phone.unavailable": "The phone connection is not available: check the service log.",
   "phone.pair_hint": "Open ProdPanel on the phone and pair it with a QR code.",
@@ -240,6 +252,7 @@
   "touch.problem.reconnect": "GitHub rejected the token. Tap to connect again.",
   "touch.error.login_denied": "GitHub was not authorized. Tap to try again.",
   "touch.error.login_expired": "The code expired. Tap to get a new one.",
+  "touch.error.login_scope": "Private repositories need a new permission. Tap to connect again.",
   "mobile.github_hint": "Connect your account to see your pull requests, reviews and activity.",
   "mobile.github_hint_pc": "You are seeing the GitHub data your PC sends. Connect your account to have it without the PC too.",
   "mobile.connect": "Connect GitHub",

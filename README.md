@@ -49,13 +49,19 @@ Para verlo antes con datos inventados: `make demo`. Para quitarlo: `make uninsta
 
 ### Conectar GitHub
 
-Haz clic en el aviso del panel o ejecuta `prodpanel login`: te muestra un código,
-lo escribes en github.com/login/device y listo, sin crear tokens. Por defecto solo
-pide `read:user`, la actividad pública. Para los repos privados (Ajustes →
+Haz clic en el aviso del panel, en Ajustes → Seguimiento → Cuenta de GitHub, o
+ejecuta `prodpanel login`: te muestra un código, lo escribes en
+github.com/login/device y listo, sin crear tokens. Por defecto solo pide
+`read:user`, la actividad pública. Para los repos privados (Ajustes →
 Seguimiento, o `prodpanel login --private`) GitHub solo ofrece `repo`, que
-**también permite escribir**; ProdPanel nunca escribe. Si usas `gh` y ya
-iniciaste sesión, no hace falta nada; `prodpanel login --token` acepta un token
-creado a mano.
+**también permite escribir**; ProdPanel nunca escribe. Si el token que tienes no
+lo incluye, el panel te pide conectar de nuevo. Si usas `gh` y ya iniciaste
+sesión, no hace falta nada; `prodpanel login --token` acepta un token creado a
+mano.
+
+Los repositorios recientes son aquellos en los que trabajaste en los últimos 30
+días, tuyos o de otras personas: con commits (GitHub solo cuenta los de la rama
+principal), pull requests abiertos o revisiones.
 
 ### Cómo se lee
 

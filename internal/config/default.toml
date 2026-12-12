@@ -11,7 +11,8 @@ language = "auto"
 # Seconds between GitHub queries (minimum 30).
 poll_seconds = 120
 # Also private repositories. Takes effect when connecting: GitHub then asks for
-# the "repo" permission, which also allows writing.
+# the "repo" permission, which also allows writing. A token without it makes
+# the panel ask to connect again.
 private = false
 
 [tracking]

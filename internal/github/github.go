@@ -7,7 +7,9 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"slices"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -36,10 +38,15 @@ type Day struct {
 	Count int    `json:"count"`
 }
 
+// Repo is a repository the user worked on lately, theirs or anyone's: with
+// commits (GitHub only counts those on the default branch), pull requests
+// opened or reviews given.
 type Repo struct {
 	Name    string    `json:"name"`
 	URL     string    `json:"url"`
 	Commits int       `json:"commits"`
+	Pulls   int       `json:"pulls"`
+	Reviews int       `json:"reviews"`
 	Last    time.Time `json:"last"`
 }
 
@@ -65,8 +72,11 @@ type Data struct {
 	YearTotal int       `json:"year_total"`
 	Days      []Day     `json:"days"`
 	Repos     []Repo    `json:"repos"`
-	Pulls     []Pull    `json:"pulls"`   // the user's, newest activity first
-	Reviews   []Pull    `json:"reviews"` // waiting for the user, oldest first
+	// The token's OAuth scopes; null when GitHub does not say, as with
+	// fine-grained tokens.
+	Scopes  []string `json:"scopes"`
+	Pulls   []Pull   `json:"pulls"`   // the user's, newest activity first
+	Reviews []Pull   `json:"reviews"` // waiting for the user, oldest first
 	// By login. Avatars holds images as data URIs.
 	AvatarURLs map[string]string `json:"avatar_urls"`
 	Avatars    map[string]string `json:"avatars"`
@@ -82,6 +92,14 @@ const query = `query($from: DateTime!, $merged: String!) {
     recent: contributionsCollection(from: $from) {
       totalCommitContributions
       commitContributionsByRepository(maxRepositories: 25) {
+        repository { nameWithOwner url }
+        contributions(first: 1) { totalCount nodes { occurredAt } }
+      }
+      pullRequestContributionsByRepository(maxRepositories: 25) {
+        repository { nameWithOwner url }
+        contributions(first: 1) { totalCount nodes { occurredAt } }
+      }
+      pullRequestReviewContributionsByRepository(maxRepositories: 25) {
         repository { nameWithOwner url }
         contributions(first: 1) { totalCount nodes { occurredAt } }
       }
@@ -143,6 +161,16 @@ func (s pullSearch) pulls(avatars map[string]string) []Pull {
 	return out
 }
 
+// byRepository is one kind of contribution, grouped by repository, the latest
+// first.
+type byRepository []struct {
+	Repository    struct{ NameWithOwner, URL string }
+	Contributions struct {
+		TotalCount int
+		Nodes      []struct{ OccurredAt time.Time }
+	}
+}
+
 type response struct {
 	Data struct {
 		Viewer struct {
@@ -159,14 +187,10 @@ type response struct {
 				}
 			}
 			Recent struct {
-				TotalCommitContributions        int
-				CommitContributionsByRepository []struct {
-					Repository    struct{ NameWithOwner, URL string }
-					Contributions struct {
-						TotalCount int
-						Nodes      []struct{ OccurredAt time.Time }
-					}
-				}
+				TotalCommitContributions                   int
+				CommitContributionsByRepository            byRepository
+				PullRequestContributionsByRepository       byRepository
+				PullRequestReviewContributionsByRepository byRepository
 			}
 		}
 		Merged, Open, Review pullSearch
@@ -200,6 +224,7 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 	if resp.StatusCode != http.StatusOK {
 		return nil, &Error{"http", resp.Status}
 	}
+	scopes := scopesOf(resp.Header)
 	var r response
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&r); err != nil {
 		return nil, &Error{"response", err.Error()}
@@ -217,7 +242,7 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 		Login: v.Login, SyncedAt: now, YearTotal: cal.TotalContributions,
 		Merged: r.Data.Merged.IssueCount, Open: r.Data.Open.IssueCount, Review: r.Data.Review.IssueCount,
 		Commits: v.Recent.TotalCommitContributions, Days: []Day{}, Repos: []Repo{},
-		AvatarURLs: map[string]string{v.Login: v.AvatarURL},
+		AvatarURLs: map[string]string{v.Login: v.AvatarURL}, Scopes: scopes,
 	}
 	d.Pulls = r.Data.Open.pulls(d.AvatarURLs)
 	d.Reviews = r.Data.Review.pulls(d.AvatarURLs)
@@ -226,15 +251,64 @@ func Fetch(ctx context.Context, endpoint, token string, now time.Time) (*Data, e
 			d.Days = append(d.Days, Day{day.Date, day.ContributionCount})
 		}
 	}
-	for _, c := range v.Recent.CommitContributionsByRepository {
-		r := Repo{Name: c.Repository.NameWithOwner, URL: c.Repository.URL, Commits: c.Contributions.TotalCount}
-		if len(c.Contributions.Nodes) > 0 {
-			r.Last = c.Contributions.Nodes[0].OccurredAt
-		}
-		d.Repos = append(d.Repos, r)
-	}
-	sort.SliceStable(d.Repos, func(i, j int) bool { return d.Repos[i].Last.After(d.Repos[j].Last) })
+	d.Repos = mergeRepos(v.Recent.CommitContributionsByRepository,
+		v.Recent.PullRequestContributionsByRepository, v.Recent.PullRequestReviewContributionsByRepository)
 	return d, nil
+}
+
+// scopesOf reads X-OAuth-Scopes: "repo, read:user". Missing, it gives nil.
+func scopesOf(h http.Header) []string {
+	v, ok := h["X-Oauth-Scopes"]
+	if !ok || len(v) == 0 {
+		return nil
+	}
+	out := []string{}
+	for _, s := range strings.Split(v[0], ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// CanReadPrivate tells whether the token may read private repositories. When
+// that is unknown it says yes, so as not to ask to connect again for nothing.
+func (d *Data) CanReadPrivate() bool {
+	return d == nil || d.Scopes == nil || slices.Contains(d.Scopes, "repo")
+}
+
+// mergeRepos joins the kinds of contribution into one list, the latest first.
+func mergeRepos(commits, pulls, reviews byRepository) []Repo {
+	byName := map[string]*Repo{}
+	out := []Repo{}
+	add := func(list byRepository, count func(*Repo) *int) {
+		for _, c := range list {
+			r := byName[c.Repository.NameWithOwner]
+			if r == nil {
+				r = &Repo{Name: c.Repository.NameWithOwner, URL: c.Repository.URL}
+				byName[r.Name] = r
+			}
+			*count(r) += c.Contributions.TotalCount
+			if n := c.Contributions.Nodes; len(n) > 0 && n[0].OccurredAt.After(r.Last) {
+				r.Last = n[0].OccurredAt
+			}
+		}
+	}
+	add(commits, func(r *Repo) *int { return &r.Commits })
+	add(pulls, func(r *Repo) *int { return &r.Pulls })
+	add(reviews, func(r *Repo) *int { return &r.Reviews })
+	for _, r := range byName {
+		if r.Name != "" {
+			out = append(out, *r)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].Last.Equal(out[j].Last) {
+			return out[i].Last.After(out[j].Last)
+		}
+		return out[i].Name < out[j].Name
+	})
+	return out
 }
 
 // Streak counts consecutive days with contributions. A still-empty last day
