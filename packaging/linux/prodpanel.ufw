@@ -1,0 +1,4 @@
+[ProdPanel]
+title=ProdPanel
+description=Lets the ProdPanel phone app sync with this computer
+ports=7381/tcp

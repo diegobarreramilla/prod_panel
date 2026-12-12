@@ -2,12 +2,15 @@ package mobile
 
 import (
 	"encoding/json"
+	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -465,5 +468,24 @@ func TestOldThemeSetting(t *testing.T) {
 	}
 	if s := loadSettings(t.TempDir()); !s.SyncLook || s.Theme != "auto" {
 		t.Fatal("a new phone shares the look:", s)
+	}
+}
+
+func TestPairErrCode(t *testing.T) {
+	// What dial gives: one error per address, joined.
+	timeout := &net.OpError{Op: "dial", Net: "tcp", Err: os.ErrDeadlineExceeded}
+	refused := &net.OpError{Op: "dial", Net: "tcp", Err: syscall.ECONNREFUSED}
+	for _, c := range []struct {
+		err  error
+		want string
+	}{
+		{errors.Join(timeout, timeout), ErrCodeNoAnswer}, // a firewall drops it
+		{errors.Join(refused), "offline"},                // the PC is there, not listening
+		{&remote.RemoteError{Code: remote.ErrCodeBadSecret}, remote.ErrCodeBadSecret},
+		{errors.New("remote: the PC closed the connection"), "offline"},
+	} {
+		if got := pairErrCode(c.err); got != c.want {
+			t.Errorf("pairErrCode(%v) = %q, want %q", c.err, got, c.want)
+		}
 	}
 }

@@ -91,16 +91,28 @@ certificados fijados ([PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md)). Otro puerto:
 port = 7381   # se aplica al reiniciar el servicio
 ```
 
-Si el cortafuegos lo bloquea, ábrelo solo para la red local o Tailscale:
+**El cortafuegos.** Al vincular, ProdPanel mira si el cortafuegos del sistema
+(ufw, firewalld o el de Windows) deja entrar al teléfono. Si no, la página
+**Teléfono** lo dice y ofrece **Permitir**: el sistema pide la contraseña
+(polkit en Linux, UAC en Windows) y se abre el puerto solo para las redes
+locales (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) y Tailscale
+(`100.64.0.0/10`), nunca para todo internet. Nada cambia sin pulsar el botón.
+
+Sin agente de polkit (algunos gestores de ventanas), la página muestra la
+orden para la terminal. A mano sería:
 
 ```sh
-sudo firewall-cmd --permanent --add-port=7381/tcp && sudo firewall-cmd --reload              # firewalld
-sudo ufw allow from 192.168.0.0/16 to any port 7381 proto tcp                                  # ufw, LAN
-sudo ufw allow in on tailscale0 to any port 7381 proto tcp                                     # ufw, Tailscale
+sudo ufw allow proto tcp from 192.168.0.0/16 to any port 7381                 # ufw
+sudo firewall-cmd --permanent --add-port=7381/tcp && sudo firewall-cmd --reload  # firewalld
 ```
 
-En Windows, la primera vez que ProdPanel abre el puerto el sistema pregunta si
-lo permite: marca solo **Redes privadas**.
+Los paquetes .deb, .rpm y de Arch traen además el puerto con nombre para las
+herramientas del cortafuegos: `sudo ufw allow ProdPanel`, o el servicio
+`prodpanel` de firewalld. No lo abren al instalarse.
+
+En Windows, la regla se llama **ProdPanel (phone)** y vale para el programa
+del daemon; el desinstalador la quita, pidiendo permiso. Si al vincular
+cerraste el aviso de Windows sin permitir, **Permitir** también deshace eso.
 
 ## Si los enlaces no abren el navegador
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>ProdPanel</short>
+  <description>Lets the ProdPanel phone app sync with this computer.</description>
+  <port protocol="tcp" port="7381"/>
+</service>

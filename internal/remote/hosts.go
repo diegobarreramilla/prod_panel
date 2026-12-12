@@ -20,7 +20,7 @@ func Hosts() []string {
 	var lan, tail []string
 	ifaces, _ := net.Interfaces()
 	for _, ifc := range ifaces {
-		if ifc.Flags&net.FlagUp == 0 || ifc.Flags&net.FlagLoopback != 0 || isVirtual(ifc.Name) {
+		if ifc.Flags&net.FlagUp == 0 || ifc.Flags&net.FlagLoopback != 0 || Virtual(ifc.Name) {
 			continue
 		}
 		addrs, _ := ifc.Addrs()
@@ -42,7 +42,9 @@ func Hosts() []string {
 	return append(lan, tail...)
 }
 
-func isVirtual(name string) bool {
+// Virtual tells interfaces of containers and virtual machines, which a phone
+// never reaches the PC through, from real ones.
+func Virtual(name string) bool {
 	for _, p := range virtual {
 		if strings.HasPrefix(name, p) {
 			return true
