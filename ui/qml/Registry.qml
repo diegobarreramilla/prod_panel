@@ -8,14 +8,25 @@ QtObject {
         // rows:  rows it takes, 1 unless said
         // ready: whether there is something to show. A phone has time and
         // figures only from a paired PC.
+        // fit:   on a phone, the height its content needs (lists): a tile is
+        //        as tall as that instead of a fixed square, so nothing is empty.
         focus:    { file: "widgets/FocusWidget.qml",    span: 1, ready: s => !!s.focus },
         stats:    { file: "widgets/StatsWidget.qml",    span: 1, ready: s => !!s.focus || !!s.github?.data },
         activity: { file: "widgets/ActivityWidget.qml", span: 2, ready: s => !!s.github?.data },
-        inbox:    { file: "widgets/InboxWidget.qml",    span: 2, ready: s => !!s.github?.data || (s.unpushed ?? []).length > 0 },
-        repos:    { file: "widgets/ReposWidget.qml",    span: 2, ready: s => (s.github?.data?.repos ?? []).length > 0 },
-        tasks:    { file: "widgets/TasksWidget.qml",    span: 2, rows: 2, ready: s => true },
+        inbox:    { file: "widgets/InboxWidget.qml",    span: 2, ready: s => !!s.github?.data || (s.unpushed ?? []).length > 0,
+                    fit: s => listHeight((s.github?.data?.pulls ?? []).length + (s.github?.data?.reviews ?? []).length + (s.unpushed ?? []).length) },
+        repos:    { file: "widgets/ReposWidget.qml",    span: 2, ready: s => (s.github?.data?.repos ?? []).length > 0,
+                    fit: s => listHeight((s.github?.data?.repos ?? []).length) },
+        tasks:    { file: "widgets/TasksWidget.qml",    span: 2, rows: 2, ready: s => true,
+                    // margins, title and its gap, then the 44 px rows a finger needs
+                    fit: s => 36 + 24 + 44 * Math.max(2, Math.min(maxRows + 1, (s.tasks ?? []).length)) },
         week:     { file: "widgets/WeekWidget.qml",     span: 1, ready: s => !!s.focus }
     })
+
+    // On a phone, lists show up to this many rows (tasks one more, and scroll).
+    readonly property int maxRows: 6
+    // A tile of TileRows: margins, title and gap, then 36 px rows, at least two.
+    function listHeight(n) { return 36 + 22 + 36 * Math.max(2, Math.min(maxRows, n)) }
 
     function profile(s) { return s.github?.data ? "https://github.com/" + s.github.data.login : "" }
 

@@ -43,6 +43,8 @@ public:
     // Phones: "start" or "cancel" pairing, or unpair a device.
     Q_INVOKABLE void pair(bool start);
     Q_INVOKABLE void unpair(const QString &id);
+    // Opens the firewall to phones on local networks; the system asks first.
+    Q_INVOKABLE void allowFirewall();
 
     // Translations: one JSON file per language, built into the binary.
     Q_INVOKABLE QVariantMap locale(const QString &code) const;

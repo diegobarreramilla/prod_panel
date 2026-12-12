@@ -18,8 +18,9 @@ import (
 //
 //	1: the first.
 //	2: welcome carries the PC's current addresses (hosts).
+//	3: the phone sends its changes of the shared look (look, look_ok).
 const (
-	Protocol    = 2
+	Protocol    = 3
 	MinProtocol = 1
 )
 
@@ -35,9 +36,10 @@ const MaxLine = 8 << 20
 
 // Message is one line of JSON, either way. Type says which fields apply:
 //
-//	phone → PC: pair {secret, name}, hello {protocol, name, cursor}, push {tasks}
+//	phone → PC: pair {secret, name}, hello {protocol, name, cursor}, push {tasks},
+//	            look {look: change}
 //	PC → phone: paired {name}, welcome {protocol, name, hosts}, changes {tasks, cursor},
-//	            synced {cursor}, ack, state {state}, error {code, detail}
+//	            synced {cursor}, ack, state {state}, look_ok {look}, error {code, detail}
 type Message struct {
 	Type     string          `json:"type"`
 	Protocol int             `json:"protocol,omitempty"`
@@ -49,6 +51,9 @@ type Message struct {
 	Code     string          `json:"code,omitempty"`
 	Detail   string          `json:"detail,omitempty"`
 	Hosts    []string        `json:"hosts,omitempty"` // in welcome: where the PC is now
+	// In look, the phone's change; in look_ok, the PC's look after it. Their
+	// format is the daemon's and the phone core's, not this package's.
+	Look json.RawMessage `json:"look,omitempty"`
 }
 
 // Error codes.

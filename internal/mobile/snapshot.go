@@ -78,7 +78,7 @@ func (c *core) snapshot(l []store.Task) Snapshot {
 	if c.gh.token != "" && c.gh.data != nil {
 		s.GitHubUser = c.gh.data.Login
 	}
-	s.Config = c.settings.config(st.Look)
+	s.Config = c.settings.config(c.pcLook(), c.pc != nil)
 	return s
 }
 

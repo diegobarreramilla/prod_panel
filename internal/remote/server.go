@@ -69,6 +69,10 @@ type Config struct {
 	// Hosts lists where phones can reach this PC now (remote.Hosts); welcome
 	// carries it so that a phone follows the PC to a new address. Optional.
 	Hosts func() []string
+	// Look takes a phone's change of the shared look (protocol 3) and
+	// returns the look as it is after it. The format is the daemon's
+	// (internal/app/look.go). Optional.
+	Look func(change json.RawMessage) (json.RawMessage, error)
 	// Announce publishes the PC on the local network while it listens
 	// (internal/mdns), for phones that lost its address. Optional.
 	Announce func(port int) (io.Closer, error)
@@ -429,6 +433,17 @@ func (s *Server) serve(tc *tls.Conn) {
 				continue
 			}
 			c.send(Message{Type: "ack"})
+		case "look":
+			if s.cfg.Look == nil {
+				c.fail(ErrCodeBadMessage, m.Type)
+				return
+			}
+			look, err := s.cfg.Look(m.Look)
+			if err != nil {
+				c.send(Message{Type: "error", Code: ErrCodeBadMessage, Detail: err.Error()})
+				continue
+			}
+			c.send(Message{Type: "look_ok", Look: look})
 		default:
 			c.fail(ErrCodeBadMessage, m.Type)
 			return

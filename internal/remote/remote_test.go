@@ -46,6 +46,12 @@ func newPC(t *testing.T, dir string) *pc {
 	p := &pc{st: openStore(t)}
 	srv, err := NewServer(Config{Identity: identity(t, "pc"), Name: "Desk", Port: 0, Dir: dir, Tasks: p.st,
 		Hosts: func() []string { return []string{"192.0.2.9", "127.0.0.1"} },
+		Look: func(c json.RawMessage) (json.RawMessage, error) {
+			if string(c) == `"bad"` {
+				return nil, errors.New("bad look")
+			}
+			return json.RawMessage(`{"theme":"nord","got":` + string(c) + `}`), nil
+		},
 		Push: func(l []store.Task) error {
 			p.mu.Lock()
 			defer p.mu.Unlock()
@@ -123,7 +129,7 @@ func TestPairAndSync(t *testing.T) {
 	phone.AddTask(&b)
 	p.srv.SetState(json.RawMessage(`{"focus":{"today":3600}}`))
 
-	r, err := Sync(ctx(t), pcInfo, phoneID, "Pixel 8", phone, Cursors{})
+	r, err := Sync(ctx(t), pcInfo, phoneID, "Pixel 8", phone, Cursors{}, nil)
 	cur, state := r.Cursors, r.State
 	if err != nil {
 		t.Fatal(err)
@@ -144,7 +150,7 @@ func TestPairAndSync(t *testing.T) {
 			phone.SetDone(x.ID, time.Now())
 		}
 	}
-	if r, err = Sync(ctx(t), pcInfo, phoneID, "Pixel 8", phone, cur); err != nil {
+	if r, err = Sync(ctx(t), pcInfo, phoneID, "Pixel 8", phone, cur, nil); err != nil {
 		t.Fatal(err)
 	}
 	pl, _ := p.st.Tasks()
@@ -278,7 +284,7 @@ func TestWelcomeHostsAndOldPhones(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := Sync(ctx(t), pcInfo, phoneID, "Pixel", openStore(t), Cursors{})
+	r, err := Sync(ctx(t), pcInfo, phoneID, "Pixel", openStore(t), Cursors{}, nil)
 	// The address that answered first, then the PC's.
 	if err != nil || !slices.Equal(r.Hosts, []string{"127.0.0.1", "192.0.2.9"}) {
 		t.Fatal(r.Hosts, err)
@@ -328,7 +334,35 @@ func TestOlderPC(t *testing.T) {
 		t.Fatal(s, err)
 	}
 	s.Close()
-	if _, err := Sync(ctx(t), pcInfo, phoneID, "Pixel", openStore(t), Cursors{}); err != nil {
+	if _, err := Sync(ctx(t), pcInfo, phoneID, "Pixel", openStore(t), Cursors{}, nil); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// The look goes first and gets its own answer; a PC of protocol 2 is not
+// sent one.
+func TestLookRound(t *testing.T) {
+	p := newPC(t, t.TempDir())
+	inv := p.srv.StartPairing([]string{"127.0.0.1"}, time.Now())
+	phoneID := identity(t, "phone")
+	pcInfo, err := Pair(ctx(t), inv.URI(), phoneID, "Pixel")
+	if err != nil {
+		t.Fatal(err)
+	}
+	phone := openStore(t)
+	n := store.Task{Text: "with a look"}
+	phone.AddTask(&n)
+	r, err := Sync(ctx(t), pcInfo, phoneID, "Pixel", phone, Cursors{}, json.RawMessage(`{"updated":5}`))
+	if err != nil || !r.LookDone || string(r.Look) != `{"theme":"nord","got":{"updated":5}}` || r.Cursors.Sent != n.Updated {
+		t.Fatal(string(r.Look), r, err)
+	}
+	r, err = Sync(ctx(t), pcInfo, phoneID, "Pixel", phone, r.Cursors, json.RawMessage(`"bad"`))
+	if err != nil || !r.LookDone || r.Look != nil {
+		t.Fatal("a refused look is answered, and the round goes on:", r, err)
+	}
+	p.srv.speaks = 2
+	r, err = Sync(ctx(t), pcInfo, phoneID, "Pixel", phone, r.Cursors, json.RawMessage(`{"updated":6}`))
+	if err != nil || r.LookDone {
+		t.Fatal(r, err)
 	}
 }

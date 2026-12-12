@@ -186,12 +186,17 @@ type Round struct {
 	Cursors Cursors
 	State   json.RawMessage
 	Hosts   []string
+	// The PC answered the look change: Look is its look after it, or nil if
+	// it refused the change. A PC of protocol 2 or older is not sent one.
+	LookDone bool
+	Look     json.RawMessage
 }
 
 // Sync runs one round, as a background job does: send what changed here,
 // take what changed there, and return the new cursors and the PC's state.
-// On error the cursors are the ones given.
-func Sync(ctx context.Context, pc PC, id Identity, name string, local Local, cur Cursors) (Round, error) {
+// look, if not nil, is a change of the shared look to send first. On error
+// the cursors are the ones given.
+func Sync(ctx context.Context, pc PC, id Identity, name string, local Local, cur Cursors, look json.RawMessage) (Round, error) {
 	failed := Round{Cursors: cur}
 	s, err := Connect(ctx, pc, id, name, cur.Received)
 	if err != nil {
@@ -206,14 +211,27 @@ func Sync(ctx context.Context, pc PC, id Identity, name string, local Local, cur
 		return failed, err
 	}
 	r := Round{Cursors: cur, Hosts: MergeHosts([]string{s.Via}, s.Hosts)}
+	sendLook := look != nil && s.Protocol >= 3
+	if sendLook {
+		if err := s.Send(Message{Type: "look", Look: look}); err != nil {
+			return failed, err
+		}
+	}
 	if len(out) > 0 {
 		if err := s.Send(Message{Type: "push", Tasks: out}); err != nil {
 			return failed, err
 		}
 	}
 	acked, synced := len(out) == 0, false
-	for !acked || !synced {
+	for !acked || !synced || sendLook && !r.LookDone {
 		m, err := s.Next()
+		var re *RemoteError
+		if errors.As(err, &re) && m.Type == "error" && sendLook && !r.LookDone {
+			// The PC answers in order, the look first: it refused it, and
+			// the round goes on.
+			r.LookDone = true
+			continue
+		}
 		if err != nil {
 			return failed, err
 		}
@@ -230,6 +248,8 @@ func Sync(ctx context.Context, pc PC, id Identity, name string, local Local, cur
 		case "ack":
 			acked = true
 			r.Cursors.Sent = out[len(out)-1].Updated
+		case "look_ok":
+			r.LookDone, r.Look = true, m.Look
 		}
 	}
 	return r, nil

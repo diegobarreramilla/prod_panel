@@ -16,8 +16,17 @@ import (
 // with "set <key> <json>", as on the desktop, and reads them back in the
 // snapshot's config.
 type Settings struct {
-	Language  string   `json:"language"` // "auto" or a locale code
-	Theme     string   `json:"theme"`    // "pc": the PC's, or "auto" without one; else a theme id
+	Language string `json:"language"` // "auto" or a locale code
+	// The phone's own look, used without a PC or when not shared with it.
+	Theme  string `json:"theme"` // a theme id, "auto" included
+	Accent string `json:"accent"`
+	// Share the look with the PC: a change on either side reaches the
+	// other. Changes not yet taken by the PC wait in LookPending, as config
+	// values, stamped with LookAt (ms).
+	SyncLook    bool                       `json:"sync_look"`
+	LookPending map[string]json.RawMessage `json:"look_pending,omitempty"`
+	LookAt      int64                      `json:"look_at,omitempty"`
+
 	Widgets   []string `json:"widgets"`
 	Stats     []string `json:"stats"`
 	Private   bool     `json:"private"`
@@ -31,7 +40,7 @@ type Settings struct {
 
 func defaultSettings() Settings {
 	return Settings{
-		Language: "auto", Theme: "pc", TasksView: "all",
+		Language: "auto", Theme: "auto", SyncLook: true, TasksView: "all",
 		// Tasks first: on the phone they are what is read most.
 		Widgets: []string{"tasks", "focus", "stats", "inbox", "activity", "week", "repos"},
 		Stats:   []string{"commits_today", "streak", "merged", "open"},
@@ -42,6 +51,18 @@ func loadSettings(dir string) Settings {
 	s := defaultSettings()
 	if b, err := os.ReadFile(filepath.Join(dir, "settings.json")); err == nil {
 		_ = json.Unmarshal(b, &s) // a damaged file keeps the defaults
+		// Before sync_look, theme "pc" meant following the PC's; any other
+		// theme was the phone's own, and stays so.
+		var old struct {
+			SyncLook *bool   `json:"sync_look"`
+			Theme    *string `json:"theme"`
+		}
+		if json.Unmarshal(b, &old) == nil && old.SyncLook == nil {
+			s.SyncLook = old.Theme == nil || *old.Theme == "pc" // "pc" was the default
+		}
+		if s.Theme == "pc" {
+			s.Theme = "auto"
+		}
 	}
 	return s
 }
@@ -57,6 +78,7 @@ func (s Settings) save(dir string) error {
 var (
 	errSetting  = errors.New("setting")
 	idPattern   = regexp.MustCompile(`^[a-z0-9_-]{1,24}$`)
+	colorRE     = regexp.MustCompile(`^(#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?)?$`)
 	langPattern = regexp.MustCompile(`^(auto|[a-zA-Z]{2,3}([_-][a-zA-Z0-9]{2,8})?)$`)
 	taskViews   = []string{"all", "today", "week", "month"}
 )
@@ -85,6 +107,10 @@ func (s *Settings) set(key string, value []byte) error {
 		s.Language, err = str(langPattern.MatchString)
 	case "panel.theme":
 		s.Theme, err = str(idPattern.MatchString)
+	case "panel.accent":
+		s.Accent, err = str(colorRE.MatchString)
+	case "phone.sync_look":
+		err = json.Unmarshal(value, &s.SyncLook)
 	case "panel.widgets":
 		s.Widgets, err = ids()
 	case "panel.stats":
@@ -132,9 +158,9 @@ type Config struct {
 	GitHub struct {
 		Private bool `json:"private"`
 	} `json:"github"`
-	// What the phone's settings show: the theme as chosen ("pc" included).
+	// What only the phone's settings show.
 	Phone struct {
-		Theme string `json:"theme"`
+		SyncLook bool `json:"sync_look"` // the look is shared with the PC
 	} `json:"phone"`
 }
 
@@ -146,6 +172,18 @@ type Look struct {
 	Text       string `json:"text"`
 	Radius     int    `json:"radius"`
 	Border     bool   `json:"border"`
+	Updated    int64  `json:"updated,omitempty"` // when any of it last changed, in ms
+}
+
+// lookKeys are the options of the look the phone changes, and so shares.
+var lookKeys = []string{"panel.theme", "panel.accent"}
+
+// newer is the more recent of two looks; nil counts as the oldest.
+func newer(a, b *Look) *Look {
+	if a == nil || b != nil && b.Updated > a.Updated {
+		return b
+	}
+	return a
 }
 
 func (s Settings) githubScope() string {
@@ -155,16 +193,28 @@ func (s Settings) githubScope() string {
 	return github.ScopePublic
 }
 
-// config resolves the settings: following the PC takes its look, if known.
-func (s Settings) config(pc *Look) Config {
+// config resolves the settings. Sharing the look with a PC (paired) takes
+// the PC's, if known, with the changes it has not taken yet on top.
+func (s Settings) config(pc *Look, paired bool) Config {
 	var c Config
 	c.General.Language = s.Language
 	p := &c.Panel
-	p.Theme, p.Radius, p.Border = s.Theme, 12, true
-	if s.Theme == "pc" {
-		p.Theme = "auto"
+	p.Theme, p.Accent, p.Radius, p.Border = s.Theme, s.Accent, 12, true
+	if s.SyncLook && paired {
 		if pc != nil && pc.Theme != "" {
 			p.Theme, p.Accent, p.Background, p.Text, p.Radius, p.Border = pc.Theme, pc.Accent, pc.Background, pc.Text, pc.Radius, pc.Border
+		}
+		for k, v := range s.LookPending {
+			var str string
+			if json.Unmarshal(v, &str) != nil {
+				continue
+			}
+			switch k {
+			case "panel.theme":
+				p.Theme = str
+			case "panel.accent":
+				p.Accent = str
+			}
 		}
 	}
 	// Opaque tiles: there is no wallpaper behind the app.
@@ -172,7 +222,7 @@ func (s Settings) config(pc *Look) Config {
 	p.Widgets, p.Stats, p.Private = s.Widgets, s.Stats, s.Private
 	c.Tasks.View = s.TasksView
 	c.GitHub.Private = s.PrivateRepos
-	c.Phone.Theme = s.Theme
+	c.Phone.SyncLook = s.SyncLook
 	return c
 }
 

@@ -27,6 +27,7 @@ type Phone struct {
 	Error     string          `json:"error"` // why it cannot listen, e.g. the port is taken
 	Pairing   *PhonePairing   `json:"pairing"`
 	Devices   []remote.Device `json:"devices"`
+	Firewall  *PhoneFirewall  `json:"firewall"` // null while the port is closed
 }
 
 // PhonePairing is the QR code to scan, while it lasts.
@@ -44,7 +45,7 @@ type phoneData struct {
 	Unpushed     []Unpushed   `json:"unpushed"`
 	GitHub       *github.Data `json:"github"` // a start for the phone; it fetches its own
 	Streak       int          `json:"streak"`
-	// The panel's look, for a phone that follows the PC's theme.
+	// The panel's look, shared with phones (look.go).
 	Look PhoneLook `json:"look"`
 }
 
@@ -56,6 +57,7 @@ type PhoneLook struct {
 	Text       string `json:"text"`
 	Radius     int    `json:"radius"`
 	Border     bool   `json:"border"`
+	Updated    int64  `json:"updated,omitempty"` // when any of it last changed, in ms
 }
 
 // pushRequest carries tasks from a phone's connection to the daemon loop,
@@ -74,7 +76,7 @@ func pcName() string {
 
 // startPhone prepares the server for phones. Without it, everything else
 // still works.
-func (d *daemon) startPhone(pushes chan<- pushRequest, changed chan<- struct{}) {
+func (d *daemon) startPhone(pushes chan<- pushRequest, looks chan<- lookRequest, changed chan<- struct{}) {
 	dir := filepath.Join(config.DataDir(), "remote")
 	id, err := remote.LoadIdentity(dir, pcName())
 	if err == nil {
@@ -89,6 +91,12 @@ func (d *daemon) startPhone(pushes chan<- pushRequest, changed chan<- struct{}) 
 				pushes <- r
 				return <-r.reply
 			},
+			Look: func(change json.RawMessage) (json.RawMessage, error) {
+				r := lookRequest{change, make(chan lookReply, 1)}
+				looks <- r
+				rep := <-r.reply
+				return rep.look, rep.err
+			},
 			Changed: func() {
 				select {
 				case changed <- struct{}{}:
@@ -99,6 +107,10 @@ func (d *daemon) startPhone(pushes chan<- pushRequest, changed chan<- struct{}) 
 	}
 	if err != nil {
 		log.Printf("phone: %v", err)
+		return
+	}
+	if on, _ := d.phone.Status(); on {
+		d.checkFirewall()
 	}
 }
 
@@ -123,15 +135,19 @@ func (d *daemon) mergeFromPhone(l []store.Task) error {
 	return nil
 }
 
-// phoneCommand runs "pair start", "pair cancel" and "unpair <id>".
+// phoneCommand runs "pair start", "pair cancel", "unpair <id>" and
+// "firewall allow".
 func (d *daemon) phoneCommand(c string, now time.Time) bool {
 	if d.phone == nil {
-		return strings.HasPrefix(c, "pair ") || strings.HasPrefix(c, "unpair ")
+		return strings.HasPrefix(c, "pair ") || strings.HasPrefix(c, "unpair ") || c == "firewall allow"
 	}
 	switch {
 	case c == "pair start":
 		inv := d.phone.StartPairing(remote.Hosts(), now)
 		d.pairQR = qrRows(inv.URI())
+		d.checkFirewall()
+	case c == "firewall allow":
+		d.allowFirewall()
 	case c == "pair cancel":
 		d.phone.CancelPairing()
 	case strings.HasPrefix(c, "unpair "):
@@ -170,14 +186,13 @@ func (d *daemon) phoneSnapshot(f Focus) *Phone {
 		return nil
 	}
 	var gh *github.Data
-	look := d.cfg.Panel
 	if d.gh.Data != nil {
 		c := *d.gh.Data
 		c.Avatars = nil // images the phone can fetch itself
 		gh = &c
 	}
 	if b, err := json.Marshal(phoneData{Focus: f, CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: gh, Streak: d.gh.Streak,
-		Look: PhoneLook{Theme: look.Theme, Accent: look.Accent, Background: look.Background, Text: look.Text, Radius: look.Radius, Border: look.Border}}); err == nil {
+		Look: d.phoneLook()}); err == nil {
 		d.phone.SetState(b)
 	}
 	d.phone.Notify()
@@ -186,6 +201,9 @@ func (d *daemon) phoneSnapshot(f Focus) *Phone {
 	p := &Phone{Port: d.cfg.Phone.Port, Listening: on, Devices: d.phone.Devices()}
 	if err != nil {
 		p.Error = err.Error()
+	}
+	if on {
+		p.Firewall = d.phoneFirewall()
 	}
 	if pr := d.phone.Pairing(); pr != nil {
 		p.Pairing = &PhonePairing{URI: pr.Invite.URI(), QR: d.pairQR, Hosts: pr.Invite.Hosts, Expires: pr.Expires}
