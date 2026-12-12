@@ -10,6 +10,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/gitlocal"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
+	"github.com/diegobarreramilla/prod_panel/internal/update"
 )
 
 // Protocol is the version of the snapshot and of the commands. It goes up when
@@ -19,10 +20,11 @@ const Protocol = 1
 
 // Snapshot is everything the UI needs; see docs/ARQUITECTURA.md.
 type Snapshot struct {
-	Protocol    int           `json:"protocol"`
-	Config      config.Config `json:"config"`
-	ConfigError string        `json:"config_error"`
-	Version     string        `json:"version"` // see internal/version
+	Protocol    int             `json:"protocol"`
+	Config      config.Config   `json:"config"`
+	ConfigError string          `json:"config_error"`
+	Version     string          `json:"version"` // see internal/version
+	Update      *update.Release `json:"update"`  // a newer release, or null
 	// UsualRoots are the project folders found without configuring, as "~/...".
 	UsualRoots   []string     `json:"usual_roots"`
 	Focus        Focus        `json:"focus"`

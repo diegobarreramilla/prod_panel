@@ -65,6 +65,31 @@ ApplicationWindow {
         }
     }
 
+    // The version, and a newer one to download, at the foot of the sidebar.
+    Column {
+        anchors { left: sidebar.left; right: sidebar.right; bottom: sidebar.bottom; margins: 24 }
+        spacing: 4
+        PText {
+            theme: win.theme; secondary: true
+            visible: !!backend.snapshot.version
+            text: "ProdPanel " + (backend.snapshot.version ?? "")
+            font.pixelSize: 12
+        }
+        PText {
+            id: newer
+            readonly property var release: backend.snapshot.update ?? null
+            visible: release !== null
+            width: parent.width
+            wrapMode: Text.Wrap
+            theme: win.theme
+            color: link.hovered ? win.theme.accent : win.theme.ink
+            text: release ? win.tr.t("set.update", { version: release.version }) : ""
+            font.pixelSize: 12
+            HoverHandler { id: link; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: if (/^https:\/\//.test(newer.release.url)) Qt.openUrlExternally(newer.release.url) }
+        }
+    }
+
     Item {
         anchors { left: sidebar.right; right: parent.right; top: parent.top; bottom: parent.bottom }
 

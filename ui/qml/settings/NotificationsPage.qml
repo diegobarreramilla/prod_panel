@@ -6,7 +6,8 @@ Column {
     required property var ui
     // Restored by the "Restore defaults" button.
     readonly property var keys: ["notifications.enabled", "notifications.task_lead_minutes", "notifications.morning",
-        "notifications.evening", "notifications.github_ci", "notifications.github_reviews", "notifications.github_merged"]
+        "notifications.evening", "notifications.github_ci", "notifications.github_reviews", "notifications.github_merged",
+        "general.check_updates"]
     readonly property var tr: ui.tr
     readonly property bool on: ui.get("notifications.enabled") === true
     // Other times can be written in config.toml.
@@ -30,4 +31,6 @@ Column {
         SSwitch { ui: page.ui; label: page.tr.t("set.notify_reviews"); key: "notifications.github_reviews" }
         SSwitch { ui: page.ui; label: page.tr.t("set.notify_merged"); key: "notifications.github_merged" }
     }
+    // Also shown at the foot of the sidebar, so it does not wait on the switch above.
+    SSwitch { ui: page.ui; label: page.tr.t("set.check_updates"); key: "general.check_updates" }
 }

@@ -166,6 +166,10 @@
   "set.notify_ci": "La CI d’une de mes PR échoue",
   "set.notify_reviews": "On me demande une revue",
   "set.notify_merged": "Une de mes PR est fusionnée",
+  "set.check_updates": "Signaler les nouvelles versions",
+  "set.update": "Télécharger la version {version}",
+  "notify.update": "ProdPanel {version} est disponible",
+  "notify.update_body": "Cliquez pour la télécharger.",
   "set.notify_at_due": "À l’échéance",
   "common.off": "Non",
   "notify.morning_today": {

@@ -161,6 +161,10 @@
   "set.notify_ci": "내 PR의 CI 실패",
   "set.notify_reviews": "리뷰 요청을 받음",
   "set.notify_merged": "내 PR이 병합됨",
+  "set.check_updates": "새 버전 알림",
+  "set.update": "{version} 버전 다운로드",
+  "notify.update": "ProdPanel {version} 버전이 나왔습니다",
+  "notify.update_body": "클릭해 다운로드하세요.",
   "set.notify_at_due": "마감 시",
   "common.off": "끔",
   "notify.morning_today": {

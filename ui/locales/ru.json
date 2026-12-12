@@ -171,6 +171,10 @@
   "set.notify_ci": "CI моего PR не проходит",
   "set.notify_reviews": "Меня просят о ревью",
   "set.notify_merged": "Мой PR приняли",
+  "set.check_updates": "Сообщать о новых версиях",
+  "set.update": "Скачать версию {version}",
+  "notify.update": "Доступна версия ProdPanel {version}",
+  "notify.update_body": "Нажмите, чтобы скачать.",
   "set.notify_at_due": "В срок",
   "common.off": "Нет",
   "notify.morning_today": {

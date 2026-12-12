@@ -166,6 +166,10 @@
   "set.notify_ci": "मेरे PR की CI विफल",
   "set.notify_reviews": "मुझसे समीक्षा माँगी जाए",
   "set.notify_merged": "मेरा PR मर्ज हो",
+  "set.check_updates": "नए संस्करणों की सूचना दें",
+  "set.update": "संस्करण {version} डाउनलोड करें",
+  "notify.update": "ProdPanel {version} उपलब्ध है",
+  "notify.update_body": "डाउनलोड करने के लिए क्लिक करें।",
   "set.notify_at_due": "देय समय पर",
   "common.off": "बंद",
   "notify.morning_today": {
