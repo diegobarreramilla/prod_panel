@@ -226,5 +226,7 @@
   "mobile.connect": "连接 GitHub",
   "mobile.disconnect": "断开连接",
   "mobile.login_code": "在 GitHub 上输入 {code} 以连接此手机。",
-  "mobile.open_github": "复制并打开 GitHub"
+  "mobile.open_github": "复制并打开 GitHub",
+  "mobile.about": "关于",
+  "mobile.licenses": "开源许可"
 }

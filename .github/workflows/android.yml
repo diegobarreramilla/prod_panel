@@ -1,0 +1,109 @@
+name: Android
+
+# The app for phones: an APK to try on every change, and on an android-v*
+# tag the bundle for Google Play, signed with the upload key from the
+# repository's secrets (docs/PUBLICAR_ANDROID.md).
+on:
+  push:
+    branches: [main]
+    tags: ["android-v*"]
+    paths: &paths
+      - android/**
+      - ui/**
+      - internal/**
+      - cmd/prodcore/**
+      - go.mod
+      - go.sum
+      - Makefile
+      - scripts/android-*
+      - .github/workflows/android.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: 6.12.1
+  NDK_VERSION: 28.2.13676358
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;$NDK_VERSION" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      # Desktop Qt first: the Android build runs its tools (moc, qmlimportscanner).
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          dir: ${{ runner.temp }}
+          cache: true
+          set-env: false
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: linux
+          target: android
+          arch: android_arm64_v8a
+          dir: ${{ runner.temp }}
+          cache: true
+          set-env: false
+      - name: Version
+        # android-v1.2.3 → 1.2.3; any other build is 0.0.1 and never uploaded.
+        run: |
+          v=0.0.1
+          case "$GITHUB_REF_NAME" in android-v*) v=${GITHUB_REF_NAME#android-v} ;; esac
+          echo "ANDROID_VERSION=$v" >>"$GITHUB_ENV"
+      - name: Every Go module the core links has its license in the app
+        run: |
+          CGO_ENABLED=1 GOOS=android GOARCH=arm64 go list -deps \
+            -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}}{{end}}{{end}}' ./cmd/prodcore |
+            sort -u | while read -r m; do
+              grep -qF "==== $m ====" ui/mobile/NOTICE.txt || { echo "falta en NOTICE.txt: $m (make android-notice)"; exit 1; }
+            done
+      - name: APK
+        run: |
+          make android \
+            ANDROID_SDK="$ANDROID_HOME" ANDROID_NDK="$ANDROID_HOME/ndk/$NDK_VERSION" \
+            QT_ANDROID="$RUNNER_TEMP/Qt/$QT_VERSION/android_arm64_v8a" QT_HOST="$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProdPanel-android-unsigned
+          path: build/mobile/android-build/prodpanel-mobile.apk
+          if-no-files-found: error
+      - name: Bundle for Google Play
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
+          QT_ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_UPLOAD_ALIAS }}
+          QT_ANDROID_KEYSTORE_STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASS }}
+          QT_ANDROID_KEYSTORE_KEY_PASS: ${{ secrets.ANDROID_UPLOAD_KEY_PASS }}
+        run: |
+          export QT_ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          echo "$KEYSTORE" | base64 -d >"$QT_ANDROID_KEYSTORE_PATH"
+          make android-release \
+            ANDROID_SDK="$ANDROID_HOME" ANDROID_NDK="$ANDROID_HOME/ndk/$NDK_VERSION" \
+            QT_ANDROID="$RUNNER_TEMP/Qt/$QT_VERSION/android_arm64_v8a" QT_HOST="$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64"
+          rm -f "$QT_ANDROID_KEYSTORE_PATH"
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        with:
+          name: ProdPanel-play-bundle
+          path: build/mobile/android-build/build/outputs/bundle/release/android-build-release.aab
+          if-no-files-found: error

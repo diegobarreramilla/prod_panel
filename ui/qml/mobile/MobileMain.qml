@@ -59,6 +59,7 @@ Window {
         // Back closes what is open before leaving the app.
         Keys.onBackPressed: event => {
             if (tasks.opened) tasks.close()
+            else if (licenses.opened) licenses.close()
             else if (settings.opened) settings.close()
             else event.accepted = false
         }
@@ -137,6 +138,11 @@ Window {
         }
 
         TaskSheet { id: tasks; theme: app.theme; tr: app.tr; safeBottom: frame.safeBottom }
-        MobileSettings { id: settings; theme: app.theme; tr: app.tr; snap: app.snap; now: app.now; safeBottom: frame.safeBottom }
+        MobileSettings {
+            id: settings
+            theme: app.theme; tr: app.tr; snap: app.snap; now: app.now; safeBottom: frame.safeBottom
+            onLicensesRequested: licenses.open()
+        }
+        Licenses { id: licenses; theme: app.theme; tr: app.tr; safeBottom: frame.safeBottom }
     }
 }

@@ -14,6 +14,7 @@ class CoreBackend : public QObject
     // As on the desktop, for the shared QML: the core is always there.
     Q_PROPERTY(bool connected READ connected CONSTANT)
     Q_PROPERTY(bool standalone READ standalone CONSTANT)
+    Q_PROPERTY(QString version READ version CONSTANT)
 
 public:
     // dir: the app's private storage; name: this phone, as the PC lists it.
@@ -24,6 +25,10 @@ public:
     QString startError() const { return m_startError; }
     bool connected() const { return true; }
     bool standalone() const { return false; }
+    QString version() const { return QStringLiteral(PRODPANEL_VERSION); }
+    // The licenses of what the app ships, for Settings → About: paragraphs
+    // with their line breaks taken out, so they wrap to the phone's width.
+    Q_INVOKABLE QStringList notice() const;
 
     // As on the desktop: "add" or "edit" with {id, text, priority, due};
     // "done", "undo" or "delete" with an id. The core validates them.

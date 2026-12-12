@@ -22,7 +22,7 @@ Item {
     readonly property string tomorrow: { const d = new Date(); d.setDate(d.getDate() + 1); return when.iso(d) }
     // What the time field holds, as the user types it ("" when a chip chose).
     property string typed: ""
-    readonly property bool timeOk: typed === "" || parseTime(typed) !== ""
+    readonly property bool timeOk: typed === "" || when.parse(typed) !== ""
     // Times people pick most; for today, only those still ahead.
     readonly property var presets: ["09:00", "12:00", "15:00", "18:00", "21:00"]
         .filter(t => day !== today || t > new Date().toTimeString().slice(0, 5))
@@ -39,7 +39,7 @@ Item {
         priority = t?.priority ?? 0
         day = t?.due ? t.due.slice(0, 10) : ""
         time = t?.due && when.timed(t.due) ? t.due.slice(11) : ""
-        hour.text = time !== "" && presets.indexOf(time) < 0 ? showTime(time) : ""
+        hour.text = time !== "" && presets.indexOf(time) < 0 ? when.clock(time) : ""
         typed = ""
         hour.focus = false // a sheet opens again where it was left
         calendar = false
@@ -53,37 +53,8 @@ Item {
         day = d
         if (d === "") { time = ""; hour.text = ""; typed = ""; calendar = false }
     }
-    // "23:20", "2320", "9", "9.30", "11pm", "11:20 p.m." or the locale's own
-    // AM/PM words → "23:20"; "" if it is not a time.
-    function parseTime(s) {
-        let t = s.trim().toLowerCase()
-        let half = ""
-        const pm = [tr.locale.pmText.toLowerCase(), "午後", "오후", "下午", "pm", "p.m.", "p.m", "p"]
-        const am = [tr.locale.amText.toLowerCase(), "午前", "오전", "上午", "am", "a.m.", "a.m", "a"]
-        for (const [list, mark] of [[pm, "p"], [am, "a"]]) {
-            const w = list.find(x => x !== "" && (t.endsWith(x) || t.startsWith(x)))
-            if (w && !half) {
-                half = mark
-                t = (t.startsWith(w) ? t.slice(w.length) : t.slice(0, -w.length)).trim()
-            }
-        }
-        // Any separator a number pad has: Android's has no ':'.
-        const m = t.match(/^(\d{1,2})(?:\s*[:.,h\-]?\s*(\d{2}))?$/)
-        if (!m) return ""
-        let h = Number(m[1]); const min = Number(m[2] ?? 0)
-        if (half && (h < 1 || h > 12)) return ""
-        if (half === "p" && h < 12) h += 12
-        if (half === "a" && h === 12) h = 0
-        if (h > 23 || min > 59) return ""
-        return String(h).padStart(2, "0") + ":" + String(min).padStart(2, "0")
-    }
     // Whether the locale writes times with AM/PM.
     readonly property bool halfDay: /[ap]/i.test(tr.locale.timeFormat(Locale.ShortFormat))
-    // "23:20" as the locale writes it: "23:20" or "11:20 PM".
-    function showTime(hm) {
-        const d = new Date(2000, 0, 1, Number(hm.slice(0, 2)), Number(hm.slice(3)))
-        return d.toLocaleTimeString(tr.locale, Locale.ShortFormat)
-    }
     function save() {
         if (!valid) return
         const t = { text: field.text.trim(), priority: priority, due: due }
@@ -295,7 +266,7 @@ Item {
                     required property string modelData
                     // "9 AM" rather than "9:00 AM"; "9:00" stays, it reads as a time.
                     text: form.halfDay
-                        ? form.showTime(modelData).replace(/[:.]00(?=\D)/, "") : form.showTime(modelData)
+                        ? form.when.clock(modelData).replace(/[:.]00(?=\D)/, "") : form.when.clock(modelData)
                     selected: form.time === modelData && form.typed === "" && hour.text === ""
                     onPicked: { form.time = modelData; hour.text = ""; form.typed = ""; hour.focus = false }
                 }
@@ -329,13 +300,13 @@ Item {
                     onDisplayTextChanged: {
                         if (!activeFocus) return
                         form.typed = displayText
-                        const t = form.parseTime(displayText)
+                        const t = form.when.parse(displayText)
                         if (t !== "" || displayText.trim() === "") form.time = t
                     }
                     onEditingFinished: { // tidy it up: "2320" → "23:20", "11pm" → "11:00 PM"
                         form.typed = ""
-                        if (form.time !== "" && form.parseTime(text) !== "") text = form.showTime(form.time)
-                        else if (form.parseTime(text) === "") text = ""
+                        if (form.time !== "" && form.when.parse(text) !== "") text = form.when.clock(form.time)
+                        else if (form.when.parse(text) === "") text = ""
                     }
                     Keys.onReturnPressed: form.save()
                     Keys.onEnterPressed: form.save()

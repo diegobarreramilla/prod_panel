@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9 to 11. Tasks and settings go into the user's backup; the GitHub
+     token and the PC pairing never do: a new phone connects again. -->
+<full-backup-content>
+    <exclude domain="file" path="github.token" />
+    <exclude domain="file" path="remote/" />
+    <exclude domain="file" path="pc.json" />
+</full-backup-content>
