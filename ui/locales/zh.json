@@ -115,6 +115,8 @@
   "set.quit": "退出",
   "problem.connect": "点击此处连接 GitHub",
   "problem.starting": "正在启动…",
+  "problem.daemon_missing": "找不到 ProdPanel 服务，可能已被杀毒软件删除。请重新安装 ProdPanel。",
+  "problem.daemon_failing": "ProdPanel 服务启动后立即退出。详情见 {log}",
   "widget.tasks": "任务",
   "tasks.view.today": "今天",
   "tasks.view.week": "本周",

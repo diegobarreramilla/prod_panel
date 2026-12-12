@@ -41,6 +41,9 @@ Item {
     // Texts that say "click" have a "touch." version that says "tap".
     readonly property string tap: touch ? "touch." : ""
     readonly property string problem: {
+        if (!connected && backend.standalone && backend.daemonState === "missing") return tr.t("problem.daemon_missing")
+        if (!connected && backend.standalone && backend.daemonState === "failing")
+            return tr.t("problem.daemon_failing", { log: backend.logPath })
         if (!connected && backend.standalone) return tr.t("problem.starting")
         if (!connected) return tr.t("problem.daemon", { cmd: "systemctl --user start prodpanel" })
         if (snap.config_error) return tr.t("problem.config", { detail: snap.config_error })

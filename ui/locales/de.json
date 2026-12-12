@@ -120,6 +120,8 @@
   "set.quit": "Beenden",
   "problem.connect": "Hier klicken, um GitHub zu verbinden",
   "problem.starting": "Wird gestartet…",
+  "problem.daemon_missing": "Der ProdPanel-Dienst fehlt; vielleicht hat ihn ein Virenscanner entfernt. Installiere ProdPanel erneut.",
+  "problem.daemon_failing": "Der ProdPanel-Dienst beendet sich beim Start. Details in {log}",
   "widget.tasks": "Aufgaben",
   "tasks.view.today": "Heute",
   "tasks.view.week": "Diese Woche",
