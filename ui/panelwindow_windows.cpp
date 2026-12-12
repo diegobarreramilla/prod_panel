@@ -6,6 +6,11 @@
 // below the others, except while "Show desktop" (Win+D) is on: that raises the
 // desktop itself, so the panel must rise too. This stays with documented calls;
 // living behind the icons, as animated wallpapers do, is not one of them.
+//
+// "Below the others" means just above the desktop's own windows, not at
+// HWND_BOTTOM: Windows at times adds a full-screen WorkerW that paints the
+// wallpaper (after changing it, with a slideshow), and a window at the very
+// bottom ends up behind it, running but unseen.
 
 static PanelWindow *instance = nullptr;
 
@@ -19,6 +24,29 @@ static bool isDesktop(HWND w)
 {
     const QString c = className(w);
     return c == u"WorkerW" || c == u"Progman";
+}
+
+// The window to go just below, so as to sit right above the desktop's own
+// windows; HWND_BOTTOM when there are none, or nothing fit to go below.
+static HWND aboveDesktop(HWND self)
+{
+    // From the bottom up: the desktop's windows, and hidden ones among them.
+    HWND desktop = nullptr;
+    for (HWND w = GetWindow(self, GW_HWNDLAST); w; w = GetWindow(w, GW_HWNDPREV)) {
+        if (w == self)
+            continue;
+        if (isDesktop(w))
+            desktop = w;
+        else if (IsWindowVisible(w))
+            break;
+    }
+    if (!desktop)
+        return HWND_BOTTOM;
+    const HWND next = GetWindow(desktop, GW_HWNDPREV);
+    // Going below a topmost window would make the panel topmost.
+    if (next && (GetWindowLongPtrW(next, GWL_EXSTYLE) & WS_EX_TOPMOST))
+        return HWND_BOTTOM;
+    return next ? next : HWND_TOP;
 }
 
 static void CALLBACK foregroundChanged(HWINEVENTHOOK, DWORD, HWND, LONG, LONG, DWORD, DWORD)
@@ -58,7 +86,8 @@ void PanelWindow::followDesktop()
         SetWindowPos(w, HWND_TOPMOST, 0, 0, 0, 0, flags);
     } else {
         SetWindowPos(w, HWND_NOTOPMOST, 0, 0, 0, 0, flags);
-        SetWindowPos(w, HWND_BOTTOM, 0, 0, 0, 0, flags);
+        if (const HWND after = aboveDesktop(w); after != w)
+            SetWindowPos(w, after, 0, 0, 0, 0, flags);
     }
 }
 
@@ -69,8 +98,13 @@ bool PanelWindow::nativeEvent(const QByteArray &type, void *message, qintptr *re
         auto *p = reinterpret_cast<WINDOWPOS *>(m->lParam);
         // Leaving "topmost" takes a step of its own.
         if (p->hwndInsertAfter != HWND_NOTOPMOST || (p->flags & SWP_NOZORDER)) {
-            p->hwndInsertAfter = HWND_BOTTOM;
-            p->flags &= ~SWP_NOZORDER;
+            const HWND after = aboveDesktop(p->hwnd);
+            if (after == p->hwnd) {
+                p->flags |= SWP_NOZORDER; // already there
+            } else {
+                p->hwndInsertAfter = after;
+                p->flags &= ~SWP_NOZORDER;
+            }
         }
     } else if (m->message == WM_MOUSEACTIVATE) {
         *result = MA_NOACTIVATE;
