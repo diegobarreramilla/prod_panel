@@ -54,6 +54,11 @@ void CoreBackend::emitSnapshot(const char *json, void *ctx)
             return;
         self->m_snapshot = doc.object().toVariantMap();
         Q_EMIT self->snapshotChanged();
+        const int rev = self->m_snapshot.value(u"widget_rev"_s).toInt();
+        if (rev != self->m_widgetRev) {
+            self->m_widgetRev = rev;
+            self->refreshWidget();
+        }
     }, Qt::QueuedConnection);
 }
 
@@ -149,5 +154,15 @@ void CoreBackend::setLightBars(bool light)
                                        QNativeInterface::QAndroidApplication::context().object(), jboolean(light));
 #else
     Q_UNUSED(light)
+#endif
+}
+
+// widget.json changed: the home screen widget draws it again.
+void CoreBackend::refreshWidget()
+{
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>("io/github/diegobarreramilla/prodpanel/TasksWidget", "refresh",
+                                       "(Landroid/content/Context;)V",
+                                       QNativeInterface::QAndroidApplication::context().object());
 #endif
 }

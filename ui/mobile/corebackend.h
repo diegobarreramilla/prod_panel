@@ -59,8 +59,10 @@ Q_SIGNALS:
 private:
     static void emitSnapshot(const char *json, void *ctx); // from the core's thread
     void send(const QByteArray &line);
+    void refreshWidget();
 
     QVariantMap m_snapshot;
     QString m_startError;
     bool m_started = false;
+    int m_widgetRev = -1;
 };
