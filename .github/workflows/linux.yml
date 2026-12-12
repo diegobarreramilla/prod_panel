@@ -10,6 +10,30 @@ permissions:
   contents: read
 
 jobs:
+  # The whole test suite (Go, the C++ backend, QML and the locales), in the
+  # same distribution and Qt as the newest package.
+  test:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      GOTOOLCHAIN: auto # the distribution's Go may be older than go.mod asks for
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends golang-go ca-certificates git cmake g++ make pkg-config \
+            qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev liblayershellqtinterface-dev \
+            libkf6windowsystem-dev libxcb1-dev qml6-module-qttest qml6-module-qtquick qml6-module-qtqml-workerscript >/dev/null
+      - name: Test
+        run: make test
+      - name: Data races
+        run: go test -race ./internal/...
+      - name: The phone's core builds for Android
+        run: GOOS=android GOARCH=arm64 go vet ./internal/mobile/...
+
   package:
     runs-on: ubuntu-latest
     strategy:
