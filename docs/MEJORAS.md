@@ -34,7 +34,7 @@ rama (`docs/CONTRIBUIR.md`); hasta que se fusiona en `main` no llega a nadie.
 |---|---|---|
 | Pruebas de Linux en la CI (1.1) | `ci/linux-tests` | Hecho. Trabajo `test` en `linux.yml`, en Ubuntu 26.04: `make test`, `go test -race` y `go vet` del núcleo para Android. Comprobado en local con el mismo contenedor. Arregló de paso `TaskTime.qml`, que no cargaba con Qt 6.10 (`short` y `long` son palabras reservadas) |
 | Seguir al PC aunque cambie de IP (1.3) | `fix/phone-pc-address` | Hecho: protocolo 2 con `hosts` en `welcome`, volver a escanear conserva los datos, anuncio mDNS del PC y búsqueda con `NsdManager` en el teléfono ([PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md#cuando-el-pc-cambia-de-dirección)) |
-| Mismo tema y colores en el PC y el teléfono (1.3) | `feat/look-sync` | En curso |
+| Mismo tema y colores en el PC y el teléfono (1.3) | `feat/look-sync` | Hecho: protocolo 3, gana el último cambio de cada opción, se puede desactivar en el teléfono ([PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md#el-aspecto-tema-y-colores)) |
 
 Pendiente de esas ramas:
 
@@ -43,6 +43,15 @@ Pendiente de esas ramas:
 - Probar el anuncio en Windows real: `DnsServiceRegister` solo se ha compilado.
 - Redes que bloquean el multicast entre equipos (algunas Wi-Fi de invitados o
   de empresa): ahí solo sirven `hosts` y volver a escanear el código.
+- Aspecto: el teléfono solo cambia el tema y el acento. El fondo, el texto, las
+  esquinas y el borde llegan del PC, pero no se eligen en el teléfono.
+- Aspecto: con la app cerrada no hay rondas, así que un cambio en el PC llega al
+  abrir la app (o al tirar hacia abajo). La sincronía en segundo plano (fase 4)
+  lo resolvería.
+- Probar las tres ramas en el teléfono real, con el daemon nuevo instalado.
+- Fusionar: `fix/phone-firewall` y estas ramas tocan los mismos archivos
+  (`internal/app/phone.go`, `internal/mobile/core.go`); habrá conflictos
+  pequeños al fusionar la segunda.
 
 ---
 
@@ -115,7 +124,7 @@ confianza a todo lo demás.
      guardadas. Android lo trae (`NsdManager`); en el PC se anuncia por Avahi
      (Linux) y por la API de DNS-SD de Windows, sin bibliotecas nuevas.
   3. Volver a escanear el código del mismo PC conserva los datos.
-- **Mismo tema y colores en los dos** (**en curso**, M). Cambiar el tema o el
+- **Mismo tema y colores en los dos** (**hecho**, M). Cambiar el tema o el
   color de acento en el PC o en el teléfono lo cambia en el otro al
   sincronizar. Gana el último cambio, campo a campo. Se puede desactivar en el
   teléfono para tener un tema propio.

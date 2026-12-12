@@ -209,7 +209,7 @@
   },
   "mobile.settings": "Ajustes",
   "mobile.done": "OK",
-  "mobile.theme_pc": "Como o PC",
+  "mobile.sync_look": "Mesmo tema e cores do PC",
   "mobile.computer": "Computador",
   "mobile.pair_hint": "No PC, abra Ajustes → Telefone → Vincular e leia o código com a câmera deste telefone.",
   "mobile.rescan_hint": "O PC mudou de rede? Vou procurá-lo neste Wi-Fi. Se não aparecer, escaneie o código dele de novo: nada se perde.",

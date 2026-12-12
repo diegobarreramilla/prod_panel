@@ -17,6 +17,8 @@ de uso más completo.
  más tarde, cada vez:
    hello {protocol, name, cursor} ─────────►
                                   ◄───────── welcome {protocol, name, hosts}
+   look {look} (si cambió el aspecto) ─────►
+                                  ◄───────── look_ok {look}                  (tras look)
    push {tasks} (si hay cambios)  ─────────►
                                   ◄───────── changes {tasks, cursor}   (si hay)
                                   ◄───────── state {state}
@@ -95,7 +97,9 @@ Una línea JSON por mensaje, en los dos sentidos, de 8 MiB como mucho
 | `pair` | → PC | `secret`, `name` | Primera línea al vincular |
 | `paired` | → teléfono | `name` (del PC) | Vinculado; puede seguir con `hello` o cerrar |
 | `hello` | → PC | `protocol`, `name`, `cursor` | Primera línea de cada conexión (tras `paired`, la segunda) |
-| `welcome` | → teléfono | `protocol`, `name` | Saludo aceptado |
+| `welcome` | → teléfono | `protocol`, `name`, `hosts` (2+) | Saludo aceptado |
+| `look` | → PC | `look` (un cambio) | El usuario cambió el tema o el acento en el teléfono (3+) |
+| `look_ok` | → teléfono | `look` (el aspecto del PC tras el cambio) | Respuesta a `look` |
 | `push` | → PC | `tasks` (hasta 10 000) | Cambios del teléfono |
 | `ack` | → teléfono | — | El PC guardó el último `push` |
 | `changes` | → teléfono | `tasks`, `cursor` | Tareas del PC cambiadas después del cursor |
@@ -148,7 +152,40 @@ lo reenvía cuando cambia:
 `focus` y `unpushed` tienen la forma del estado del panel
 (`internal/app/snapshot.go`). `github` es la caché del PC sin avatares: le sirve
 al teléfono para no empezar en blanco al vincular, aunque luego consulte GitHub
-con su propio inicio de sesión. Puede ser `null`.
+con su propio inicio de sesión. Puede ser `null`. `look` es el aspecto del
+panel (ver abajo).
+
+### El aspecto (tema y colores)
+
+El tema y los colores se comparten en los dos sentidos: cambiarlos en el PC o en
+el teléfono los cambia en el otro en la siguiente ronda. El teléfono puede
+desactivarlo («Mismo tema y colores en el PC»); entonces usa su propio aspecto.
+
+- **Del PC al teléfono:** `state.look` lleva `theme`, `accent`, `background`,
+  `text`, `radius`, `border` y `updated`, el momento (ms) en que cambió
+  cualquiera de ellos.
+- **Del teléfono al PC** (protocolo 3): `look {"updated": ms, "set":
+  {"panel.theme": "\"nord\"", …}}`, solo con las opciones cambiadas, como
+  valores de la configuración. El teléfono cambia hoy `panel.theme` y
+  `panel.accent`; el PC acepta las seis de arriba y valida cada valor (un id de
+  tema, un color `#rrggbb`, un radio de 0 a 48) antes de tocar nada.
+- **Gana el cambio más reciente, opción a opción.** El PC guarda cuándo cambió
+  cada opción (`phone.look` en la base de datos, `internal/app/look.go`), sea
+  desde sus ajustes, a mano en `config.toml` o desde un teléfono. Aplica una
+  opción del teléfono solo si su `updated` es más nuevo, y guarda la marca
+  antes de escribir el archivo, para que releerlo no cuente como un cambio en
+  el PC. Responde con `look_ok` y su aspecto resultante, o con `error` si el
+  cambio no vale (la ronda sigue).
+- **El teléfono** guarda los cambios que el PC aún no confirmó
+  (`look_pending` en `settings.json`) y los muestra ya, sobre el aspecto del PC.
+  Su marca es `max(ahora, último updated visto del PC + 1)`: un cambio hecho
+  después de ver el del PC gana aunque el reloj del PC vaya adelantado. Se
+  envían en cada ronda hasta que llega `look_ok` o `error`.
+- Un PC con protocolo 2 o anterior no recibe `look`: el teléfono muestra su
+  cambio y lo guarda hasta que el PC se actualice.
+- Antes de esto, el tema `"pc"` del teléfono significaba seguir al PC. Al
+  actualizar, `"pc"` pasa a compartir el aspecto, y un tema elegido sigue
+  siendo propio, sin compartir.
 
 ## Dos formas de usarlo
 
@@ -180,6 +217,7 @@ nuevo. Un campo nuevo y opcional no lo necesita: el JSON desconocido se ignora.
 |---|---|
 | 1 | La primera |
 | 2 | `hosts` en `welcome` |
+| 3 | `look` y `look_ok`: el teléfono envía sus cambios de tema y colores |
 
 - El PC atiende cualquier `hello` desde `remote.MinProtocol` (1) hasta el suyo,
   y solo envía a cada teléfono lo que su versión entiende. Uno más nuevo recibe

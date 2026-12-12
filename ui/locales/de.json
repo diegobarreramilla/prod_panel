@@ -209,7 +209,7 @@
   },
   "mobile.settings": "Einstellungen",
   "mobile.done": "Fertig",
-  "mobile.theme_pc": "Wie der PC",
+  "mobile.sync_look": "Gleiches Design und gleiche Farben wie am PC",
   "mobile.computer": "Computer",
   "mobile.pair_hint": "Öffne auf dem PC Einstellungen → Telefon → Koppeln und scanne den Code mit der Kamera dieses Telefons.",
   "mobile.rescan_hint": "Hat der PC das Netzwerk gewechselt? Ich suche ihn in diesem WLAN. Falls er nicht erscheint, scanne seinen Code erneut: Es geht nichts verloren.",

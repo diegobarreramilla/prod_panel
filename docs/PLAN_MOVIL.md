@@ -54,8 +54,9 @@ que se adapta al ancho.
   tal cual. Los datos que solo tiene el PC (tiempo, racha, CI, revisiones) llegan
   en la sincronía y se guardan en `pc.json`.
 - Ajustes propios del teléfono en `settings.json` (`internal/mobile/settings.go`):
-  idioma, tema, mosaicos, cifras, privado. El tema por defecto es **"Como el
-  PC"**: el aspecto del panel del escritorio (`PhoneLook`) viaja con la sincronía.
+  idioma, tema, acento, mosaicos, cifras, privado. Por defecto el aspecto (tema
+  y colores) se **comparte con el PC en los dos sentidos**
+  ([PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md#el-aspecto-tema-y-colores)).
 - Vertical y horizontal: tantas columnas de mosaicos como quepan (2 en un móvil
   en vertical, 4 en horizontal, hasta 6 en una tableta) y la escala ajusta el
   ancho. De borde a borde, con los márgenes seguros de Android.
@@ -262,8 +263,8 @@ El detalle está en [PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md).
   prioridad), `I18n.qml` y `ui/locales/`, `PText`, `TaskTime.qml` y los mosaicos.
 - **Nuevo:** `MobileMain.qml`, una columna desplazable con los mosaicos en la
   disposición vertical (2 columnas de 168 dp caben en un móvil de 360 dp, a escala
-  del ancho). El tema sigue al del PC, al modo claro/oscuro del teléfono o a uno
-  elegido.
+  del ancho). El tema y el acento se comparten con el PC, o son propios del
+  teléfono (claro/oscuro del sistema o uno elegido).
 - **Adaptado a lo táctil** (no hay "señalar"):
 
 | Escritorio | Teléfono |

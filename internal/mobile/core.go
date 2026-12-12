@@ -13,6 +13,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -38,6 +39,9 @@ type pcFile struct {
 	Cursors  remote.Cursors  `json:"cursors"`
 	LastSync int64           `json:"last_sync"`
 	State    json.RawMessage `json:"state"`
+	// The PC's look as it answered the phone's last change: newer, for a
+	// moment, than the one in State.
+	Look *Look `json:"look,omitempty"`
 }
 
 // Core is a running phone core.
@@ -52,7 +56,12 @@ type syncResult struct {
 	cur   remote.Cursors
 	state json.RawMessage
 	hosts []string // where the PC is now, if it said
-	err   error
+	// The PC answered the look change stamped lookAt: look is its look
+	// after it, nil if refused.
+	lookDone bool
+	lookAt   int64
+	look     json.RawMessage
+	err      error
 }
 
 type core struct {
@@ -191,8 +200,35 @@ func (c *core) command(ctx context.Context, line string) error {
 		if err := next.set(key, []byte(value)); err != nil {
 			return err
 		}
+		share := next.SyncLook && c.pc != nil
+		switch {
+		case slices.Contains(lookKeys, key) && share:
+			if next.LookPending == nil {
+				next.LookPending = map[string]json.RawMessage{}
+			}
+			next.LookPending[key] = json.RawMessage(value)
+			// Newer than anything seen from the PC, even with its clock ahead.
+			var seen int64
+			if l := c.pcLook(); l != nil {
+				seen = l.Updated
+			}
+			next.LookAt = max(time.Now().UnixMilli(), seen+1, next.LookAt+1)
+		case key == "phone.sync_look" && !next.SyncLook && c.settings.SyncLook:
+			// Keep looking the same: the shared look becomes the phone's own.
+			p := c.settings.config(c.pcLook(), c.pc != nil).Panel
+			next.Theme, next.Accent = p.Theme, p.Accent
+			next.LookPending, next.LookAt = nil, 0
+		case key == "phone.sync_look":
+			next.LookPending, next.LookAt = nil, 0 // sharing again: the PC's look
+		}
 		c.settings = next
-		return c.settings.save(c.dir)
+		if err := c.settings.save(c.dir); err != nil {
+			return err
+		}
+		if len(c.settings.LookPending) > 0 && share {
+			c.startSync(ctx, "")
+		}
+		return nil
 	case strings.HasPrefix(line, "found "):
 		return c.found(ctx, strings.Fields(strings.TrimPrefix(line, "found ")))
 	case line == "unpair":
@@ -220,6 +256,7 @@ func (c *core) startSync(ctx context.Context, uri string) {
 	c.syncing, c.again = true, false
 	pc := c.pc
 	id, name, st, out := c.id, c.name, c.st, c.results
+	look, lookAt := c.lookChange()
 	go func() {
 		ctx, cancel := context.WithTimeout(ctx, syncTimeout)
 		defer cancel()
@@ -241,8 +278,9 @@ func (c *core) startSync(ctx context.Context, uri string) {
 			pc = repaired(pc, p)
 			r.pc = pc
 		}
-		round, err := remote.Sync(ctx, pc.PC, id, name, st, pc.Cursors)
+		round, err := remote.Sync(ctx, pc.PC, id, name, st, pc.Cursors, look)
 		r.cur, r.state, r.hosts, r.err = round.Cursors, round.State, round.Hosts, err
+		r.lookDone, r.lookAt, r.look = round.LookDone, lookAt, round.Look
 		out <- r
 	}()
 }
@@ -264,6 +302,7 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 		}
 		// Follow the PC if its address changed (a new lease, another network).
 		c.pc.PC.Hosts = remote.MergeHosts(r.hosts, c.pc.PC.Hosts)
+		c.lookAnswered(r)
 	}
 	if r.err == nil || r.pc != nil {
 		if err := c.savePC(); err != nil {
@@ -272,6 +311,53 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 	}
 	if c.again {
 		c.startSync(ctx, "")
+	}
+}
+
+// pcLook is the newest look known from the PC, or nil.
+func (c *core) pcLook() *Look {
+	if c.pc == nil {
+		return nil
+	}
+	var st pcState
+	if present(c.pc.State) {
+		_ = json.Unmarshal(c.pc.State, &st)
+	}
+	return newer(st.Look, c.pc.Look)
+}
+
+// lookChange is the look change the PC has not taken yet, as the "look"
+// message carries it (internal/app.lookChange), and its stamp.
+func (c *core) lookChange() (json.RawMessage, int64) {
+	s := c.settings
+	if !s.SyncLook || len(s.LookPending) == 0 {
+		return nil, 0
+	}
+	b, err := json.Marshal(struct {
+		Updated int64                      `json:"updated"`
+		Set     map[string]json.RawMessage `json:"set"`
+	}{s.LookAt, s.LookPending})
+	if err != nil {
+		return nil, 0
+	}
+	return b, s.LookAt
+}
+
+// lookAnswered takes the PC's answer to a look change: its look after it,
+// and the change is no longer pending unless another came meanwhile.
+func (c *core) lookAnswered(r syncResult) {
+	if !r.lookDone {
+		return
+	}
+	var l Look
+	if r.look != nil && json.Unmarshal(r.look, &l) == nil {
+		c.pc.Look = newer(c.pc.Look, &l)
+	}
+	if c.settings.LookAt == r.lookAt {
+		c.settings.LookPending, c.settings.LookAt = nil, 0
+		if err := c.settings.save(c.dir); err != nil {
+			c.lastErr = err.Error()
+		}
 	}
 }
 

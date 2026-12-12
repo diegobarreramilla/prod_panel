@@ -22,7 +22,6 @@ Sheet {
     onClosed: link.text = ""
 
     function themeName(id) {
-        if (id === "pc") return tr.t("mobile.theme_pc")
         if (id === "auto") return tr.t("common.auto")
         return id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ")
     }
@@ -99,19 +98,50 @@ Sheet {
             width: parent.width
             spacing: 8
             Repeater {
-                // Following the PC only makes sense with one.
-                model: (root.pc ? ["pc"] : []).concat(root.registry.themes)
+                model: root.registry.themes
                 MChip {
                     required property string modelData
                     readonly property var preset: root.theme.presets[modelData]
                     theme: root.theme
                     text: root.themeName(modelData)
-                    selected: (root.cfg.phone?.theme ?? "pc") === modelData
-                        || (!root.pc && modelData === "auto" && (root.cfg.phone?.theme ?? "pc") === "pc")
+                    selected: (root.cfg.panel?.theme ?? "auto") === modelData
                     swatch: preset ? [preset.surface, preset.accent] : []
                     onPicked: backend.set("panel.theme", modelData)
                 }
             }
+        }
+        Row { // the accent: the theme's own, or one of the desktop's
+            id: accents
+            spacing: 12
+            readonly property string current: root.cfg.panel?.accent ?? ""
+            readonly property string own: root.theme.presets[root.cfg.panel?.theme ?? "auto"]?.accent ?? "#0a84ff"
+            Repeater {
+                model: ["", "#0a84ff", "#bf5af2", "#ff375f", "#ff9f0a", "#30d158", "#8e8e93"]
+                Rectangle {
+                    required property string modelData
+                    readonly property bool picked: accents.current.toLowerCase() === modelData
+                    width: 32; height: 32; radius: 16
+                    antialiasing: true
+                    color: "transparent"
+                    border { width: picked ? 2 : 0; color: root.theme.ink }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 24; height: 24; radius: 12
+                        antialiasing: true
+                        color: modelData === "" ? accents.own : modelData
+                    }
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.checked: picked
+                    Accessible.name: modelData === "" ? root.tr.t("common.auto") : modelData
+                    TapHandler { margin: 4; onTapped: backend.set("panel.accent", parent.modelData) }
+                }
+            }
+        }
+        Toggle { // with a PC, the same look on both
+            visible: !!root.pc
+            text: root.tr.t("mobile.sync_look")
+            on: root.cfg.phone?.sync_look ?? true
+            onToggled: backend.set("phone.sync_look", !on)
         }
 
         Section { text: root.theme.title(root.tr.t("page.language")) }

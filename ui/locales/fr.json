@@ -209,7 +209,7 @@
   },
   "mobile.settings": "Réglages",
   "mobile.done": "OK",
-  "mobile.theme_pc": "Comme le PC",
+  "mobile.sync_look": "Même thème et mêmes couleurs que le PC",
   "mobile.computer": "Ordinateur",
   "mobile.pair_hint": "Sur le PC, ouvrez Réglages → Téléphone → Associer et scannez le code avec l'appareil photo de ce téléphone.",
   "mobile.rescan_hint": "Le PC a changé de réseau ? Je le cherche sur ce Wi-Fi. S'il n'apparaît pas, scannez à nouveau son code : rien n'est perdu.",

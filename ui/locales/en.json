@@ -209,7 +209,7 @@
   },
   "mobile.settings": "Settings",
   "mobile.done": "Done",
-  "mobile.theme_pc": "Like the PC",
+  "mobile.sync_look": "Same theme and colors as the PC",
   "mobile.computer": "Computer",
   "mobile.pair_hint": "On the PC, open Settings → Phone → Pair and scan the code with this phone's camera.",
   "mobile.rescan_hint": "Did the PC change networks? I'll look for it on this Wi-Fi. If it doesn't show up, scan its code again: nothing is lost.",

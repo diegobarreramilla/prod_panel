@@ -66,9 +66,48 @@ func texts(l []store.Task) []string {
 
 // pc is the daemon's side in miniature, as in internal/remote's tests.
 type pc struct {
-	srv *remote.Server
-	st  *store.Store
-	mu  sync.Mutex
+	srv   *remote.Server
+	st    *store.Store
+	mu    sync.Mutex
+	look  Look // the PC's look, as the daemon would keep it
+	looks int  // changes received from the phone
+}
+
+// setLook changes the PC's look, as its settings would, and tells phones.
+func (p *pc) setLook(l Look) {
+	p.mu.Lock()
+	p.look = l
+	p.mu.Unlock()
+	b, _ := json.Marshal(map[string]any{"look": l})
+	p.srv.SetState(b)
+	p.srv.Notify()
+}
+
+// takeLook plays the daemon (internal/app/look.go), with one stamp for the
+// whole look: enough for these tests.
+func (p *pc) takeLook(raw json.RawMessage) (json.RawMessage, error) {
+	var c struct {
+		Updated int64                      `json:"updated"`
+		Set     map[string]json.RawMessage `json:"set"`
+	}
+	if err := json.Unmarshal(raw, &c); err != nil {
+		return nil, err
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.looks++
+	if c.Updated > p.look.Updated {
+		for k, v := range c.Set {
+			switch k {
+			case "panel.theme":
+				json.Unmarshal(v, &p.look.Theme)
+			case "panel.accent":
+				json.Unmarshal(v, &p.look.Accent)
+			}
+		}
+		p.look.Updated = c.Updated
+	}
+	return json.Marshal(p.look)
 }
 
 func startPC(t *testing.T) *pc {
@@ -91,7 +130,8 @@ func startPC(t *testing.T) *pc {
 			_, err := p.st.Merge(l)
 			p.srv.Notify()
 			return err
-		}})
+		},
+		Look: func(c json.RawMessage) (json.RawMessage, error) { return p.takeLook(c) }})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -192,7 +232,7 @@ func TestSettings(t *testing.T) {
 	dir := t.TempDir()
 	ph := startPhone(t, dir)
 	s := ph.until(t, "first snapshot", func(Snapshot) bool { return true })
-	if s.Config.Panel.Theme != "auto" || s.Config.Phone.Theme != "pc" || s.Config.Tasks.View != "all" || s.Config.Panel.Widgets[0] != "tasks" {
+	if s.Config.Panel.Theme != "auto" || !s.Config.Phone.SyncLook || s.Config.Tasks.View != "all" || s.Config.Panel.Widgets[0] != "tasks" {
 		t.Fatalf("defaults: %+v", s.Config)
 	}
 	ph.Send(`set panel.theme "nord"`)
@@ -338,5 +378,92 @@ func TestFoundOnTheNetwork(t *testing.T) {
 func TestAnnouncedFP(t *testing.T) {
 	if announcedFP != mdns.FingerprintLen {
 		t.Fatal("the phone must match what the PC announces")
+	}
+}
+
+// The look is shared both ways: the PC's reaches the phone, and a change on
+// the phone reaches the PC, where the newest change wins.
+func TestSharedLook(t *testing.T) {
+	dir := t.TempDir()
+	ph := startPhone(t, dir)
+	pcSide := startPC(t)
+	pcSide.setLook(Look{Theme: "nord", Accent: "#bf5af2", Radius: 8, Border: true, Updated: 1000})
+
+	// Alone, the phone's own look; a change waits for no one.
+	ph.Send(`set panel.theme "dracula"`)
+	ph.until(t, "own theme", func(s Snapshot) bool { return s.Config.Panel.Theme == "dracula" })
+
+	inv := pcSide.srv.StartPairing([]string{"127.0.0.1"}, time.Now())
+	ph.Send("pair " + inv.URI())
+	s := ph.until(t, "the PC's look", func(s Snapshot) bool { return s.PC != nil && s.PC.LastSync > 0 && s.Config.Panel.Theme == "nord" })
+	if s.Config.Panel.Accent != "#bf5af2" || s.Config.Panel.Radius != 8 || pcSide.looks != 0 {
+		t.Fatalf("paired: the PC's look, and nothing sent: %+v (%d)", s.Config.Panel, pcSide.looks)
+	}
+
+	// A change on the phone shows at once and reaches the PC.
+	ph.Send(`set panel.accent "#30d158"`)
+	ph.until(t, "shown at once", func(s Snapshot) bool { return s.Config.Panel.Accent == "#30d158" })
+	ph.until(t, "taken by the PC", func(s Snapshot) bool {
+		pcSide.mu.Lock()
+		defer pcSide.mu.Unlock()
+		return pcSide.look.Accent == "#30d158" && s.PC != nil && !s.PC.Syncing
+	})
+	if l := loadSettings(dir); len(l.LookPending) != 0 || pcSide.look.Theme != "nord" {
+		t.Fatalf("nothing pending, and only the accent changed: %+v %+v", l, pcSide.look)
+	}
+
+	// A later change on the PC reaches the phone.
+	pcSide.setLook(Look{Theme: "solarized", Accent: "#ff9f0a", Radius: 8, Border: true, Updated: time.Now().UnixMilli() + 60000})
+	ph.Send("sync")
+	ph.until(t, "the PC's change", func(s Snapshot) bool {
+		return s.Config.Panel.Theme == "solarized" && s.Config.Panel.Accent == "#ff9f0a"
+	})
+
+	// Even with the PC's clock ahead, the phone's next change wins.
+	ph.Send(`set panel.theme "nord"`)
+	ph.until(t, "the phone's change taken", func(s Snapshot) bool {
+		pcSide.mu.Lock()
+		defer pcSide.mu.Unlock()
+		return pcSide.look.Theme == "nord" && s.Config.Panel.Theme == "nord" && s.PC != nil && !s.PC.Syncing
+	})
+
+	// Not sharing: the phone keeps the look it had, and changes stay here.
+	ph.Send(`set phone.sync_look false`)
+	s = ph.until(t, "own look", func(s Snapshot) bool { return !s.Config.Phone.SyncLook })
+	if s.Config.Panel.Theme != "nord" || s.Config.Panel.Accent != "#ff9f0a" {
+		t.Fatalf("the look must not jump: %+v", s.Config.Panel)
+	}
+	before := pcSide.looks
+	ph.Send(`set panel.theme "dracula"`)
+	ph.until(t, "own theme", func(s Snapshot) bool { return s.Config.Panel.Theme == "dracula" })
+	ph.Send("sync")
+	ph.until(t, "a round", func(s Snapshot) bool { return s.PC != nil && !s.PC.Syncing })
+	if pcSide.looks != before || pcSide.look.Theme != "nord" {
+		t.Fatal("not sharing, yet sent")
+	}
+	ph.Send(`set phone.sync_look true`)
+	ph.until(t, "the PC's again", func(s Snapshot) bool { return s.Config.Phone.SyncLook && s.Config.Panel.Theme == "nord" })
+}
+
+// Settings from before sync_look: theme "pc" was following the PC.
+func TestOldThemeSetting(t *testing.T) {
+	for _, c := range []struct {
+		file  string
+		sync  bool
+		theme string
+	}{
+		{`{"theme":"pc"}`, true, "auto"},
+		{`{"theme":"nord"}`, false, "nord"},
+		{`{"theme":"nord","sync_look":true}`, true, "nord"},
+		{`{}`, true, "auto"},
+	} {
+		dir := t.TempDir()
+		os.WriteFile(filepath.Join(dir, "settings.json"), []byte(c.file), 0o600)
+		if s := loadSettings(dir); s.SyncLook != c.sync || s.Theme != c.theme {
+			t.Errorf("%s: %+v", c.file, s)
+		}
+	}
+	if s := loadSettings(t.TempDir()); !s.SyncLook || s.Theme != "auto" {
+		t.Fatal("a new phone shares the look:", s)
 	}
 }

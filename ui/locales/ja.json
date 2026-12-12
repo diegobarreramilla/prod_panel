@@ -198,7 +198,7 @@
   },
   "mobile.settings": "設定",
   "mobile.done": "完了",
-  "mobile.theme_pc": "PCと同じ",
+  "mobile.sync_look": "PCと同じテーマと色",
   "mobile.computer": "コンピューター",
   "mobile.pair_hint": "PCで 設定 → スマートフォン → ペアリング を開き、このスマートフォンのカメラでコードを読み取ってください。",
   "mobile.rescan_hint": "PCのネットワークが変わりましたか？このWi-Fiで探します。見つからない場合は、もう一度コードをスキャンしてください。データは失われません。",

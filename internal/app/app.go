@@ -63,7 +63,8 @@ type daemon struct {
 	notes        noticeState
 	tr           *i18n.Texts // for notifications
 	phone        *remote.Server
-	pairQR       []string // of the pairing in progress
+	look         lookState // the shared look's stamps (look.go)
+	pairQR       []string  // of the pairing in progress
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -121,8 +122,9 @@ func Run(ctx context.Context) error {
 		}
 	})
 	defer d.notifier.Close()
-	pushes, phoneChanged := make(chan pushRequest), make(chan struct{}, 1)
-	d.startPhone(pushes, phoneChanged)
+	pushes, looks, phoneChanged := make(chan pushRequest), make(chan lookRequest), make(chan struct{}, 1)
+	d.loadLook()
+	d.startPhone(pushes, looks, phoneChanged)
 	if d.phone != nil {
 		defer d.phone.Close()
 	}
@@ -190,6 +192,7 @@ func Run(ctx context.Context) error {
 		} else {
 			old := d.cfg
 			d.cfg, d.cfgErr = c, ""
+			d.restampLook(time.Now())
 			d.tr = i18n.Load(c.General.Language)
 			d.sess.SetIdle(d.idle())
 			editors.Store(c.Tracking.Editors)
@@ -287,6 +290,13 @@ func Run(ctx context.Context) error {
 			r.reply <- d.mergeFromPhone(r.tasks)
 			d.publish()
 			remind()
+		case r := <-looks:
+			changed, err := d.applyLook(r.change)
+			if changed {
+				reload()
+			}
+			b, _ := json.Marshal(d.phoneLook())
+			r.reply <- lookReply{b, err}
 		case <-phoneChanged:
 			d.publish()
 		case e := <-logins:
