@@ -25,7 +25,8 @@ Otra regla se añade en `ui/qml/I18n.qml` y en `ui/locales/locales_test.go`.
 
 1. Crea `ui/qml/widgets/MiWidget.qml`. Recibe `ctx`, con los datos (`ctx.snap`),
    los colores (`ctx.theme`), los textos (`ctx.tr`) y las opciones (`ctx.panel`).
-2. Añade una línea en `ui/qml/Registry.qml`, con su tamaño: 1 (cuadrado) o 2.
+2. Añade una línea en `ui/qml/Registry.qml`, con su tamaño: `span` 1 (cuadrado) o 2
+   columnas y, si necesita más alto, `rows: 2` (como `tasks`).
 3. Añade el texto `widget.<id>` a cada idioma.
 
 Los ajustes ya lo ofrecen para activarlo y ordenarlo. Para que salga de serie,
@@ -50,4 +51,6 @@ Una **cifra** nueva: una línea en `stats`, del mismo archivo, y los textos
 
 ## Un tema nuevo
 
-Tres colores en `presets`, en `ui/qml/Theme.qml`, y su nombre en `Registry.qml`.
+Tres colores en `presets`, en `ui/qml/Theme.qml` (`surface`, `ink`, `accent`), más
+`high`, `medium` y `low` de su misma paleta para las prioridades de las tareas, y su
+nombre en `Registry.qml`.

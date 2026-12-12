@@ -9,6 +9,8 @@ Item {
     property real maxWidth: 100000
     property date now: new Date()
     signal settingsRequested()
+    // The task editor, for a new task (null) or to change one.
+    signal taskEditRequested(var task)
 
     function open(url) {
         if (/^https:\/\//.test(url)) Qt.openUrlExternally(url)
@@ -41,20 +43,27 @@ Item {
         return ""
     }
 
-    // Each tile goes to the first gap where it fits: [{ id, col, row, span }].
+    // Each tile goes to the first gap where it fits: [{ id, col, row, span, rows }].
     // As text, so that unrelated updates do not rebuild the tiles.
     readonly property string gridKey: {
         const ids = (panel.widgets ?? ["focus"]).filter(id => registry.widgets[id]?.ready(snap))
         const used = [], out = []
+        const free = (row, col, span, rows) => {
+            for (let r = row; r < row + rows; r++) {
+                if (!used[r]) used[r] = Array(columns).fill(false)
+                if (used[r].slice(col, col + span).some(x => x)) return false
+            }
+            return true
+        }
         for (const id of ids) {
-            const span = registry.widgets[id].span
+            const span = Math.min(registry.widgets[id].span, columns), rows = registry.widgets[id].rows ?? 1
             for (let row = 0, placed = false; !placed; row++) {
-                if (!used[row]) used[row] = Array(columns).fill(false)
                 for (let col = 0; col + span <= columns && !placed; col++) {
-                    if (used[row].slice(col, col + span).some(x => x))
+                    if (!free(row, col, span, rows))
                         continue
-                    used[row].fill(true, col, col + span)
-                    out.push({ id, col, row, span })
+                    for (let r = row; r < row + rows; r++)
+                        used[r].fill(true, col, col + span)
+                    out.push({ id, col, row, span, rows })
                     placed = true
                 }
             }
@@ -63,11 +72,11 @@ Item {
     }
     readonly property var grid: JSON.parse(gridKey)
     readonly property real gridWidth: at(Math.max(2, ...grid.map(t => t.col + t.span))) - gap
-    readonly property real gridHeight: Math.max(0, at(Math.max(0, ...grid.map(t => t.row + 1))) - gap)
+    readonly property real gridHeight: Math.max(0, at(Math.max(0, ...grid.map(t => t.row + t.rows))) - gap)
     function at(n) { return n * (side + gap) }
 
     // For the blur: [x, y, width, height] of everything with a background.
-    readonly property var tiles: grid.map(t => Qt.rect(at(t.col), at(t.row), at(t.span) - gap, side))
+    readonly property var tiles: grid.map(t => Qt.rect(at(t.col), at(t.row), at(t.span) - gap, at(t.rows) - gap))
         .concat(notice.visible ? [Qt.rect(0, notice.y, notice.width, notice.height)] : [])
 
     width: gridWidth
@@ -83,7 +92,7 @@ Item {
             required property var modelData
             ctx: view
             x: view.at(modelData.col); y: view.at(modelData.row)
-            width: view.at(modelData.span) - view.gap; height: view.side
+            width: view.at(modelData.span) - view.gap; height: view.at(modelData.rows) - view.gap
             Loader {
                 anchors { fill: parent; margins: 18 }
                 Component.onCompleted: setSource(Qt.resolvedUrl(view.registry.widgets[tile.modelData.id].file), { ctx: view })

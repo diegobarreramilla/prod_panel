@@ -27,6 +27,9 @@ public:
     // Changes an option such as "panel.theme"; the daemon validates and saves it.
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
     Q_INVOKABLE void reset(const QStringList &keys);
+    // Tasks: "add" or "edit" with {id, text, priority, due}; "done", "undo" or
+    // "delete" with an id. The daemon validates them.
+    Q_INVOKABLE void task(const QString &verb, const QVariant &payload);
     Q_INVOKABLE void openSettings();
     // A folder chosen in a dialog, as the config stores it ("~/..." under home).
     Q_INVOKABLE QString folderPath(const QUrl &url) const;

@@ -64,6 +64,9 @@ Cada bloco conta uma única coisa, e os detalhes aparecem ao apontar:
 - **Pendências:** o que precisa de você, por urgência: seus PRs com a CI quebrada,
   reviews que esperam por você, trabalho não enviado e o resto dos seus PRs.
 - **Repositórios:** os mais recentes.
+- **Tarefas:** seus pendentes, por prioridade e prazo. O círculo risca uma,
+  um clique duplo a edita, a roda mostra o resto e o título filtra hoje, semana ou mês.
+  Também pelo terminal: `prodpanel task add "Ligar para o banco" -p high -d tomorrow`.
 
 Quase tudo abre no navegador com um clique.
 

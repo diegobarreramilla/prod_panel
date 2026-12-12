@@ -22,6 +22,28 @@ Item {
         scale: root.zoom
         transformOrigin: Item.TopLeft
         onSettingsRequested: backend.openSettings()
+        onTaskEditRequested: task => root.editTask(task)
+    }
+
+    // The task editor lives in this process, so that it opens at once and the
+    // click on the panel can hand it the keyboard. It is freed when closed.
+    function editTask(task) {
+        if (editor.active) {
+            editor.item.load(task)
+            editor.item.requestActivate()
+            return
+        }
+        editor.task = task
+        editor.active = true
+    }
+    Loader {
+        id: editor
+        property var task: null
+        active: false
+        sourceComponent: TaskEditor {
+            task: editor.task
+            onFinished: Qt.callLater(() => editor.active = false)
+        }
     }
     readonly property var blurred: view.tiles.map(r => Qt.rect(r.x * zoom, r.y * zoom, r.width * zoom, r.height * zoom))
     function sendTiles() { panelWindow.setTiles(blurred, view.radius * zoom) }

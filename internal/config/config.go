@@ -23,6 +23,7 @@ type Config struct {
 	GitHub   GitHub   `toml:"github" json:"github"`
 	Tracking Tracking `toml:"tracking" json:"tracking"`
 	Panel    Panel    `toml:"panel" json:"panel"`
+	Tasks    Tasks    `toml:"tasks" json:"tasks"`
 }
 
 type General struct {
@@ -61,6 +62,11 @@ type Panel struct {
 	Widgets    []string `toml:"widgets" json:"widgets"`
 	Stats      []string `toml:"stats" json:"stats"`
 	Private    bool     `toml:"private" json:"private"`
+}
+
+type Tasks struct {
+	KeepHours int    `toml:"keep_hours" json:"keep_hours"`
+	View      string `toml:"view" json:"view"`
 }
 
 func Default() Config {
@@ -129,6 +135,10 @@ func (c *Config) sanitize() {
 	c.Panel.Radius = min(max(c.Panel.Radius, 0), 48)
 	c.Panel.Margin = min(max(c.Panel.Margin, 0), 1000)
 	c.Panel.Columns = min(max(c.Panel.Columns, 0), 8)
+	c.Tasks.KeepHours = min(max(c.Tasks.KeepHours, 0), 24*30)
+	if !slices.Contains([]string{"today", "week", "month", "all"}, c.Tasks.View) {
+		c.Tasks.View = "all"
+	}
 }
 
 // usualRoots are where people tend to keep their projects.

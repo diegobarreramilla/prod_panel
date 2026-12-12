@@ -11,7 +11,7 @@
 | `internal/tracker` | Convierte actividad en sesiones de trabajo |
 | `internal/gitlocal` | Encuentra repos, cuenta commits (reflog) y busca trabajo sin subir (`git status`) |
 | `internal/github` | Consulta GraphQL y token |
-| `internal/store` | SQLite: sesiones y caché |
+| `internal/store` | SQLite: sesiones, tareas y caché |
 | `internal/ipc` | Socket |
 | `internal/app` | Une todo; un único bucle es dueño del estado |
 | `ui/` | Ventana, conexión y QML |
@@ -28,6 +28,15 @@ se desincroniza. El cliente puede enviar:
 | `refresh` | Consulta GitHub ahora |
 | `set panel.theme "nord"` | Cambia una opción (valor en JSON) |
 | `reset panel.theme panel.accent` | Restaura opciones |
+| `task add {"text":"…","priority":3,"due":"2026-12-24T17:00"}` | Añade una tarea (`priority` 0–3; `due` vacío, fecha o fecha y hora locales) |
+| `task edit {"id":4,…}` | Cambia texto, prioridad y fecha |
+| `task done 4`, `task undo 4`, `task delete 4` | La completa, la reabre o la borra |
+
+Las tareas llegan en `tasks`, ya ordenadas: pendientes por prioridad, fecha límite
+y antigüedad; después las hechas, que se borran solas a las `tasks.keep_hours`.
+El panel no recibe teclado (está debajo de las ventanas), así que se escriben en
+una ventana aparte, `TaskEditor.qml`, que también abre `prodpanel-ui --new-task`:
+útil como atajo de teclado del escritorio.
 
 ## Decisiones
 

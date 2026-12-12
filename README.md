@@ -64,6 +64,9 @@ Cada mosaico cuenta una sola cosa, y los detalles aparecen al señalar:
 - **Pendiente:** lo que te necesita, por urgencia: tus PR con la CI rota, reviews
   que te esperan, trabajo sin subir y el resto de tus PR.
 - **Repositorios:** los más recientes.
+- **Tareas:** tus pendientes, por prioridad y fecha límite. El círculo la tacha,
+  doble clic la edita, la rueda muestra el resto y el título filtra hoy, semana o mes.
+  También desde la terminal: `prodpanel task add "Llamar al banco" -p alta -d mañana`.
 
 Casi todo se abre en el navegador con un clic.
 

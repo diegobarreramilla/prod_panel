@@ -1,4 +1,4 @@
-// Package store persists work sessions and the GitHub cache in SQLite.
+// Package store persists work sessions, tasks and the GitHub cache in SQLite.
 package store
 
 import (
@@ -34,7 +34,7 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if _, err := db.Exec(schema); err != nil {
+	if _, err := db.Exec(schema + taskSchema); err != nil {
 		db.Close()
 		return nil, err
 	}

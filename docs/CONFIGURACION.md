@@ -46,6 +46,19 @@ columns = 7
 widgets = ["focus", "week", "activity", "stats", "inbox"]
 ```
 
+## Tareas
+
+Las tareas hechas se quedan tachadas `keep_hours` horas (0 = hasta borrarlas con
+la ×). Pulsar el título del mosaico cambia `view` entre todas, hoy, esta semana y
+este mes. Para añadirlas con un atajo de teclado, asígnale la orden
+`prodpanel-ui --new-task` en los ajustes del escritorio.
+
+```toml
+[tasks]
+keep_hours = 3
+view = "all"
+```
+
 ## Si los enlaces no abren el navegador
 
 Con un navegador Flatpak, mira `journalctl --user -e` tras hacer clic. Si dice

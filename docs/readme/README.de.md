@@ -65,6 +65,9 @@ Jede Kachel erzählt genau eine Sache, die Details erscheinen beim Darüberfahre
 - **Offen:** was dich braucht, nach Dringlichkeit: deine PRs mit kaputter CI,
   Reviews, die auf dich warten, nicht gepushte Arbeit und deine übrigen PRs.
 - **Repositories:** die zuletzt genutzten.
+- **Aufgaben:** deine To-dos nach Priorität und Fälligkeit. Der Kreis streicht eine durch,
+  ein Doppelklick bearbeitet sie, das Mausrad zeigt den Rest, der Titel filtert Heute, Woche oder Monat.
+  Auch im Terminal: `prodpanel task add "Bank anrufen" -p high -d tomorrow`.
 
 Fast alles öffnet sich mit einem Klick im Browser.
 
