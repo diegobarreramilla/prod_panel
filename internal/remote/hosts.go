@@ -6,6 +6,7 @@ import (
 	"net"
 	"os/exec"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -70,4 +71,22 @@ func tailscaleName() string {
 		return ""
 	}
 	return strings.TrimSuffix(st.Self.DNSName, ".")
+}
+
+// CachedHosts is Hosts, worked out again at most every ttl: asking Tailscale
+// for its name takes a moment, and phones ask at every connection.
+func CachedHosts(ttl time.Duration) func() []string {
+	var (
+		mu   sync.Mutex
+		at   time.Time
+		last []string
+	)
+	return func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		if last == nil || time.Since(at) > ttl {
+			last, at = Hosts(), time.Now()
+		}
+		return append([]string{}, last...)
+	}
 }

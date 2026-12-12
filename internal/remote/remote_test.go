@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -43,6 +45,7 @@ func newPC(t *testing.T, dir string) *pc {
 	t.Helper()
 	p := &pc{st: openStore(t)}
 	srv, err := NewServer(Config{Identity: identity(t, "pc"), Name: "Desk", Port: 0, Dir: dir, Tasks: p.st,
+		Hosts: func() []string { return []string{"192.0.2.9", "127.0.0.1"} },
 		Push: func(l []store.Task) error {
 			p.mu.Lock()
 			defer p.mu.Unlock()
@@ -120,7 +123,8 @@ func TestPairAndSync(t *testing.T) {
 	phone.AddTask(&b)
 	p.srv.SetState(json.RawMessage(`{"focus":{"today":3600}}`))
 
-	cur, state, err := Sync(ctx(t), pcInfo, phoneID, "Pixel 8", phone, Cursors{})
+	r, err := Sync(ctx(t), pcInfo, phoneID, "Pixel 8", phone, Cursors{})
+	cur, state := r.Cursors, r.State
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +144,7 @@ func TestPairAndSync(t *testing.T) {
 			phone.SetDone(x.ID, time.Now())
 		}
 	}
-	if cur, _, err = Sync(ctx(t), pcInfo, phoneID, "Pixel 8", phone, cur); err != nil {
+	if r, err = Sync(ctx(t), pcInfo, phoneID, "Pixel 8", phone, cur); err != nil {
 		t.Fatal(err)
 	}
 	pl, _ := p.st.Tasks()
@@ -239,7 +243,7 @@ func TestProtocolMismatch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := dial(ctx(t), pcInfo.Hosts, pcInfo.Port, pcInfo.Fingerprint, id)
+	c, _, err := dial(ctx(t), pcInfo.Hosts, pcInfo.Port, pcInfo.Fingerprint, id)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -261,5 +265,50 @@ func TestLoadIdentity(t *testing.T) {
 	b, err := LoadIdentity(dir, "pc")
 	if err != nil || a.Fingerprint != b.Fingerprint {
 		t.Fatal("the same identity every time", err)
+	}
+}
+
+// The PC says where it is now; a phone of the previous protocol still syncs,
+// without that.
+func TestWelcomeHostsAndOldPhones(t *testing.T) {
+	p := newPC(t, t.TempDir())
+	inv := p.srv.StartPairing([]string{"127.0.0.1"}, time.Now())
+	phoneID := identity(t, "phone")
+	pcInfo, err := Pair(ctx(t), inv.URI(), phoneID, "Pixel")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Sync(ctx(t), pcInfo, phoneID, "Pixel", openStore(t), Cursors{})
+	// The address that answered first, then the PC's.
+	if err != nil || !slices.Equal(r.Hosts, []string{"127.0.0.1", "192.0.2.9"}) {
+		t.Fatal(r.Hosts, err)
+	}
+
+	c, _, err := dial(ctx(t), pcInfo.Hosts, pcInfo.Port, pcInfo.Fingerprint, phoneID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := newSession(c)
+	defer old.Close()
+	old.Send(Message{Type: "hello", Protocol: 1, Name: "Old phone"})
+	if m, err := old.Next(); err != nil || m.Type != "welcome" || m.Hosts != nil {
+		t.Fatal("protocol 1 is still served, without hosts:", m, err)
+	}
+}
+
+func TestMergeHosts(t *testing.T) {
+	got := MergeHosts([]string{"192.168.1.30", "desk.ts.net"}, []string{"192.168.1.20", "desk.ts.net", "", "a b", "x/y"})
+	if !slices.Equal(got, []string{"192.168.1.30", "desk.ts.net", "192.168.1.20"}) {
+		t.Fatal(got)
+	}
+	many := []string{}
+	for i := range 20 {
+		many = append(many, "10.0.0."+strconv.Itoa(i))
+	}
+	if got := MergeHosts(many, []string{"old"}); len(got) != maxHosts || got[0] != "10.0.0.0" {
+		t.Fatal(got)
+	}
+	if got := MergeHosts(nil, []string{"192.168.1.20"}); !slices.Equal(got, []string{"192.168.1.20"}) {
+		t.Fatal("without fresh ones, the old ones stay:", got)
 	}
 }

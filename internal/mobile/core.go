@@ -50,6 +50,7 @@ type syncResult struct {
 	pc    *pcFile // paired PC, after pairing
 	cur   remote.Cursors
 	state json.RawMessage
+	hosts []string // where the PC is now, if it said
 	err   error
 }
 
@@ -234,9 +235,11 @@ func (c *core) startSync(ctx context.Context, uri string) {
 				out <- syncResult{err: err}
 				return
 			}
-			pc, r.pc = &pcFile{PC: p}, &pcFile{PC: p}
+			pc = repaired(pc, p)
+			r.pc = pc
 		}
-		r.cur, r.state, r.err = remote.Sync(ctx, pc.PC, id, name, st, pc.Cursors)
+		round, err := remote.Sync(ctx, pc.PC, id, name, st, pc.Cursors)
+		r.cur, r.state, r.hosts, r.err = round.Cursors, round.State, round.Hosts, err
 		out <- r
 	}()
 }
@@ -256,6 +259,8 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 		if r.state != nil {
 			c.pc.State = r.state
 		}
+		// Follow the PC if its address changed (a new lease, another network).
+		c.pc.PC.Hosts = remote.MergeHosts(r.hosts, c.pc.PC.Hosts)
 	}
 	if r.err == nil || r.pc != nil {
 		if err := c.savePC(); err != nil {
@@ -265,6 +270,20 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 	if c.again {
 		c.startSync(ctx, "")
 	}
+}
+
+// repaired is the PC after scanning its code: a new one starts from scratch,
+// but the same PC (same certificate) scanned again, typically because it
+// moved to another address, keeps what the phone knew and only learns where
+// it is now.
+func repaired(old *pcFile, p remote.PC) *pcFile {
+	if old == nil || old.PC.Fingerprint != p.Fingerprint {
+		return &pcFile{PC: p}
+	}
+	next := *old
+	next.PC.Name, next.PC.Port = p.Name, p.Port
+	next.PC.Hosts = remote.MergeHosts(p.Hosts, old.PC.Hosts)
+	return &next
 }
 
 // errCode turns a round's error into what the UI explains: a protocol code,

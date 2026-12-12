@@ -78,6 +78,7 @@ func (d *daemon) startPhone(pushes chan<- pushRequest, changed chan<- struct{}) 
 	if err == nil {
 		d.phone, err = remote.NewServer(remote.Config{
 			Identity: id, Name: pcName(), Port: d.cfg.Phone.Port, Dir: dir, Tasks: d.st,
+			Hosts: remote.CachedHosts(time.Minute),
 			Push: func(l []store.Task) error {
 				r := pushRequest{l, make(chan error, 1)}
 				pushes <- r

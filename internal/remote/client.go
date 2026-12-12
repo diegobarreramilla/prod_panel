@@ -25,8 +25,9 @@ type PC struct {
 // there should not hold up the next one for long.
 var dialTimeout = 3 * time.Second
 
-// dial tries each host in order and accepts only the PC's certificate.
-func dial(ctx context.Context, hosts []string, port int, fingerprint string, id Identity) (*tls.Conn, error) {
+// dial tries each host in order and accepts only the PC's certificate. It
+// also says which host answered.
+func dial(ctx context.Context, hosts []string, port int, fingerprint string, id Identity) (*tls.Conn, string, error) {
 	cfg := &tls.Config{
 		MinVersion:         tls.VersionTLS13,
 		Certificates:       []tls.Certificate{id.Cert},
@@ -43,21 +44,24 @@ func dial(ctx context.Context, hosts []string, port int, fingerprint string, id 
 		d := tls.Dialer{NetDialer: &net.Dialer{Timeout: dialTimeout}, Config: cfg}
 		c, err := d.DialContext(ctx, "tcp", net.JoinHostPort(h, strconv.Itoa(port)))
 		if err == nil {
-			return c.(*tls.Conn), nil
+			return c.(*tls.Conn), h, nil
 		}
 		errs = append(errs, err)
 		if ctx.Err() != nil {
 			break
 		}
 	}
-	return nil, errors.Join(errs...)
+	return nil, "", errors.Join(errs...)
 }
 
 // Session is a connection to the PC.
 type Session struct {
-	conn *tls.Conn
-	in   *bufio.Scanner
-	PC   string // its name
+	conn     *tls.Conn
+	in       *bufio.Scanner
+	PC       string   // its name
+	Protocol int      // the version it speaks
+	Hosts    []string // where it is now, if it said (protocol 2)
+	Via      string   // the address that answered
 }
 
 func newSession(c *tls.Conn) *Session {
@@ -104,7 +108,7 @@ func Pair(ctx context.Context, uri string, id Identity, name string) (PC, error)
 	if err != nil {
 		return PC{}, err
 	}
-	c, err := dial(ctx, inv.Hosts, inv.Port, inv.Fingerprint, id)
+	c, _, err := dial(ctx, inv.Hosts, inv.Port, inv.Fingerprint, id)
 	if err != nil {
 		return PC{}, err
 	}
@@ -127,11 +131,12 @@ func Pair(ctx context.Context, uri string, id Identity, name string) (PC, error)
 // Connect opens a session and says hello: cursor is the newest change
 // already received from this PC.
 func Connect(ctx context.Context, pc PC, id Identity, name string, cursor int64) (*Session, error) {
-	c, err := dial(ctx, pc.Hosts, pc.Port, pc.Fingerprint, id)
+	c, via, err := dial(ctx, pc.Hosts, pc.Port, pc.Fingerprint, id)
 	if err != nil {
 		return nil, err
 	}
 	s := newSession(c)
+	s.Via = via
 	c.SetDeadline(time.Now().Add(handshakeTTL))
 	if err := s.Send(Message{Type: "hello", Protocol: Protocol, Name: name, Cursor: cursor}); err != nil {
 		s.Close()
@@ -146,7 +151,7 @@ func Connect(ctx context.Context, pc PC, id Identity, name string, cursor int64)
 		return nil, err
 	}
 	c.SetDeadline(time.Time{})
-	s.PC = m.Name
+	s.PC, s.Protocol, s.Hosts = m.Name, m.Protocol, m.Hosts
 	return s, nil
 }
 
@@ -163,12 +168,23 @@ type Cursors struct {
 	Sent     int64 `json:"sent"`
 }
 
+// Round is what a sync returns: the new cursors, the PC's state, and where
+// the PC is, for the phone to remember: the address that answered first, then
+// the ones the PC gave.
+type Round struct {
+	Cursors Cursors
+	State   json.RawMessage
+	Hosts   []string
+}
+
 // Sync runs one round, as a background job does: send what changed here,
 // take what changed there, and return the new cursors and the PC's state.
-func Sync(ctx context.Context, pc PC, id Identity, name string, local Local, cur Cursors) (Cursors, json.RawMessage, error) {
+// On error the cursors are the ones given.
+func Sync(ctx context.Context, pc PC, id Identity, name string, local Local, cur Cursors) (Round, error) {
+	failed := Round{Cursors: cur}
 	s, err := Connect(ctx, pc, id, name, cur.Received)
 	if err != nil {
-		return cur, nil, err
+		return failed, err
 	}
 	defer s.Close()
 	stop := context.AfterFunc(ctx, func() { s.Close() })
@@ -176,35 +192,34 @@ func Sync(ctx context.Context, pc PC, id Identity, name string, local Local, cur
 
 	out, err := local.Changes(cur.Sent)
 	if err != nil {
-		return cur, nil, err
+		return failed, err
 	}
-	next := cur
+	r := Round{Cursors: cur, Hosts: MergeHosts([]string{s.Via}, s.Hosts)}
 	if len(out) > 0 {
 		if err := s.Send(Message{Type: "push", Tasks: out}); err != nil {
-			return cur, nil, err
+			return failed, err
 		}
 	}
-	var state json.RawMessage
 	acked, synced := len(out) == 0, false
 	for !acked || !synced {
 		m, err := s.Next()
 		if err != nil {
-			return cur, nil, err
+			return failed, err
 		}
 		switch m.Type {
 		case "changes":
 			if _, err := local.Merge(m.Tasks); err != nil {
-				return cur, nil, err
+				return failed, err
 			}
-			next.Received = m.Cursor
+			r.Cursors.Received = m.Cursor
 		case "state":
-			state = m.State
+			r.State = m.State
 		case "synced":
 			synced = true
 		case "ack":
 			acked = true
-			next.Sent = out[len(out)-1].Updated
+			r.Cursors.Sent = out[len(out)-1].Updated
 		}
 	}
-	return next, state, nil
+	return r, nil
 }

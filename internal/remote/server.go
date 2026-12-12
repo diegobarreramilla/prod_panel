@@ -65,6 +65,9 @@ type Config struct {
 	// Changed is called, from any goroutine, when the devices, the pairing or
 	// the listening state change.
 	Changed func()
+	// Hosts lists where phones can reach this PC now (remote.Hosts); welcome
+	// carries it so that a phone follows the PC to a new address. Optional.
+	Hosts func() []string
 }
 
 // Server accepts paired phones. It only listens while a phone is paired or
@@ -354,7 +357,7 @@ func (s *Server) serve(tc *tls.Conn) {
 	case m.Protocol > Protocol:
 		c.fail(ErrCodeUpdatePC, "")
 		return
-	case m.Protocol < Protocol:
+	case m.Protocol < MinProtocol:
 		c.fail(ErrCodeUpdatePhone, "")
 		return
 	}
@@ -378,7 +381,11 @@ func (s *Server) serve(tc *tls.Conn) {
 		delete(s.conns, c)
 		s.mu.Unlock()
 	}()
-	if c.send(Message{Type: "welcome", Protocol: Protocol, Name: s.cfg.Name}) != nil {
+	welcome := Message{Type: "welcome", Protocol: Protocol, Name: s.cfg.Name}
+	if m.Protocol >= 2 && s.cfg.Hosts != nil {
+		welcome.Hosts = s.cfg.Hosts()
+	}
+	if c.send(welcome) != nil {
 		return
 	}
 
