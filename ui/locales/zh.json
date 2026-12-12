@@ -216,6 +216,7 @@
   "mobile.never": "尚未同步",
   "mobile.date": "M月d日 dddd",
   "mobile.error.offline": "无法连接电脑",
+  "mobile.error.no_answer": "电脑没有响应。请在电脑上打开 设置 → 手机。",
   "mobile.error.unpaired": "电脑已不再识别这部手机：请重新配对。",
   "mobile.error.bad_secret": "二维码无效或已过期：请在电脑上重新生成。",
   "mobile.error.update_pc": "请更新电脑上的 ProdPanel。",

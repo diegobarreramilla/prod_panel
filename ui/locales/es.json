@@ -227,6 +227,7 @@
   "mobile.never": "aún sin sincronizar",
   "mobile.date": "dddd d 'de' MMMM",
   "mobile.error.offline": "sin conexión con el PC",
+  "mobile.error.no_answer": "El PC no responde. En el PC, abre Ajustes → Teléfono.",
   "mobile.error.unpaired": "El PC ya no conoce este teléfono: vuelve a vincularlo.",
   "mobile.error.bad_secret": "El código no vale o ha caducado: pide uno nuevo en el PC.",
   "mobile.error.update_pc": "Actualiza ProdPanel en el PC.",

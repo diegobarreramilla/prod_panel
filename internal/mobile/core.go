@@ -11,6 +11,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -27,6 +28,9 @@ const Protocol = 1
 
 // ErrCodeBadLink is a pairing link that is not one; the others are remote's.
 const ErrCodeBadLink = "bad_link"
+
+// ErrCodeNoAnswer: pairing reached no address of the PC in time.
+const ErrCodeNoAnswer = "no_answer"
 
 // syncTimeout bounds one round with the PC, including trying every address.
 const syncTimeout = 30 * time.Second
@@ -247,7 +251,7 @@ func (c *core) finishSync(ctx context.Context, r syncResult) {
 		c.pc = r.pc
 	}
 	if c.pc == nil { // pairing failed
-		c.lastErr, c.pairErr = r.err.Error(), errCode(r.err)
+		c.lastErr, c.pairErr = r.err.Error(), pairErrCode(r.err)
 		return
 	}
 	c.errCode = errCode(r.err)
@@ -278,6 +282,18 @@ func errCode(err error) string {
 		return re.Code
 	}
 	return "offline"
+}
+
+// pairErrCode is errCode for a pairing. The phone has just read the PC's
+// address from its screen, so when nothing answers there, the likely cause is
+// the PC's firewall: "no_answer" sends the person to the PC's settings, which
+// offer to open it.
+func pairErrCode(err error) string {
+	var ne net.Error
+	if code := errCode(err); code != "offline" || !errors.As(err, &ne) || !ne.Timeout() {
+		return code
+	}
+	return ErrCodeNoAnswer
 }
 
 func (c *core) publish() {

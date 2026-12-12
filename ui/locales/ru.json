@@ -238,6 +238,7 @@
   "mobile.never": "ещё не синхронизировано",
   "mobile.date": "dddd, d MMMM",
   "mobile.error.offline": "нет связи с ПК",
+  "mobile.error.no_answer": "ПК не отвечает. На ПК откройте Настройки → Телефон.",
   "mobile.error.unpaired": "ПК больше не знает этот телефон: свяжите его снова.",
   "mobile.error.bad_secret": "Код неверный или устарел: получите новый на ПК.",
   "mobile.error.update_pc": "Обновите ProdPanel на ПК.",

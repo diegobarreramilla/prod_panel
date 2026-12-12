@@ -227,6 +227,7 @@
   "mobile.never": "अभी सिंक नहीं हुआ",
   "mobile.date": "dddd, d MMMM",
   "mobile.error.offline": "PC से संपर्क नहीं",
+  "mobile.error.no_answer": "PC जवाब नहीं दे रहा। PC पर सेटिंग्स → फ़ोन खोलें।",
   "mobile.error.unpaired": "PC अब इस फ़ोन को नहीं पहचानता: फिर से जोड़ें।",
   "mobile.error.bad_secret": "कोड गलत है या समाप्त हो गया: PC पर नया कोड लें।",
   "mobile.error.update_pc": "PC पर ProdPanel अपडेट करें।",

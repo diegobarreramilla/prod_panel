@@ -227,6 +227,7 @@
   "mobile.never": "not synced yet",
   "mobile.date": "dddd, MMMM d",
   "mobile.error.offline": "can't reach the PC",
+  "mobile.error.no_answer": "The PC does not answer. On the PC, open Settings → Phone.",
   "mobile.error.unpaired": "The PC no longer knows this phone: pair it again.",
   "mobile.error.bad_secret": "The code is wrong or expired: ask the PC for a new one.",
   "mobile.error.update_pc": "Update ProdPanel on the PC.",

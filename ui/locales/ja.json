@@ -216,6 +216,7 @@
   "mobile.never": "未同期",
   "mobile.date": "M月d日 dddd",
   "mobile.error.offline": "PCに接続できません",
+  "mobile.error.no_answer": "PC が応答しません。PC で 設定 → スマートフォン を開いてください。",
   "mobile.error.unpaired": "PCはこのスマートフォンを認識していません。もう一度ペアリングしてください。",
   "mobile.error.bad_secret": "コードが無効か期限切れです。PCで新しいコードを表示してください。",
   "mobile.error.update_pc": "PCのProdPanelを更新してください。",
