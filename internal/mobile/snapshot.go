@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"path/filepath"
 
+	"github.com/diegobarreramilla/prod_panel/internal/github"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 )
 
@@ -24,17 +25,22 @@ type Snapshot struct {
 	CommitsToday *int            `json:"commits_today,omitempty"`
 	Unpushed     json.RawMessage `json:"unpushed,omitempty"`
 	GitHub       *GitHub         `json:"github,omitempty"`
+	// The phone's own GitHub account, or "" when it shows the PC's.
+	GitHubUser string `json:"github_user"`
 
 	// Goes up each time widget.json changes, for the app to redraw the
 	// home screen widget.
 	WidgetRev int `json:"widget_rev"`
 }
 
-// GitHub is the desktop's github section, filled from the PC's copy.
+// GitHub is the desktop's github section: the phone's own data or the PC's.
 type GitHub struct {
-	Status string          `json:"status"`
-	Streak int             `json:"streak"`
-	Data   json.RawMessage `json:"data"`
+	Status    string             `json:"status"` // as on the desktop: ok, loading, error, disconnected
+	ErrorCode string             `json:"error_code"`
+	Error     string             `json:"error"`
+	Streak    int                `json:"streak"`
+	Data      json.RawMessage    `json:"data"`
+	Login     *github.DeviceCode `json:"login"` // while connecting
 }
 
 // PCStatus is the paired PC and how the last sync went.
@@ -66,10 +72,11 @@ func (c *core) snapshot(l []store.Task) Snapshot {
 			if present(st.Focus) {
 				s.Focus, s.CommitsToday, s.Unpushed = st.Focus, &st.CommitsToday, st.Unpushed
 			}
-			if present(st.GitHub) {
-				s.GitHub = &GitHub{Status: "ok", Streak: st.Streak, Data: st.GitHub}
-			}
 		}
+	}
+	s.GitHub = c.githubSection(st.GitHub, st.Streak)
+	if c.gh.token != "" && c.gh.data != nil {
+		s.GitHubUser = c.gh.data.Login
 	}
 	s.Config = c.settings.config(st.Look)
 	return s
@@ -122,7 +129,7 @@ func (c *core) writeWidget(s Snapshot) {
 			w.Focus = &f
 		}
 	}
-	if s.GitHub != nil {
+	if s.GitHub != nil && present(s.GitHub.Data) {
 		var gh struct {
 			Pulls   []struct{ CI string } `json:"pulls"`
 			Reviews []json.RawMessage     `json:"reviews"`

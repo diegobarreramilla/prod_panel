@@ -226,5 +226,16 @@
   "mobile.error.update_pc": "Actualiza ProdPanel en el PC.",
   "mobile.error.update_phone": "Actualiza ProdPanel en este teléfono.",
   "mobile.error.bad_message": "El PC respondió algo inesperado.",
-  "mobile.error.bad_link": "Ese no es un enlace de vinculación de ProdPanel."
+  "mobile.error.bad_link": "Ese no es un enlace de vinculación de ProdPanel.",
+  "touch.problem.connect": "Toca aquí para conectar GitHub",
+  "touch.problem.login_code": "Escribe {code} en {url}. Toca para abrirlo y copiar el código.",
+  "touch.problem.reconnect": "GitHub rechazó el token. Toca para conectar de nuevo.",
+  "touch.error.login_denied": "No se autorizó en GitHub. Toca para intentarlo de nuevo.",
+  "touch.error.login_expired": "El código caducó. Toca para pedir otro.",
+  "mobile.github_hint": "Conecta tu cuenta para ver tus pull requests, revisiones y actividad.",
+  "mobile.github_hint_pc": "Ves los datos de GitHub que envía el PC. Conecta tu cuenta para tenerlos también sin él.",
+  "mobile.connect": "Conectar GitHub",
+  "mobile.disconnect": "Desconectar",
+  "mobile.login_code": "Escribe {code} en GitHub para conectar este teléfono.",
+  "mobile.open_github": "Copiar y abrir GitHub"
 }

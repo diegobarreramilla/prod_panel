@@ -66,8 +66,18 @@ que se adapta al ancho.
   teléfono lo lee) o se pega en Ajustes.
 - Se dibuja con el renderizador por software, como el escritorio: con la GPU del
   emulador los rectángulos redondeados salían rayados.
-- Queda: GitHub propio del teléfono (inicio de sesión con código, fase 1b), los
-  detalles que en el PC salen al señalar, el tamaño del APK y la firma.
+- **GitHub propio** (`internal/mobile/github.go`): el mismo inicio de sesión
+  con código que el escritorio, desde el aviso del panel o Ajustes → GitHub. El
+  token se guarda en el almacenamiento privado de la app (`github.token`, 0600;
+  una biblioteca no tiene llavero en Android) y los datos en `github.json`, que
+  se muestran al abrir. Consulta al abrir, al tirar hacia abajo y cada 15 min
+  con la app abierta; sin red conserva lo que tiene sin avisar. Sin cuenta
+  propia muestra lo que envía el PC.
+- Elegir la hora de una tarea: horas habituales como fichas (9:00, 12:00…; en
+  inglés "9 AM") y "Hora…" para escribir otra: entiende 23:20, 2320, 23.20,
+  23,20 y 11pm, porque el teclado numérico de Android no tiene ":".
+- Queda: los detalles que en el PC salen al señalar, el tamaño del APK y la
+  firma.
 
 ### Si dejara de poder cargarse
 
@@ -367,7 +377,8 @@ Una rama por fase, apiladas y fusionadas en orden:
 2. `feat/notifications`: fase 1 (hecha). Es útil por sí sola, aunque no exista el móvil.
 3. `feat/device-login`: fase 1b (hecha).
 4. `feat/phone-pairing`: fase 2 (hecha).
-5. `feat/android-app`: fase 3 (hecha, salvo GitHub en el teléfono).
+5. `feat/android-app`: fase 3 (hecha), con `fix/task-time` y
+   `feat/phone-github` encima.
 6. `feat/android-widget`: fase 3b (hecha, salvo completar desde el widget).
 7. `feat/android-notifications`: fase 4.
 8. `ci/android`: fase 5.

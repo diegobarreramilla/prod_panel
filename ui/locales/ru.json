@@ -237,5 +237,16 @@
   "mobile.error.update_pc": "Обновите ProdPanel на ПК.",
   "mobile.error.update_phone": "Обновите ProdPanel на этом телефоне.",
   "mobile.error.bad_message": "ПК ответил неожиданно.",
-  "mobile.error.bad_link": "Это не ссылка для связи ProdPanel."
+  "mobile.error.bad_link": "Это не ссылка для связи ProdPanel.",
+  "touch.problem.connect": "Нажмите здесь, чтобы подключить GitHub",
+  "touch.problem.login_code": "Введите {code} на {url}. Нажмите, чтобы открыть страницу и скопировать код.",
+  "touch.problem.reconnect": "GitHub отклонил токен. Нажмите, чтобы подключиться снова.",
+  "touch.error.login_denied": "Доступ на GitHub не разрешён. Нажмите, чтобы попробовать снова.",
+  "touch.error.login_expired": "Срок действия кода истёк. Нажмите, чтобы получить новый.",
+  "mobile.github_hint": "Подключите аккаунт, чтобы видеть свои пул-реквесты, ревью и активность.",
+  "mobile.github_hint_pc": "Сейчас показаны данные GitHub с ПК. Подключите аккаунт, чтобы видеть их и без него.",
+  "mobile.connect": "Подключить GitHub",
+  "mobile.disconnect": "Отключить",
+  "mobile.login_code": "Введите {code} на GitHub, чтобы подключить этот телефон.",
+  "mobile.open_github": "Скопировать и открыть GitHub"
 }

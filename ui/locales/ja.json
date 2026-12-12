@@ -215,5 +215,16 @@
   "mobile.error.update_pc": "PCのProdPanelを更新してください。",
   "mobile.error.update_phone": "このスマートフォンのProdPanelを更新してください。",
   "mobile.error.bad_message": "PCから予期しない応答がありました。",
-  "mobile.error.bad_link": "ProdPanelのペアリングリンクではありません。"
+  "mobile.error.bad_link": "ProdPanelのペアリングリンクではありません。",
+  "touch.problem.connect": "タップして GitHub に接続",
+  "touch.problem.login_code": "{url} で {code} を入力してください。タップするとページを開き、コードをコピーします。",
+  "touch.problem.reconnect": "GitHub がトークンを拒否しました。タップして再接続します。",
+  "touch.error.login_denied": "GitHub で承認されませんでした。タップしてもう一度試してください。",
+  "touch.error.login_expired": "コードの有効期限が切れました。タップして新しいコードを取得します。",
+  "mobile.github_hint": "アカウントを接続すると、プルリクエスト、レビュー、アクティビティを表示できます。",
+  "mobile.github_hint_pc": "PC から届いた GitHub のデータを表示しています。アカウントを接続すると PC なしでも表示できます。",
+  "mobile.connect": "GitHub に接続",
+  "mobile.disconnect": "切断",
+  "mobile.login_code": "この電話を接続するには GitHub で {code} を入力してください。",
+  "mobile.open_github": "コピーして GitHub を開く"
 }

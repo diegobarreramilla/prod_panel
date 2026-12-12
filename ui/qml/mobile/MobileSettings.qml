@@ -13,6 +13,9 @@ Sheet {
     readonly property Registry registry: Registry {}
     readonly property SyncStatus status: SyncStatus {}
     property bool pairing: false // a link was sent and no answer came yet
+    readonly property var gh: snap.github ?? ({})
+    readonly property var login: gh.login ?? null
+    readonly property string user: snap.github_user ?? ""
 
     onSnapChanged: if (pairing && (pc || snap.pair_error)) pairing = false
     onClosed: link.text = ""
@@ -25,6 +28,40 @@ Sheet {
     function pair(uri) {
         pairing = true
         backend.pair(uri)
+    }
+
+    component Toggle: Item {
+        id: row
+        property alias text: label.text
+        property bool on: false
+        signal toggled()
+        width: parent.width; height: 48
+        PText {
+            id: label
+            theme: root.theme
+            anchors { left: parent.left; right: knob.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            tabular: false; font.pixelSize: 14
+            wrapMode: Text.Wrap; elide: Text.ElideNone
+        }
+        Rectangle { // a switch
+            id: knob
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            width: 46; height: 28; radius: root.theme.corner(14)
+            antialiasing: radius > 0
+            color: row.on ? root.theme.accent : root.theme.track
+            Behavior on color { ColorAnimation { duration: 150 } }
+            Rectangle {
+                x: row.on ? knob.width - width - 3 : 3; y: 3
+                width: 22; height: 22; radius: root.theme.corner(11)
+                antialiasing: radius > 0
+                color: row.on ? root.theme.surface : root.theme.ink2
+                Behavior on x { NumberAnimation { duration: 150 } }
+            }
+            Accessible.role: Accessible.CheckBox
+            Accessible.checked: row.on
+            Accessible.name: label.text
+            TapHandler { margin: 10; onTapped: row.toggled() }
+        }
     }
 
     component Section: PText {
@@ -170,33 +207,75 @@ Sheet {
             }
         }
 
-        Item {
-            width: parent.width; height: 48
+        Section { text: "GitHub" }
+        Column { // the phone's own account: connected, connecting or not
+            width: parent.width
+            spacing: 12
             PText {
                 theme: root.theme
-                anchors { left: parent.left; right: toggle.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                text: root.tr.t("set.private"); tabular: false; font.pixelSize: 14
+                visible: root.user !== ""
+                width: parent.width
+                text: "@" + root.user
+                font.pixelSize: 16; font.weight: Font.Medium; tabular: false
             }
-            Rectangle { // a switch
-                id: toggle
-                readonly property bool on: root.cfg.panel?.private ?? false
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                width: 46; height: 28; radius: root.theme.corner(14)
-                antialiasing: radius > 0
-                color: on ? root.theme.accent : root.theme.track
-                Behavior on color { ColorAnimation { duration: 150 } }
-                Rectangle {
-                    x: toggle.on ? toggle.width - width - 3 : 3; y: 3
-                    width: 22; height: 22; radius: root.theme.corner(11)
-                    antialiasing: radius > 0
-                    color: toggle.on ? root.theme.surface : root.theme.ink2
-                    Behavior on x { NumberAnimation { duration: 150 } }
+            PText {
+                theme: root.theme; secondary: true
+                visible: root.user === ""
+                width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone
+                textFormat: root.login ? Text.StyledText : Text.PlainText
+                // The code is all GitHub sends: letters, digits and a dash.
+                text: root.login ? root.tr.t("mobile.login_code", { code: `<b>${root.login.user_code.replace(/[^\w-]/g, "")}</b>` })
+                    : root.tr.t(root.pc ? "mobile.github_hint_pc" : "mobile.github_hint")
+            }
+            PText {
+                theme: root.theme
+                visible: text !== ""
+                width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone
+                color: root.theme.high
+                text: !root.login && /^login_|^unauthorized$/.test(root.gh.error_code ?? "")
+                    ? root.tr.t("touch." + (root.gh.error_code === "unauthorized" ? "problem.reconnect" : "error." + root.gh.error_code)) : ""
+            }
+            Flow {
+                width: parent.width
+                spacing: 8
+                MChip {
+                    theme: root.theme
+                    visible: root.user === "" && !root.login
+                    text: root.tr.t("mobile.connect")
+                    onPicked: backend.connectGitHub()
                 }
-                Accessible.role: Accessible.CheckBox
-                Accessible.checked: on
-                Accessible.name: root.tr.t("set.private")
-                TapHandler { margin: 10; onTapped: backend.set("panel.private", !toggle.on) }
+                MChip {
+                    theme: root.theme
+                    visible: !!root.login
+                    text: root.tr.t("mobile.open_github")
+                    onPicked: {
+                        clipboard.text = root.login.user_code
+                        clipboard.selectAll()
+                        clipboard.copy()
+                        if (/^https:\/\//.test(root.login.url)) Qt.openUrlExternally(root.login.url)
+                    }
+                }
+                MChip { theme: root.theme; visible: !!root.login; text: root.tr.t("tasks.cancel"); onPicked: backend.cancelGitHub() }
+                MChip {
+                    theme: root.theme
+                    visible: root.user !== "" && !root.login
+                    text: root.tr.t("mobile.disconnect"); tint: root.theme.high
+                    onPicked: backend.disconnectGitHub()
+                }
+            }
+            Toggle { // asked for when connecting
+                visible: root.user === "" && !root.login
+                text: root.tr.t("set.private_repos")
+                on: root.cfg.github?.private ?? false
+                onToggled: backend.set("github.private", !on)
             }
         }
+
+        Toggle {
+            text: root.tr.t("set.private")
+            on: root.cfg.panel?.private ?? false
+            onToggled: backend.set("panel.private", !on)
+        }
     }
+    TextEdit { id: clipboard; visible: false } // Qt Quick's way to the clipboard
 }
