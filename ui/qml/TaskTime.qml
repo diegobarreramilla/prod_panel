@@ -30,7 +30,7 @@ QtObject {
     }
 
     // A word or two for the list: "17:30", "tomorrow", "Fri", "Dec 24".
-    function short(due, now) {
+    function brief(due, now) {
         const d = end(due), n = days(due, now)
         if (n === 0) return timed(due) ? d.toLocaleTimeString(tr.locale, Locale.ShortFormat) : cap(tr.t("time.today"))
         if (n === 1) return cap(tr.t("time.tomorrow"))
@@ -39,7 +39,7 @@ QtObject {
         return tr.locale.toString(d, tr.t("date.short"))
     }
     // The whole date, for the detail: "Friday, December 12, 17:30".
-    function long(due) {
+    function full(due) {
         const d = end(due)
         const day = tr.locale.toString(d, "dddd") + ", " + tr.locale.toString(d, tr.t("date.day"))
         return timed(due) ? day + ", " + d.toLocaleTimeString(tr.locale, Locale.ShortFormat) : day
