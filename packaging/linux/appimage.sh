@@ -36,7 +36,7 @@ cmake -S ui -B build/appimage -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX
 cmake --build build/appimage
 app="$work/AppDir"
 mkdir -p build/ui && cp build/appimage/prodpanel-ui build/ui/prodpanel-ui
-NO_LICENSE=1 NO_AUTOSTART=1 packaging/linux/stage.sh "$app"
+NO_LICENSE=1 NO_AUTOSTART=1 NO_UFW=1 NO_FIREWALLD=1 packaging/linux/stage.sh "$app"
 
 # Bundle the libraries and plugins.
 for t in linuxdeploy linuxdeploy-plugin-qt; do

@@ -25,13 +25,15 @@ Version: $version~$ID$VERSION_ID
 Architecture: amd64
 Maintainer: ProdPanel <noreply@github.com>
 Depends: $libs, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-templates, qml6-module-qtquick-shapes, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, qt6-wayland, git
-Recommends: gnome-keyring | kwalletmanager
+Recommends: gnome-keyring | kwalletmanager, pkexec
 Section: utils
 Priority: optional
 Homepage: https://github.com/diegobarreramilla/prod_panel
 Description: Productivity panel for developers on the desktop
  Shows coding time and GitHub activity on the wallpaper.
 CONTROL
+# Files in /etc are the administrator's: an upgrade keeps their changes.
+(cd "$root" && find etc -type f | sed 's|^|/|') > "$root/DEBIAN/conffiles"
 mkdir -p build
 dpkg-deb --root-owner-group --build "$root" "build/prodpanel_${version}_${ID}${VERSION_ID}_amd64.deb" >/dev/null
 ls build/*.deb

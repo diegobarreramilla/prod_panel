@@ -23,6 +23,7 @@ Requires:       qt6-qtdeclarative
 Requires:       qt6-qtwayland
 Requires:       layer-shell-qt
 Requires:       git
+Recommends:     polkit
 
 # Go binaries carry no build id.
 %global debug_package %{nil}
@@ -39,7 +40,7 @@ export GOFLAGS=-mod=vendor GOTOOLCHAIN=local
 make build CMAKE_FLAGS=-DCMAKE_SKIP_RPATH=ON
 
 %install
-NO_LICENSE=1 packaging/linux/stage.sh %{buildroot} %{_prefix}
+NO_LICENSE=1 NO_UFW=1 packaging/linux/stage.sh %{buildroot} %{_prefix}
 
 %files
 %license LICENSE
@@ -48,6 +49,7 @@ NO_LICENSE=1 packaging/linux/stage.sh %{buildroot} %{_prefix}
 %{_datadir}/applications/prodpanel.desktop
 %{_datadir}/icons/hicolor/256x256/apps/prodpanel.png
 %config(noreplace) %{_sysconfdir}/xdg/autostart/prodpanel.desktop
+%{_prefix}/lib/firewalld/services/prodpanel.xml
 
 %changelog
 * Tue Dec 08 2026 ProdPanel <noreply@github.com> - 0.1.0-1
