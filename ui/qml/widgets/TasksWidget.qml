@@ -66,7 +66,7 @@ Item {
             text: {
                 const t = root.hovered
                 if (!t) return ""
-                return [t.priority > 0 ? root.tr.t("tasks.priority." + t.priority) : "", t.due ? root.when.long(t.due) : ""]
+                return [t.priority > 0 ? root.tr.t("tasks.priority." + t.priority) : "", t.due ? root.when.full(t.due) : ""]
                     .filter(s => s).join(" · ")
             }
         }
@@ -202,7 +202,7 @@ Item {
                         theme: root.theme
                         visible: !row.done && row.modelData.due !== ""
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        text: row.modelData.due ? root.when.short(row.modelData.due, root.ctx.now) : ""
+                        text: row.modelData.due ? root.when.brief(row.modelData.due, root.ctx.now) : ""
                         color: root.when.overdue(row.modelData.due, root.ctx.now) ? root.theme.high : root.theme.ink2
                         font.pixelSize: 11
                     }
