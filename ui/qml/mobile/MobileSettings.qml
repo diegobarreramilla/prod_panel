@@ -264,11 +264,16 @@ Sheet {
                     onPicked: backend.disconnectGitHub()
                 }
             }
-            Toggle { // asked for when connecting
-                visible: root.user === "" && !root.login
+            Toggle { // asked for when connecting: once connected, it connects again
+                visible: !root.login
                 text: root.tr.t("set.private_repos")
                 on: root.cfg.github?.private ?? false
-                onToggled: backend.set("github.private", !on)
+                onToggled: {
+                    backend.set("github.private", !on)
+                    // GitHub grants scopes per login; the current token stays
+                    // until the new one comes.
+                    if (root.user !== "") backend.connectGitHub()
+                }
             }
         }
 
