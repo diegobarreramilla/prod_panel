@@ -58,7 +58,7 @@ jobs:
       - uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          host: linux
+          host: all_os # Qt 6.7+ publishes Android here, not under linux
           target: android
           arch: android_arm64_v8a
           dir: ${{ runner.temp }}
