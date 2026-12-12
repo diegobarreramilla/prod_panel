@@ -24,6 +24,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 	"github.com/diegobarreramilla/prod_panel/internal/tasks"
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
+	"github.com/diegobarreramilla/prod_panel/internal/version"
 )
 
 const (
@@ -522,7 +523,7 @@ func (d *daemon) publish() {
 	focus := buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now))
 	b, err := json.Marshal(Snapshot{
 		Protocol: Protocol,
-		Config:   d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.githubSnapshot(), Tasks: d.tasks,
+		Config:   d.cfg, ConfigError: d.cfgErr, Version: version.Version, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.githubSnapshot(), Tasks: d.tasks,
 		Focus: focus, Phone: d.phoneSnapshot(focus),
 	})
 	if err != nil {

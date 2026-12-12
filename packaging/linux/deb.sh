@@ -3,6 +3,7 @@
 # is for, from the repository, e.g. in a container:
 #   docker run --rm -v $PWD:/src -w /src debian:13 packaging/linux/deb.sh
 set -eu
+# Given (a release), it also goes into the program; else it says "dev".
 version=${VERSION:-0.1.0}
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq

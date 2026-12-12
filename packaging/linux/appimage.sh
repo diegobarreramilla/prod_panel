@@ -31,7 +31,9 @@ cmake --build "$work/lsq/b" --target install
 
 # ProdPanel. No KWindowSystem, so no blur here.
 export GOTOOLCHAIN=auto
-CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o bin/prodpanel ./cmd/prodpanel
+flags="-s -w"
+[ -z "${VERSION:-}" ] || flags="$flags -X github.com/diegobarreramilla/prod_panel/internal/version.Version=$VERSION"
+CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="$flags" -o bin/prodpanel ./cmd/prodpanel
 cmake -S ui -B build/appimage -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$qt;$work/kde"
 cmake --build build/appimage
 app="$work/AppDir"

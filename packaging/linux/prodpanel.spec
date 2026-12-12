@@ -2,7 +2,8 @@
 # Go modules so the build needs no network, as COPR builds:
 #   rpmbuild -ba --define "_sourcedir build" packaging/linux/prodpanel.spec
 Name:           prodpanel
-Version:        0.1.0
+# rpm.sh gives the version; COPR builds from the source package it makes.
+Version:        %{?pp_version}%{!?pp_version:0.1.0}
 Release:        1%{?dist}
 Summary:        Productivity panel for developers on the desktop
 License:        MIT
@@ -37,7 +38,7 @@ Shows coding time and GitHub activity on the wallpaper.
 %build
 export GOFLAGS=-mod=vendor GOTOOLCHAIN=local
 # The binary is used where it is built: no search path for libraries.
-make build CMAKE_FLAGS=-DCMAKE_SKIP_RPATH=ON
+make build %{?pp_version:VERSION=%{pp_version}} CMAKE_FLAGS=-DCMAKE_SKIP_RPATH=ON
 
 %install
 NO_LICENSE=1 NO_UFW=1 packaging/linux/stage.sh %{buildroot} %{_prefix}

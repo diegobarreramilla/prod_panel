@@ -22,6 +22,7 @@ type Snapshot struct {
 	Protocol    int           `json:"protocol"`
 	Config      config.Config `json:"config"`
 	ConfigError string        `json:"config_error"`
+	Version     string        `json:"version"` // see internal/version
 	// UsualRoots are the project folders found without configuring, as "~/...".
 	UsualRoots   []string     `json:"usual_roots"`
 	Focus        Focus        `json:"focus"`

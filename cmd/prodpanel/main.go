@@ -10,9 +10,9 @@ import (
 	"io"
 	"log"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
-	"os/exec"
 	"runtime"
 	"slices"
 	"strings"
@@ -25,6 +25,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/config"
 	"github.com/diegobarreramilla/prod_panel/internal/github"
 	"github.com/diegobarreramilla/prod_panel/internal/ipc"
+	"github.com/diegobarreramilla/prod_panel/internal/version"
 )
 
 const usage = `Uso: prodpanel <orden>
@@ -38,6 +39,7 @@ const usage = `Uso: prodpanel <orden>
   refresh         Consulta GitHub ahora
   task [orden]    Tareas: ls, add, done, undo, rm (prodpanel task help)
   demo            Imprime datos de ejemplo en JSON
+  version         Muestra la versión
 `
 
 func main() {
@@ -69,6 +71,8 @@ func main() {
 			fmt.Print("Pulsa Intro para cerrar.")
 			bufio.NewReader(os.Stdin).ReadString('\n')
 		}
+	case "version", "--version":
+		fmt.Println("ProdPanel", version.Version)
 	case "logout":
 		if err = github.DeleteToken(); err == nil {
 			ipc.Send(ipc.SocketPath(), "reload-token")
