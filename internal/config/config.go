@@ -26,6 +26,11 @@ type Config struct {
 	Panel    Panel    `toml:"panel" json:"panel"`
 	Tasks    Tasks    `toml:"tasks" json:"tasks"`
 	Notify   Notify   `toml:"notifications" json:"notifications"`
+	Phone    Phone    `toml:"phone" json:"phone"`
+}
+
+type Phone struct {
+	Port int `toml:"port" json:"port"`
 }
 
 type General struct {
@@ -158,6 +163,9 @@ func (c *Config) sanitize() {
 	c.Panel.Margin = min(max(c.Panel.Margin, 0), 1000)
 	c.Panel.Columns = min(max(c.Panel.Columns, 0), 8)
 	c.Tasks.KeepHours = min(max(c.Tasks.KeepHours, 0), 24*30)
+	if c.Phone.Port < 1024 || c.Phone.Port > 65535 {
+		c.Phone.Port = 7381
+	}
 	c.Notify.TaskLeadMinutes = min(max(c.Notify.TaskLeadMinutes, 0), 24*60)
 	for _, s := range []*string{&c.Notify.Morning, &c.Notify.Evening} {
 		if _, _, ok := ClockTime(*s); !ok {

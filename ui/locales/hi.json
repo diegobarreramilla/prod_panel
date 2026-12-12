@@ -180,5 +180,29 @@
   "problem.reconnect": "GitHub ने टोकन अस्वीकार किया। फिर से जोड़ने के लिए क्लिक करें।",
   "error.login_denied": "GitHub पर अनुमति नहीं दी गई। फिर कोशिश करने के लिए क्लिक करें।",
   "error.login_expired": "कोड की समय-सीमा खत्म हो गई। नया कोड पाने के लिए क्लिक करें।",
-  "set.private_repos": "निजी रिपॉज़िटरी शामिल करें (जोड़ते समय)"
+  "set.private_repos": "निजी रिपॉज़िटरी शामिल करें (जोड़ते समय)",
+  "page.phone": "फ़ोन",
+  "phone.unavailable": "फ़ोन कनेक्शन उपलब्ध नहीं है: सेवा का लॉग देखें।",
+  "phone.pair_hint": "फ़ोन पर ProdPanel खोलें और QR कोड से जोड़ें।",
+  "phone.pair": "जोड़ें",
+  "phone.scan": "फ़ोन पर ProdPanel से स्कैन करें",
+  "phone.scan_detail": "फ़ोन और यह PC एक ही नेटवर्क या Tailscale पर होने चाहिए। कोड एक बार ही काम करता है।",
+  "phone.cancel": "रद्द करें",
+  "phone.port_error": "पोर्ट {port} पर सुन नहीं सकते: कोई दूसरा प्रोग्राम इसे इस्तेमाल कर रहा है। config.toml में [phone] port बदलें।",
+  "phone.unnamed": "फ़ोन",
+  "phone.unpair": "हटाएँ",
+  "phone.seen": "{when} देखा गया",
+  "phone.now": "अभी",
+  "phone.minutes_ago": {
+    "one": "{n} मिनट पहले",
+    "other": "{n} मिनट पहले"
+  },
+  "phone.hours_ago": {
+    "one": "{n} घंटा पहले",
+    "other": "{n} घंटे पहले"
+  },
+  "phone.days_ago": {
+    "one": "{n} दिन पहले",
+    "other": "{n} दिन पहले"
+  }
 }

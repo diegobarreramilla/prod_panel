@@ -78,6 +78,30 @@ evening = ""        # sin resumen de la tarde
 En Linux usa las notificaciones del escritorio (respetan su «No molestar»); en
 Windows, las del sistema, para las que el instalador registra ProdPanel.
 
+## Teléfono
+
+**Ajustes → Teléfono → Vincular** muestra un código QR que se escanea con la app
+del teléfono. Mientras haya un teléfono vinculado, o uno vinculándose, ProdPanel
+escucha en el puerto 7381 de la red local y de Tailscale; sin teléfonos, el
+puerto está cerrado. Solo atiende a los teléfonos vinculados, con TLS y
+certificados fijados ([PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md)). Otro puerto:
+
+```toml
+[phone]
+port = 7381   # se aplica al reiniciar el servicio
+```
+
+Si el cortafuegos lo bloquea, ábrelo solo para la red local o Tailscale:
+
+```sh
+sudo firewall-cmd --permanent --add-port=7381/tcp && sudo firewall-cmd --reload              # firewalld
+sudo ufw allow from 192.168.0.0/16 to any port 7381 proto tcp                                  # ufw, LAN
+sudo ufw allow in on tailscale0 to any port 7381 proto tcp                                     # ufw, Tailscale
+```
+
+En Windows, la primera vez que ProdPanel abre el puerto el sistema pregunta si
+lo permite: marca solo **Redes privadas**.
+
 ## Si los enlaces no abren el navegador
 
 Con un navegador Flatpak, mira `journalctl --user -e` tras hacer clic. Si dice
@@ -100,4 +124,5 @@ Con un navegador Flatpak, mira `journalctl --user -e` tras hacer clic. Si dice
 | Configuración | `~/.config/prodpanel/config.toml` |
 | Horas y caché de GitHub | `~/.local/share/prodpanel/prodpanel.db` |
 | Token | Llavero del sistema, servicio `prodpanel` |
+| Certificado del PC y teléfonos vinculados | `~/.local/share/prodpanel/remote/` |
 | Registros | `journalctl --user -u prodpanel -u prodpanel-ui` |

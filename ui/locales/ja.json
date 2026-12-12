@@ -172,5 +172,26 @@
   "problem.reconnect": "GitHub がトークンを拒否しました。クリックして再接続。",
   "error.login_denied": "GitHub で承認されませんでした。クリックして再試行。",
   "error.login_expired": "コードの有効期限が切れました。クリックして新しいコードを取得。",
-  "set.private_repos": "プライベートリポジトリを含める（接続時）"
+  "set.private_repos": "プライベートリポジトリを含める（接続時）",
+  "page.phone": "スマートフォン",
+  "phone.unavailable": "スマートフォン接続は利用できません。サービスのログを確認してください。",
+  "phone.pair_hint": "スマートフォンで ProdPanel を開き、QR コードでペアリングします。",
+  "phone.pair": "ペアリング",
+  "phone.scan": "スマートフォンの ProdPanel で読み取る",
+  "phone.scan_detail": "スマートフォンとこの PC は同じネットワークか Tailscale 上にある必要があります。コードは一度だけ使えます。",
+  "phone.cancel": "キャンセル",
+  "phone.port_error": "ポート {port} で待ち受けできません。別のプログラムが使用中です。config.toml の [phone] port を変更してください。",
+  "phone.unnamed": "スマートフォン",
+  "phone.unpair": "ペアリング解除",
+  "phone.seen": "{when}に接続",
+  "phone.now": "たった今",
+  "phone.minutes_ago": {
+    "other": "{n} 分前"
+  },
+  "phone.hours_ago": {
+    "other": "{n} 時間前"
+  },
+  "phone.days_ago": {
+    "other": "{n} 日前"
+  }
 }

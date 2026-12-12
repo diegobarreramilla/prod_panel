@@ -172,5 +172,26 @@
   "problem.reconnect": "GitHub가 토큰을 거부했습니다. 클릭해 다시 연결하세요.",
   "error.login_denied": "GitHub에서 승인되지 않았습니다. 클릭해 다시 시도하세요.",
   "error.login_expired": "코드가 만료되었습니다. 클릭해 새 코드를 받으세요.",
-  "set.private_repos": "비공개 저장소 포함 (연결 시)"
+  "set.private_repos": "비공개 저장소 포함 (연결 시)",
+  "page.phone": "휴대폰",
+  "phone.unavailable": "휴대폰 연결을 사용할 수 없습니다. 서비스 로그를 확인하세요.",
+  "phone.pair_hint": "휴대폰에서 ProdPanel을 열고 QR 코드로 연결하세요.",
+  "phone.pair": "연결",
+  "phone.scan": "휴대폰의 ProdPanel로 스캔하세요",
+  "phone.scan_detail": "휴대폰과 이 PC가 같은 네트워크나 Tailscale에 있어야 합니다. 코드는 한 번만 쓸 수 있습니다.",
+  "phone.cancel": "취소",
+  "phone.port_error": "포트 {port}에서 수신할 수 없습니다. 다른 프로그램이 사용 중입니다. config.toml의 [phone] port를 바꾸세요.",
+  "phone.unnamed": "휴대폰",
+  "phone.unpair": "연결 해제",
+  "phone.seen": "{when} 접속",
+  "phone.now": "방금",
+  "phone.minutes_ago": {
+    "other": "{n}분 전"
+  },
+  "phone.hours_ago": {
+    "other": "{n}시간 전"
+  },
+  "phone.days_ago": {
+    "other": "{n}일 전"
+  }
 }

@@ -81,3 +81,8 @@ evening = "18:30"
 github_ci = true
 github_reviews = true
 github_merged = true
+
+[phone]
+# TCP port where paired phones connect. ProdPanel only listens while a phone
+# is paired or being paired. Changing it takes effect after a restart.
+port = 7381

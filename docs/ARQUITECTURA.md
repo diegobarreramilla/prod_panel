@@ -4,6 +4,8 @@
  archivos, .git (inotify) ─┐
  estado de VS Code (30 s) ─┼─► prodpanel daemon ──socket Unix──► prodpanel-ui
  GitHub GraphQL (2 min) ───┘     (Go, SQLite)       (JSON)      (Qt Quick)
+                                      │
+                                      └──TLS, puerto 7381──► teléfonos vinculados
 ```
 
 | Paquete | Responsabilidad |
@@ -15,6 +17,7 @@
 | `internal/hlc` | Reloj lógico híbrido: ordena los cambios entre dispositivos |
 | `internal/notify` | Avisos: D-Bus en Linux, *toasts* en Windows |
 | `internal/i18n` | Los textos de `ui/locales` para lo que dice el daemon |
+| `internal/remote` | Teléfonos: vinculación por QR, TLS fijado y sincronía ([PROTOCOLO_MOVIL.md](PROTOCOLO_MOVIL.md)) |
 | `internal/ipc` | Socket |
 | `internal/app` | Une todo; un único bucle es dueño del estado |
 | `ui/` | Ventana, conexión y QML |
@@ -36,6 +39,8 @@ se desincroniza. El cliente puede enviar:
 | `task done 4`, `task undo 4`, `task delete 4` | La completa, la reabre o la borra |
 | `notice done task:<uid>`, `notice snooze task:<uid>` | Lo que llega de los botones de un aviso |
 | `login`, `login cancel` | Conecta GitHub: el código a escribir en github.com llega en `github.login` |
+| `pair start`, `pair cancel` | Abre o cierra una vinculación; el QR llega en `phone.pairing` |
+| `unpair <id>` | Olvida un teléfono y corta su conexión |
 
 El estado lleva `protocol` (hoy 1), que sube cuando un cliente antiguo ya no
 lo entendería; así el teléfono y el PC pueden pedir que se actualice el otro.

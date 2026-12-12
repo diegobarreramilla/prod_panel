@@ -180,5 +180,29 @@
   "problem.reconnect": "O GitHub recusou o token. Clique para conectar de novo.",
   "error.login_denied": "O GitHub não foi autorizado. Clique para tentar de novo.",
   "error.login_expired": "O código expirou. Clique para pedir outro.",
-  "set.private_repos": "Incluir repositórios privados (ao conectar)"
+  "set.private_repos": "Incluir repositórios privados (ao conectar)",
+  "page.phone": "Telefone",
+  "phone.unavailable": "A conexão com o telefone não está disponível: veja o registro do serviço.",
+  "phone.pair_hint": "Abra o ProdPanel no telefone e vincule-o com um código QR.",
+  "phone.pair": "Vincular",
+  "phone.scan": "Escaneie com o ProdPanel no telefone",
+  "phone.scan_detail": "O telefone e este PC devem estar na mesma rede ou no Tailscale. O código vale uma vez.",
+  "phone.cancel": "Cancelar",
+  "phone.port_error": "Não é possível escutar na porta {port}: outro programa a usa. Mude [phone] port no config.toml.",
+  "phone.unnamed": "Telefone",
+  "phone.unpair": "Desvincular",
+  "phone.seen": "visto {when}",
+  "phone.now": "agora",
+  "phone.minutes_ago": {
+    "one": "há {n} min",
+    "other": "há {n} min"
+  },
+  "phone.hours_ago": {
+    "one": "há {n} hora",
+    "other": "há {n} horas"
+  },
+  "phone.days_ago": {
+    "one": "há {n} dia",
+    "other": "há {n} dias"
+  }
 }

@@ -20,6 +20,7 @@ import (
 	"github.com/diegobarreramilla/prod_panel/internal/i18n"
 	"github.com/diegobarreramilla/prod_panel/internal/ipc"
 	"github.com/diegobarreramilla/prod_panel/internal/notify"
+	"github.com/diegobarreramilla/prod_panel/internal/remote"
 	"github.com/diegobarreramilla/prod_panel/internal/store"
 	"github.com/diegobarreramilla/prod_panel/internal/tracker"
 )
@@ -60,6 +61,8 @@ type daemon struct {
 	notifier     notify.Notifier
 	notes        noticeState
 	tr           *i18n.Texts // for notifications
+	phone        *remote.Server
+	pairQR       []string // of the pairing in progress
 }
 
 // activity is a signal from the trackers; git means there may be a new commit.
@@ -117,6 +120,11 @@ func Run(ctx context.Context) error {
 		}
 	})
 	defer d.notifier.Close()
+	pushes, phoneChanged := make(chan pushRequest), make(chan struct{}, 1)
+	d.startPhone(pushes, phoneChanged)
+	if d.phone != nil {
+		defer d.phone.Close()
+	}
 	if b := d.st.Get(cacheKey); b != nil {
 		var c github.Data
 		if json.Unmarshal(b, &c) == nil {
@@ -211,6 +219,9 @@ func Run(ctx context.Context) error {
 			d.countCommits() // also rolls over at midnight
 			check()
 			d.purgeTasks(time.Now())
+			if d.phone != nil {
+				d.phone.Expire(time.Now())
+			}
 			d.publish()
 		case r := <-checked:
 			d.unpushed.finish(r)
@@ -242,6 +253,8 @@ func Run(ctx context.Context) error {
 					go runLogin(lctx, loginGen, loginScope(d.cfg.GitHub.Private), logins)
 				}
 				d.publish()
+			case d.phoneCommand(c, time.Now()):
+				d.publish()
 			case strings.HasPrefix(c, "notice "):
 				f := strings.Fields(c)
 				if len(f) == 3 {
@@ -269,6 +282,12 @@ func Run(ctx context.Context) error {
 			remind()
 		case <-reminder.C:
 			remind()
+		case r := <-pushes:
+			r.reply <- d.mergeFromPhone(r.tasks)
+			d.publish()
+			remind()
+		case <-phoneChanged:
+			d.publish()
 		case e := <-logins:
 			if e.gen != loginGen {
 				continue // replaced or cancelled
@@ -469,10 +488,11 @@ func (d *daemon) publish() {
 	if err != nil {
 		log.Printf("store: %v", err)
 	}
+	focus := buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now))
 	b, err := json.Marshal(Snapshot{
 		Protocol: Protocol,
 		Config:   d.cfg, ConfigError: d.cfgErr, UsualRoots: usualRoots(), CommitsToday: d.commits, Unpushed: d.unpushed.list(), GitHub: d.gh, Tasks: d.tasks,
-		Focus: buildFocus(sessions, now, d.cfg.Tracking.DailyGoalHours, d.sess.Current(now)),
+		Focus: focus, Phone: d.phoneSnapshot(focus),
 	})
 	if err != nil {
 		log.Printf("snapshot: %v", err)

@@ -180,5 +180,29 @@
   "problem.reconnect": "GitHub a refusé le jeton. Cliquez pour vous reconnecter.",
   "error.login_denied": "GitHub n’a pas été autorisé. Cliquez pour réessayer.",
   "error.login_expired": "Le code a expiré. Cliquez pour en obtenir un autre.",
-  "set.private_repos": "Inclure les dépôts privés (à la connexion)"
+  "set.private_repos": "Inclure les dépôts privés (à la connexion)",
+  "page.phone": "Téléphone",
+  "phone.unavailable": "La connexion au téléphone n’est pas disponible : consultez le journal du service.",
+  "phone.pair_hint": "Ouvrez ProdPanel sur le téléphone et associez-le avec un code QR.",
+  "phone.pair": "Associer",
+  "phone.scan": "Scannez avec ProdPanel sur le téléphone",
+  "phone.scan_detail": "Le téléphone et ce PC doivent être sur le même réseau ou sur Tailscale. Le code ne sert qu’une fois.",
+  "phone.cancel": "Annuler",
+  "phone.port_error": "Impossible d’écouter sur le port {port} : un autre programme l’utilise. Changez [phone] port dans config.toml.",
+  "phone.unnamed": "Téléphone",
+  "phone.unpair": "Dissocier",
+  "phone.seen": "vu {when}",
+  "phone.now": "à l’instant",
+  "phone.minutes_ago": {
+    "one": "il y a {n} min",
+    "other": "il y a {n} min"
+  },
+  "phone.hours_ago": {
+    "one": "il y a {n} heure",
+    "other": "il y a {n} heures"
+  },
+  "phone.days_ago": {
+    "one": "il y a {n} jour",
+    "other": "il y a {n} jours"
+  }
 }
