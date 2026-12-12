@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -67,7 +68,7 @@ func TestOwnGitHub(t *testing.T) {
 	if s.GitHub.Status != "ok" || s.GitHub.Login != nil {
 		t.Fatalf("%+v", s.GitHub)
 	}
-	if fi, err := os.Stat(filepath.Join(dir, tokenFile)); err != nil || fi.Mode().Perm() != 0o600 {
+	if fi, err := os.Stat(filepath.Join(dir, tokenFile)); err != nil || fi.Mode().Perm() != 0o600 && runtime.GOOS != "windows" { // no Unix modes there
 		t.Fatal(fi, err)
 	}
 	if b, _ := os.ReadFile(filepath.Join(dir, "widget.json")); !strings.Contains(string(b), `"ci_failing":1`) {
