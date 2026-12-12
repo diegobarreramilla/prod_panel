@@ -64,3 +64,17 @@ private = false
 keep_hours = 3
 # Tasks shown: today, week, month (due by the end of it, or overdue) or all.
 view = "all"
+
+[notifications]
+enabled = true
+# Minutes of warning before a task with a time is due. 0 = only when due.
+task_lead_minutes = 15
+# Summaries: in the morning, the tasks for today; in the evening, the work not
+# pushed yet. As "HH:MM"; "" = none.
+morning = "09:00"
+evening = "18:30"
+# GitHub: a check failing on your pull request, a review requested from you,
+# a pull request of yours merged.
+github_ci = true
+github_reviews = true
+github_merged = true

@@ -136,5 +136,45 @@
   "tasks.keep_forever": "Hasta borrarlas",
   "set.tasks_keep": "Mantener tareas hechas",
   "time.tomorrow": "mañana",
-  "date.short": "d MMM"
+  "date.short": "d MMM",
+  "notify.done": "Hecha",
+  "notify.snooze": "En 15 min",
+  "notify.task_due": "Vence ahora",
+  "notify.task_late": "Venció a las {time}",
+  "notify.task_soon": "Vence a las {time}",
+  "notify.task_snoozed": "Te lo recuerdo de nuevo",
+  "notify.morning": "Tu día",
+  "notify.ci_failed": "Falló la CI",
+  "notify.review": "{author} te pide una review",
+  "notify.merged": "PR aceptado",
+  "page.notifications": "Avisos",
+  "set.notify": "Mostrar avisos",
+  "set.notify_lead": "Avisar antes de una tarea",
+  "set.notify_morning": "Resumen de la mañana",
+  "set.notify_evening": "Resumen de la tarde",
+  "set.notify_ci": "Falla la CI de un PR mío",
+  "set.notify_reviews": "Me piden una review",
+  "set.notify_merged": "Aceptan un PR mío",
+  "set.notify_at_due": "Al vencer",
+  "common.off": "No",
+  "notify.morning_today": {
+    "one": "{n} para hoy",
+    "other": "{n} para hoy"
+  },
+  "notify.morning_overdue": {
+    "one": "{n} vencida",
+    "other": "{n} vencidas"
+  },
+  "notify.evening": {
+    "one": "{n} proyecto sin subir",
+    "other": "{n} proyectos sin subir"
+  },
+  "notify.tasks_many": {
+    "one": "{n} tarea te espera",
+    "other": "{n} tareas te esperan"
+  },
+  "notify.github_many": {
+    "one": "{n} novedad en GitHub",
+    "other": "{n} novedades en GitHub"
+  }
 }

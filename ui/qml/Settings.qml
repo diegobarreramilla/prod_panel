@@ -20,6 +20,7 @@ ApplicationWindow {
         { id: "layout", file: "LayoutPage.qml", preview: true },
         { id: "content", file: "ContentPage.qml", preview: true },
         { id: "tracking", file: "TrackingPage.qml" },
+        { id: "notifications", file: "NotificationsPage.qml" },
         { id: "language", file: "LanguagePage.qml" }
     ].concat(backend.standalone ? [{ id: "system", file: "SystemPage.qml" }] : [])
 

@@ -133,5 +133,40 @@
   "tasks.keep_forever": "直到删除",
   "set.tasks_keep": "保留已完成任务",
   "time.tomorrow": "明天",
-  "date.short": "M月d日"
+  "date.short": "M月d日",
+  "notify.done": "完成",
+  "notify.snooze": "15 分钟后",
+  "notify.task_due": "现在到期",
+  "notify.task_late": "已于 {time} 到期",
+  "notify.task_soon": "{time} 到期",
+  "notify.task_snoozed": "再次提醒",
+  "notify.morning": "你的一天",
+  "notify.ci_failed": "CI 失败",
+  "notify.review": "{author} 请你审查",
+  "notify.merged": "PR 已合并",
+  "page.notifications": "通知",
+  "set.notify": "显示通知",
+  "set.notify_lead": "任务到期前提醒",
+  "set.notify_morning": "早间摘要",
+  "set.notify_evening": "晚间摘要",
+  "set.notify_ci": "我的 PR 的 CI 失败",
+  "set.notify_reviews": "有人请我审查",
+  "set.notify_merged": "我的 PR 被合并",
+  "set.notify_at_due": "到期时",
+  "common.off": "关",
+  "notify.morning_today": {
+    "other": "今天 {n} 项"
+  },
+  "notify.morning_overdue": {
+    "other": "{n} 项已逾期"
+  },
+  "notify.evening": {
+    "other": "{n} 个项目未推送"
+  },
+  "notify.tasks_many": {
+    "other": "{n} 项任务等着你"
+  },
+  "notify.github_many": {
+    "other": "GitHub 上有 {n} 条新动态"
+  }
 }

@@ -136,5 +136,45 @@
   "tasks.keep_forever": "Bis gelöscht",
   "set.tasks_keep": "Erledigte Aufgaben behalten",
   "time.tomorrow": "morgen",
-  "date.short": "d. MMM"
+  "date.short": "d. MMM",
+  "notify.done": "Erledigt",
+  "notify.snooze": "In 15 Min.",
+  "notify.task_due": "Jetzt fällig",
+  "notify.task_late": "War um {time} fällig",
+  "notify.task_soon": "Fällig um {time}",
+  "notify.task_snoozed": "Erneute Erinnerung",
+  "notify.morning": "Dein Tag",
+  "notify.ci_failed": "CI fehlgeschlagen",
+  "notify.review": "{author} bittet um dein Review",
+  "notify.merged": "Pull Request gemergt",
+  "page.notifications": "Mitteilungen",
+  "set.notify": "Mitteilungen anzeigen",
+  "set.notify_lead": "Vor einer Aufgabe erinnern",
+  "set.notify_morning": "Zusammenfassung am Morgen",
+  "set.notify_evening": "Zusammenfassung am Abend",
+  "set.notify_ci": "CI eines meiner PRs schlägt fehl",
+  "set.notify_reviews": "Ein Review wird von mir erbeten",
+  "set.notify_merged": "Ein PR von mir wird gemergt",
+  "set.notify_at_due": "Bei Fälligkeit",
+  "common.off": "Aus",
+  "notify.morning_today": {
+    "one": "{n} für heute",
+    "other": "{n} für heute"
+  },
+  "notify.morning_overdue": {
+    "one": "{n} überfällig",
+    "other": "{n} überfällig"
+  },
+  "notify.evening": {
+    "one": "{n} Projekt nicht gepusht",
+    "other": "{n} Projekte nicht gepusht"
+  },
+  "notify.tasks_many": {
+    "one": "{n} Aufgabe wartet",
+    "other": "{n} Aufgaben warten"
+  },
+  "notify.github_many": {
+    "one": "{n} Neuigkeit auf GitHub",
+    "other": "{n} Neuigkeiten auf GitHub"
+  }
 }

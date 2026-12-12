@@ -66,7 +66,7 @@ Hoy una tarea tiene un `id` entero, que solo es único en un equipo.
   siempre tendrán la misma versión instalada: el que vea una versión mayor que la
   suya pide actualizar, en lugar de fallar sin explicar por qué.
 
-## Fase 1 · Avisos en el escritorio (M)
+## Fase 1 · Avisos en el escritorio (M) — hecha
 
 En el **daemon**, que siempre está en marcha (la UI puede no estarlo).
 
@@ -80,9 +80,11 @@ En el **daemon**, que siempre está en marcha (la UI puede no estarlo).
     segunda iteración.
   - **Textos:** el daemon lee los mismos `ui/locales/*.json` que la interfaz
     (incrustados en el binario), con las mismas reglas de plural.
-- **Programación sin sondeo:** un solo temporizador apunta al próximo aviso
-  (fecha límite − antelación, fecha límite, resumen de la mañana, de la tarde) y
-  se recalcula cuando cambian las tareas o la configuración.
+- **Un solo temporizador** apunta al próximo aviso (fecha límite − antelación,
+  fecha límite, resumen de la mañana, de la tarde) y se recalcula cuando cambian
+  las tareas o la configuración. Espera como mucho un minuto: los temporizadores
+  se detienen mientras el equipo duerme, y así ningún aviso llega más tarde que
+  eso tras despertar.
 - **Sin repetir:** lo ya avisado se guarda en `kv`. Al arrancar, lo que venció con
   el equipo apagado se avisa una sola vez, agrupado.
 - **Agrupar:** si coinciden más de tres, un único aviso ("4 tareas vencen hoy").

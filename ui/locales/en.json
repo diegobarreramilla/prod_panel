@@ -136,5 +136,45 @@
   "tasks.keep_forever": "Until deleted",
   "set.tasks_keep": "Keep completed tasks",
   "time.tomorrow": "tomorrow",
-  "date.short": "MMM d"
+  "date.short": "MMM d",
+  "notify.done": "Done",
+  "notify.snooze": "In 15 min",
+  "notify.task_due": "Due now",
+  "notify.task_late": "Was due at {time}",
+  "notify.task_soon": "Due at {time}",
+  "notify.task_snoozed": "Reminding you again",
+  "notify.morning": "Your day",
+  "notify.ci_failed": "Checks failed",
+  "notify.review": "{author} asks for your review",
+  "notify.merged": "Pull request merged",
+  "page.notifications": "Notifications",
+  "set.notify": "Show notifications",
+  "set.notify_lead": "Warn before a task",
+  "set.notify_morning": "Morning summary",
+  "set.notify_evening": "Evening summary",
+  "set.notify_ci": "Checks fail on my pull request",
+  "set.notify_reviews": "A review is requested from me",
+  "set.notify_merged": "My pull request is merged",
+  "set.notify_at_due": "When due",
+  "common.off": "Off",
+  "notify.morning_today": {
+    "one": "{n} for today",
+    "other": "{n} for today"
+  },
+  "notify.morning_overdue": {
+    "one": "{n} overdue",
+    "other": "{n} overdue"
+  },
+  "notify.evening": {
+    "one": "{n} project not pushed",
+    "other": "{n} projects not pushed"
+  },
+  "notify.tasks_many": {
+    "one": "{n} task needs you",
+    "other": "{n} tasks need you"
+  },
+  "notify.github_many": {
+    "one": "{n} update on GitHub",
+    "other": "{n} updates on GitHub"
+  }
 }

@@ -59,6 +59,25 @@ keep_hours = 3
 view = "all"
 ```
 
+## Avisos
+
+El servicio avisa aunque el panel esté cerrado: antes de que venza una tarea con
+hora (con los botones **Hecha** y **En 15 min**), un resumen por la mañana con las
+tareas del día y otro por la tarde con el trabajo sin subir, y de GitHub: una CI
+que falla en tus PR, una review que te piden o un PR tuyo aceptado. Lo que venció
+con el equipo apagado se avisa una vez al encenderlo; si son más de tres, en un
+solo aviso. Se ajusta en **Ajustes → Avisos**; cualquier otra hora, aquí:
+
+```toml
+[notifications]
+task_lead_minutes = 15
+morning = "08:30"
+evening = ""        # sin resumen de la tarde
+```
+
+En Linux usa las notificaciones del escritorio (respetan su «No molestar»); en
+Windows, las del sistema, para las que el instalador registra ProdPanel.
+
 ## Si los enlaces no abren el navegador
 
 Con un navegador Flatpak, mira `journalctl --user -e` tras hacer clic. Si dice

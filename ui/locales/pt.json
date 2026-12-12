@@ -136,5 +136,45 @@
   "tasks.keep_forever": "Até excluir",
   "set.tasks_keep": "Manter tarefas concluídas",
   "time.tomorrow": "amanhã",
-  "date.short": "d MMM"
+  "date.short": "d MMM",
+  "notify.done": "Feita",
+  "notify.snooze": "Em 15 min",
+  "notify.task_due": "Vence agora",
+  "notify.task_late": "Venceu às {time}",
+  "notify.task_soon": "Vence às {time}",
+  "notify.task_snoozed": "Lembrando de novo",
+  "notify.morning": "Seu dia",
+  "notify.ci_failed": "A CI falhou",
+  "notify.review": "{author} pede sua revisão",
+  "notify.merged": "PR aceito",
+  "page.notifications": "Avisos",
+  "set.notify": "Mostrar avisos",
+  "set.notify_lead": "Avisar antes de uma tarefa",
+  "set.notify_morning": "Resumo da manhã",
+  "set.notify_evening": "Resumo da tarde",
+  "set.notify_ci": "A CI de um PR meu falha",
+  "set.notify_reviews": "Pedem minha revisão",
+  "set.notify_merged": "Aceitam um PR meu",
+  "set.notify_at_due": "No prazo",
+  "common.off": "Não",
+  "notify.morning_today": {
+    "one": "{n} para hoje",
+    "other": "{n} para hoje"
+  },
+  "notify.morning_overdue": {
+    "one": "{n} atrasada",
+    "other": "{n} atrasadas"
+  },
+  "notify.evening": {
+    "one": "{n} projeto sem enviar",
+    "other": "{n} projetos sem enviar"
+  },
+  "notify.tasks_many": {
+    "one": "{n} tarefa espera você",
+    "other": "{n} tarefas esperam você"
+  },
+  "notify.github_many": {
+    "one": "{n} novidade no GitHub",
+    "other": "{n} novidades no GitHub"
+  }
 }

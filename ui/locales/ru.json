@@ -139,5 +139,50 @@
   "tasks.keep_forever": "Пока не удалю",
   "set.tasks_keep": "Хранить выполненные задачи",
   "time.tomorrow": "завтра",
-  "date.short": "d MMM"
+  "date.short": "d MMM",
+  "notify.done": "Готово",
+  "notify.snooze": "Через 15 мин",
+  "notify.task_due": "Срок сейчас",
+  "notify.task_late": "Срок истёк в {time}",
+  "notify.task_soon": "Срок в {time}",
+  "notify.task_snoozed": "Напоминаю ещё раз",
+  "notify.morning": "Ваш день",
+  "notify.ci_failed": "CI не прошла",
+  "notify.review": "{author} просит ваше ревью",
+  "notify.merged": "Pull request принят",
+  "page.notifications": "Уведомления",
+  "set.notify": "Показывать уведомления",
+  "set.notify_lead": "Предупреждать о задаче",
+  "set.notify_morning": "Утренняя сводка",
+  "set.notify_evening": "Вечерняя сводка",
+  "set.notify_ci": "CI моего PR не проходит",
+  "set.notify_reviews": "Меня просят о ревью",
+  "set.notify_merged": "Мой PR приняли",
+  "set.notify_at_due": "В срок",
+  "common.off": "Нет",
+  "notify.morning_today": {
+    "one": "{n} на сегодня",
+    "few": "{n} на сегодня",
+    "many": "{n} на сегодня"
+  },
+  "notify.morning_overdue": {
+    "one": "{n} просрочена",
+    "few": "{n} просрочены",
+    "many": "{n} просрочено"
+  },
+  "notify.evening": {
+    "one": "{n} проект не отправлен",
+    "few": "{n} проекта не отправлены",
+    "many": "{n} проектов не отправлено"
+  },
+  "notify.tasks_many": {
+    "one": "{n} задача ждёт вас",
+    "few": "{n} задачи ждут вас",
+    "many": "{n} задач ждут вас"
+  },
+  "notify.github_many": {
+    "one": "{n} новость на GitHub",
+    "few": "{n} новости на GitHub",
+    "many": "{n} новостей на GitHub"
+  }
 }

@@ -133,5 +133,40 @@
   "tasks.keep_forever": "削除するまで",
   "set.tasks_keep": "完了したタスクを残す",
   "time.tomorrow": "明日",
-  "date.short": "M月d日"
+  "date.short": "M月d日",
+  "notify.done": "完了",
+  "notify.snooze": "15 分後",
+  "notify.task_due": "今が期限",
+  "notify.task_late": "{time} が期限でした",
+  "notify.task_soon": "期限は {time}",
+  "notify.task_snoozed": "もう一度お知らせします",
+  "notify.morning": "今日の予定",
+  "notify.ci_failed": "CI が失敗しました",
+  "notify.review": "{author} さんがレビューを依頼",
+  "notify.merged": "PR がマージされました",
+  "page.notifications": "通知",
+  "set.notify": "通知を表示",
+  "set.notify_lead": "タスクの前に知らせる",
+  "set.notify_morning": "朝のまとめ",
+  "set.notify_evening": "夕方のまとめ",
+  "set.notify_ci": "自分の PR の CI が失敗",
+  "set.notify_reviews": "レビューを依頼される",
+  "set.notify_merged": "自分の PR がマージされる",
+  "set.notify_at_due": "期限時",
+  "common.off": "オフ",
+  "notify.morning_today": {
+    "other": "今日 {n} 件"
+  },
+  "notify.morning_overdue": {
+    "other": "{n} 件が期限切れ"
+  },
+  "notify.evening": {
+    "other": "{n} 件のプロジェクトが未プッシュ"
+  },
+  "notify.tasks_many": {
+    "other": "{n} 件のタスクがあります"
+  },
+  "notify.github_many": {
+    "other": "GitHub に {n} 件の更新"
+  }
 }

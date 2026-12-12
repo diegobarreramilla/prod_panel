@@ -13,6 +13,8 @@
 | `internal/github` | Consulta GraphQL y token |
 | `internal/store` | SQLite: sesiones, tareas y caché |
 | `internal/hlc` | Reloj lógico híbrido: ordena los cambios entre dispositivos |
+| `internal/notify` | Avisos: D-Bus en Linux, *toasts* en Windows |
+| `internal/i18n` | Los textos de `ui/locales` para lo que dice el daemon |
 | `internal/ipc` | Socket |
 | `internal/app` | Une todo; un único bucle es dueño del estado |
 | `ui/` | Ventana, conexión y QML |
@@ -32,6 +34,7 @@ se desincroniza. El cliente puede enviar:
 | `task add {"text":"…","priority":3,"due":"2026-12-24T17:00"}` | Añade una tarea (`priority` 0–3; `due` vacío, fecha o fecha y hora locales) |
 | `task edit {"id":4,…}` | Cambia texto, prioridad y fecha |
 | `task done 4`, `task undo 4`, `task delete 4` | La completa, la reabre o la borra |
+| `notice done task:<uid>`, `notice snooze task:<uid>` | Lo que llega de los botones de un aviso |
 
 El estado lleva `protocol` (hoy 1), que sube cuando un cliente antiguo ya no
 lo entendería; así el teléfono y el PC pueden pedir que se actualice el otro.
