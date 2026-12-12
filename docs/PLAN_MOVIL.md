@@ -22,7 +22,9 @@ Hecho en el escritorio, cada fase en su rama, sin subir y sin fusionar todavía:
 | 3 | `fix/task-time`, `feat/phone-github` | La hora de las tareas con un toque; la cuenta de GitHub propia del teléfono |
 | 5 | `feat/android-release` | El paquete para Play, licencias, copias de seguridad, CI (`docs/PUBLICAR_ANDROID.md`) |
 
-Se fusionan en ese orden, con commits de fusión (`docs/CONTRIBUIR.md`).
+Están fusionadas en ese orden en la rama de bloque `feat/phone-app`, junto con
+`fix/phone-firewall`, `feat/mobile-layout` y las ramas de `docs/MEJORAS.md`, que
+llega a `main` en un solo PR (`docs/CONTRIBUIR.md`).
 
 **Fase 3, prototipo de riesgo: superado.** El núcleo Go (`internal/mobile`)
 se carga dentro de una app Qt para Android (`ui/mobile/`) y funciona: crea y
@@ -402,7 +404,7 @@ android/                lo propio de Android: manifiesto, iconos, el widget
 
 ## Orden de trabajo
 
-Una rama por fase, apiladas y fusionadas en orden:
+Una rama de tema por fase, fusionadas en orden en la rama de bloque:
 
 1. `feat/task-sync-model`: fase 0 (hecha).
 2. `feat/notifications`: fase 1 (hecha). Es útil por sí sola, aunque no exista el móvil.

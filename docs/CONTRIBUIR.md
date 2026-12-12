@@ -1,31 +1,47 @@
 # Ramas y pull requests
 
 - `main`: lo publicado. No se trabaja directamente en ella.
-- `feat/…`, `fix/…`, `docs/…`: una rama por cambio.
+- **Rama de bloque** (`feat/…`, `fix/…`, `docs/…`): un conjunto de cambios que
+  tiene sentido junto (una fase del plan, un grupo de mejoras). Es la única que
+  se sube y tiene **un solo PR**.
+- **Ramas de tema**: una por cambio, como siempre, pero **solo en local**. Se
+  fusionan en la rama de bloque y nunca se suben.
 - Commits en inglés, con [Conventional Commits](https://www.conventionalcommits.org):
   `feat: …`, `fix: …`, `docs: …`.
 
-## Un cambio
+## Un bloque
 
 ```sh
 git switch main && git pull
-git switch -c feat/mi-cambio
+git switch -c feat/bloque              # la rama que tendrá el PR
+
+git switch -c feat/un-cambio           # tema, solo local
 # … trabajo, make test, commit …
-git push -u origin HEAD        # GitHub responde con el enlace para abrir el PR
+git switch feat/bloque
+git merge --no-ff feat/un-cambio       # commit de fusión: el tema queda agrupado
+git branch -d feat/un-cambio
+# … más temas igual …
+
+make test
+git push -u origin HEAD                # GitHub responde con el enlace del PR
 ```
 
-Si la rama tiene un solo commit, GitHub rellena con él el título y la descripción.
+Un cambio pequeño puede ir como commit directo en la rama de bloque, sin rama
+de tema.
 
-## Cambios que dependen unos de otros
+`git log --first-parent` en la rama de bloque (y en `main` una vez fusionada)
+muestra un commit por tema; los detalles siguen dentro.
 
-Cada rama sale de la anterior y su PR apunta a ella, para que solo muestre lo suyo:
+## Cuándo abrir el PR
 
-```
-main ← mvp ← feat/uno ← feat/dos
-```
+Cuando el bloque está terminado y probado: `make test` pasa y, si toca el
+teléfono o Windows, se ha probado en el aparato real. Mientras tanto, el bloque
+sigue creciendo en local.
 
-Se fusionan **en orden**, con «Create a merge commit». Al borrar la rama ya
-fusionada, GitHub cambia solo el destino del siguiente PR. Con «squash» los commits
-cambian de identidad y la rama siguiente entra en conflicto.
+## Fusionar
 
-Para corregir una rama de en medio: `git switch feat/dos`, `git rebase feat/uno`.
+El PR se fusiona con «Create a merge commit», nunca con «squash»: los commits
+cambiarían de identidad y lo que se haya construido encima entraría en conflicto.
+
+Si un bloque necesita otro que aún no está en `main`, se empieza desde él y se
+fusionan en orden; mejor aún, se espera a que el primero entre.

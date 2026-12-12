@@ -28,7 +28,8 @@ Esfuerzo: **S** = una tarde, **M** = unos días, **L** = más de una semana.
 ## Estado
 
 Lo que está hecho, en curso y pendiente de este documento. Cada punto es una
-rama (`docs/CONTRIBUIR.md`); hasta que se fusiona en `main` no llega a nadie.
+rama de tema local, fusionada en la rama de bloque `feat/phone-app`
+(`docs/CONTRIBUIR.md`); hasta que esta entra en `main` no llega a nadie.
 
 | Punto | Rama | Estado |
 |---|---|---|
@@ -49,9 +50,6 @@ Pendiente de esas ramas:
   abrir la app (o al tirar hacia abajo). La sincronía en segundo plano (fase 4)
   lo resolvería.
 - Probar las tres ramas en el teléfono real, con el daemon nuevo instalado.
-- Fusionar: `fix/phone-firewall` y estas ramas tocan los mismos archivos
-  (`internal/app/phone.go`, `internal/mobile/core.go`); habrá conflictos
-  pequeños al fusionar la segunda.
 
 ---
 
@@ -334,7 +332,8 @@ Coherente con [INTEGRACIONES.md](INTEGRACIONES.md#no):
 
 ## 5. Orden sugerido
 
-Una rama por punto, como siempre (`docs/CONTRIBUIR.md`):
+Cada etapa es un bloque con un solo PR; cada punto, una rama de tema local
+(`docs/CONTRIBUIR.md`):
 
 1. **Base sólida (1–2 semanas):** ~~pruebas de Linux en la CI, direcciones del
    PC actualizadas~~ (hechas), `.gitignore`, versiones del esquema.
