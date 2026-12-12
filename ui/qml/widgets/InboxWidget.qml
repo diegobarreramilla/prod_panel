@@ -8,7 +8,8 @@ Item {
     required property var ctx // the PanelView
     readonly property var tr: ctx.tr
     readonly property bool hidden: ctx.panel.private ?? false
-    readonly property int shown: 3
+    // Three on the desktop; on a phone, as many as the tile is tall for.
+    readonly property int shown: ctx.touch ? Math.max(3, Math.floor((height - 22) / 36)) : 3
     readonly property var items: {
         const gh = ctx.snap.github?.data
         const mine = (gh?.pulls ?? []).map(p => ({ kind: "ci", ci: p.ci, text: p.title, url: p.url, iconUrl: p.ci ? p.url + "/checks" : "",
